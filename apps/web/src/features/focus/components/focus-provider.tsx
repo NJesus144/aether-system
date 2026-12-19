@@ -22,6 +22,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useAetherUi } from '@/components/aether/ui-provider';
+import { useSound } from '@/features/sound/sound-provider';
 import { usePlayer } from '@/features/player/hooks';
 import type { Quest } from '@/features/quests/api';
 import { useQuestActions } from '@/features/quests/components/quest-dialogs';
@@ -121,6 +122,7 @@ export function idleLimit(mode: number, prefs: FocusPrefs): number {
 
 export function FocusProvider({ children }: { children: ReactNode }) {
   const ui = useAetherUi();
+  const { play } = useSound();
   const queryClient = useQueryClient();
   const player = usePlayer();
   const today = player.data?.today;
@@ -257,7 +259,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
       try {
         await startRun({ questId, mode: latest.current.mode, isBreak });
         setSelectedId(questId);
-        // som: iniciar foco
+        if (!isBreak) play('start');
         return true;
       } catch (error) {
         fail(error);
@@ -281,7 +283,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
           try {
             if (current.resumedAt) await pauseRun(false);
             else await resumeRun(undefined);
-            // som: pausar / retomar
+            play(current.resumedAt ? 'pause' : 'resume');
           } catch (error) {
             fail(error);
           }
@@ -295,7 +297,8 @@ export function FocusProvider({ children }: { children: ReactNode }) {
           try {
             const result = await finishRun(auto);
             setCompact(false);
-            // som: fim do ciclo / encerrar
+            // Como na V8: o fim automático toca "tempo concluído"; encerrar à mão, o som de pausa.
+            play(auto ? 'end' : 'pause');
             if (result.finished) showResult(result.finished);
           } catch (error) {
             // O limite ainda não chegou no relógio do servidor: o fim automático tenta de novo.
@@ -476,6 +479,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
     return api;
   }, [
     ui,
+    play,
     fail,
     whenFree,
     setCompact,

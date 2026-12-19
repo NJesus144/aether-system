@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Empty, Minor, Panel } from '@/components/aether/primitives';
 import { useAetherUi } from '@/components/aether/ui-provider';
+import { useSound } from '@/features/sound/sound-provider';
 import { useQuestActions } from '@/features/quests/components/quest-dialogs';
 import { getErrorMessage } from '@/lib/errors';
 import { AttributesTab } from '../components/attributes-tab';
@@ -19,6 +20,7 @@ import { parseTab, type ProfileTab } from '../tabs';
 /** Tela `/perfil` (`profileLayout` da V8): identidade à esquerda, a seção no centro, menu à direita. */
 export function ProfilePage() {
   const ui = useAetherUi();
+  const { play } = useSound();
   const router = useRouter();
   const pathname = usePathname();
   const tab = parseTab(useSearchParams().get('aba'));
@@ -28,7 +30,7 @@ export function ProfilePage() {
 
   const pick = (next: ProfileTab) => {
     if (next !== tab) {
-      // som: aba do perfil
+      play('navigate');
       router.replace(next === 'resumo' ? pathname : `${pathname}?aba=${next}`, { scroll: false });
     }
     window.scrollTo(0, 0);

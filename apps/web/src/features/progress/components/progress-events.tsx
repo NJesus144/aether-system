@@ -27,6 +27,7 @@ import { useAetherUi } from '@/components/aether/ui-provider';
 import { welcomeOpened } from '@/components/aether/welcome';
 import { useFocusState } from '@/features/focus/hooks';
 import { usePlayer } from '@/features/player/hooks';
+import { useSound } from '@/features/sound/sound-provider';
 import { getErrorMessage } from '@/lib/errors';
 import type { ProgressEvent, SyncResult } from '../api';
 import { progressKeys, useMarkSeen, useProgressSync } from '../hooks';
@@ -76,6 +77,7 @@ export function useProgressEvents(): ProgressEventsValue {
 
 export function ProgressEventsProvider({ children }: { children: ReactNode }) {
   const ui = useAetherUi();
+  const { play: playSound } = useSound();
   const focusState = useFocusState();
   const player = usePlayer();
   const queryClient = useQueryClient();
@@ -113,8 +115,14 @@ export function ProgressEventsProvider({ children }: { children: ReactNode }) {
       handledRef.current = next;
       setHandled(next);
       markSeen(fresh, { onError: (error) => ui.toast(getErrorMessage(error)) });
+      // Subir de nível toca uma vez, quando o evento é tratado (cair de nível não toca).
+      // Lê do cache (não do render): quem chama logo depois da mutação já vê o evento novo.
+      const cached = queryClient.getQueryData<SyncResult>(progressKeys.sync())?.events ?? [];
+      if (cached.some((e) => fresh.includes(e.id) && e.kind === 'level_up')) {
+        playSound('level');
+      }
     },
-    [markSeen, ui],
+    [markSeen, ui, playSound, queryClient],
   );
 
   const pendingNotices = useCallback((): ProgressEvent[] => {
@@ -146,7 +154,7 @@ export function ProgressEventsProvider({ children }: { children: ReactNode }) {
       const from = event.fromRank ?? Math.max(0, (event.rank ?? 1) - 1);
       const to = event.rank ?? 0;
       const promotion = () => {
-        // som: rank
+        playSound('rank');
         ui.openDialog({
           title: 'Promoção de Rank',
           body: (
@@ -164,8 +172,7 @@ export function ProgressEventsProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (!event.achievement) return;
-    // som: conquista (achievement)
-    // som: segredo (secret)
+    playSound(event.kind === 'secret' ? 'secret' : 'achievement');
     ui.openDialog({
       title: achievementTitle(event.achievement, true),
       body: (
@@ -176,7 +183,7 @@ export function ProgressEventsProvider({ children }: { children: ReactNode }) {
         />
       ),
     });
-  }, [ui, handle]);
+  }, [ui, handle, playSound]);
 
   // Eventos novos ou o foco parou: tenta mostrar o próximo.
   useEffect(() => {

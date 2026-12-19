@@ -21,7 +21,6 @@ export function Identity({ big = false }: { big?: boolean }) {
     setSeen(level);
     if (seen !== undefined && level !== undefined && level > seen) {
       setFlash(true);
-      // som: nivel
     }
   }
   if (!player || !progress) return null;

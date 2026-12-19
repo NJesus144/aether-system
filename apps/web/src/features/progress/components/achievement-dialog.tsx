@@ -10,6 +10,7 @@ import { Medal, RarityTag, rarityTone } from '@/components/aether/emblems';
 import { Btn, Buttons, Heading, Line, Minor, Primary, Track } from '@/components/aether/primitives';
 import { useAetherUi } from '@/components/aether/ui-provider';
 import { usePlayer } from '@/features/player/hooks';
+import { useSound } from '@/features/sound/sound-provider';
 import { getErrorMessage } from '@/lib/errors';
 import type { Achievement } from '../api';
 import { pretty, REQUIREMENT_LABELS } from '../format';
@@ -32,6 +33,7 @@ export function AchievementBody({
   onDismissAll?: () => void;
 }) {
   const ui = useAetherUi();
+  const { play } = useSound();
   const player = usePlayer().data;
   const equip = useEquipTitle();
   const tone = rarityTone(a.rarityIndex);
@@ -42,7 +44,7 @@ export function AchievementBody({
       await equip.mutateAsync(equipped ? null : a.index);
       ui.closeDialog();
       ui.toast(equipped ? 'Título removido' : `Título equipado · ${a.title}`);
-      // som: titulo
+      if (!equipped) play('title');
     } catch (error) {
       ui.fail(getErrorMessage(error));
     }

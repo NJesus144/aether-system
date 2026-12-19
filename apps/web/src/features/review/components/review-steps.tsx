@@ -18,6 +18,7 @@ import {
   Primary,
 } from '@/components/aether/primitives';
 import { useAetherUi } from '@/components/aether/ui-provider';
+import { useSound } from '@/features/sound/sound-provider';
 import { useFinishRun } from '@/features/focus/hooks';
 import { useCatalog } from '@/features/player/hooks';
 import { useDaySummary } from '@/features/quests/hooks';
@@ -255,6 +256,7 @@ export function ReflectionStep({
   onBack: (hasPending: boolean) => void;
 }) {
   const ui = useAetherUi();
+  const { play } = useSound();
   const review = useDayReview(day);
   const save = useSaveReview(day);
   const [rating, setRating] = useState(draft.read().rating);
@@ -291,7 +293,7 @@ export function ReflectionStep({
         changeTomorrow,
         items,
       });
-      // som: encerrar o dia
+      play('day');
       onClosed();
     } catch (error) {
       ui.fail(getErrorMessage(error));

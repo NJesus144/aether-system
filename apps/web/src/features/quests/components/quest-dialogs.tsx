@@ -20,15 +20,17 @@ import {
 } from '@/components/aether/primitives';
 import { useAetherUi } from '@/components/aether/ui-provider';
 import { useCatalog, usePlayer } from '@/features/player/hooks';
+import { useSound } from '@/features/sound/sound-provider';
 import type { FocusSession } from '@/features/focus/api';
 import { QuestSessions } from '@/features/focus/components/sessions';
 import type { SyncResult } from '@/features/progress/api';
 import { noticesText, useProgressEvents } from '@/features/progress/components/progress-events';
 import { progressKeys } from '@/features/progress/hooks';
 import { getErrorMessage } from '@/lib/errors';
-import type { Quest } from '../api';
+import type { DaySummary, Quest } from '../api';
 import { attributeLabel, seconds, STATUS_LABELS } from '../format';
 import {
+  questKeys,
   useCancelQuest,
   useCompleteQuest,
   useDuplicateQuest,
@@ -81,6 +83,7 @@ export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions
   const ui = useAetherUi();
   const queryClient = useQueryClient();
   const progress = useProgressEvents();
+  const { play } = useSound();
   const player = usePlayer();
   const complete = useCompleteQuest();
   const undo = useUndoQuest();
@@ -142,6 +145,10 @@ export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions
   const finishDone = async (quest: Quest) => {
     const ok = await attempt(async () => {
       const before = queryClient.getQueryData<SyncResult>(progressKeys.sync());
+      const day = latest.current.today;
+      const planBefore = day
+        ? queryClient.getQueryData<DaySummary>(questKeys.summary(day))
+        : undefined;
       const done = await complete.mutateAsync(quest.id);
       progress.claimNotices();
       ui.closeDialog();
@@ -149,8 +156,19 @@ export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions
         `${done.title} · +${gainedXp(before, done.xp)} XP${done.attributeKey ? ` · +1 ${attributeLabel(done.attributeKey)}` : ''}` +
           (done.priorityDropped ? ` · ${DROPPED}` : ''),
       );
-      // som: concluir quest
-      // som: xp
+      play('confirm');
+      play('xp');
+      // Completou o plano original do dia: o resumo do dia já foi reconsultado pela mutação.
+      const plan = day ? queryClient.getQueryData<DaySummary>(questKeys.summary(day)) : undefined;
+      if (
+        plan &&
+        planBefore &&
+        plan.originalPriorities > 0 &&
+        plan.prioritiesDone === plan.originalPriorities &&
+        planBefore.prioritiesDone < plan.prioritiesDone
+      ) {
+        play('priorities');
+      }
     });
     return ok;
   };
@@ -167,7 +185,7 @@ export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions
             (revoked ? ` · ${revoked}` : '') +
             (undone.priorityDropped ? ` · ${DROPPED}` : ''),
         );
-        // som: desfazer
+        play('undo');
       });
       return;
     }
@@ -204,7 +222,6 @@ export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions
         body: { priority: !quest.priority },
       });
       ui.toast(saved.priority ? 'Prioridades atualizadas.' : 'Prioridade removida.');
-      // som: prioridades
     });
 
   const api: QuestActions = {
