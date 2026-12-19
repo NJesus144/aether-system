@@ -1,4 +1,4 @@
 export const siteConfig = {
   name: 'Aether System',
-  description: '',
+  description: 'Missões diárias, foco e evolução pessoal',
 };

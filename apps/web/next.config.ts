@@ -5,8 +5,8 @@ const apiUrl = process.env.API_URL ?? 'http://localhost:3333';
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  // O selo do Next em desenvolvimento fica à direita: à esquerda ele cobre o menu da conta na sidebar.
-  devIndicators: { position: 'bottom-right' },
+  // Sem o selo do Next: ele cobre controles do Aether e não existe na referência visual.
+  devIndicators: false,
   turbopack: {
     rules: {
       '*.css': {

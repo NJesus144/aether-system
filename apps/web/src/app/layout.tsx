@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning className={cn('h-full antialiased', fontVariables)}>
-      <body className="min-h-full">
+      <body>
         <Providers>{children}</Providers>
       </body>
     </html>

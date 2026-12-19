@@ -1,8 +1,23 @@
 import { expect, test } from '@playwright/test';
 
-test('a página inicial abre', async ({ page }) => {
+test('a casca abre com o aviso de boas-vindas, que fecha com Esc', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const welcome = page.getByRole('dialog', { name: /Aviso/ });
+  await expect(welcome).toBeVisible();
+  await expect(welcome.getByText('[Bem-vindo, jogador.]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(welcome).toBeHidden();
+});
+
+test('o aviso aparece só na abertura da página, não na troca de tela', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Acessar painel' }).click();
+  await page.getByRole('button', { name: 'Perfil' }).click();
+  await expect(page.getByRole('heading', { name: 'Perfil' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('button', { name: 'Dashboard' }).click();
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
 });
 
 test('a web fala com a API, e a API com o banco', async ({ request }) => {

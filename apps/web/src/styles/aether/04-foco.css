@@ -1,0 +1,175 @@
+.currentOn {
+  background: radial-gradient(ellipse at center, var(--ink233, #0c519d66), transparent 90%);
+}
+.currentOn:after,
+.currentOn:before {
+  background: linear-gradient(90deg, transparent, var(--ink234, #5ee6ff), transparent);
+}
+.currentState {
+  font-size: 15px;
+  padding: 2px 5px;
+}
+.currentState svg {
+  width: 14px;
+  height: 14px;
+}
+.current:not(.currentOn) .pulseLight {
+  box-shadow: none;
+  background: var(--ink235, #8aa6bf);
+}
+.currentTitle {
+  display: block;
+  max-width: 100%;
+  font-size: clamp(20px, 1.5vw, 27px);
+  font-weight: 600;
+  line-height: 1.23;
+  color: white;
+  text-shadow: 0 0 18px var(--ink236, #4cafff55);
+  text-wrap: balance;
+}
+.currentMeta {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--ink237, #cadff6);
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  gap: 5px 0;
+}
+.currentMeta > span + span {
+  border-left: 1px solid var(--ink238, #6f98c480);
+  padding-left: 11px;
+  margin-left: 11px;
+}
+.currentXP {
+  color: var(--gold);
+}
+.currentMeta .attrChip {
+  font-size: 14px;
+}
+.focus .focusname {
+  margin: 10px 0 16px;
+}
+.mini .focusname {
+  font-size: 23px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.focus .digits {
+  margin-top: 6px;
+}
+@media (min-width: 901px) and (max-height: 850px) {
+  .focus .current {
+    padding: 7px 0 10px;
+    gap: 5px;
+    margin: 0 auto 6px;
+  }
+  .focus .heading {
+    margin-bottom: 6px;
+  }
+  .focus .digits {
+    font-size: 56px;
+    margin: 3px 0 8px;
+  }
+  .focus #phase {
+    margin: 8px 0 10px;
+  }
+  .focus .under {
+    margin-top: 8px;
+    padding-top: 5px;
+  }
+  .focus .currentTitle {
+    font-size: 20px;
+  }
+  .homehero {
+    min-height: 125px;
+    padding: 9px 0;
+  }
+  .focus .currentMeta,
+  .focus .currentMeta .attrChip {
+    font-size: 13px;
+  }
+  .live {
+    padding-block: 6px;
+  }
+  .box > .inner {
+    padding: 14px 20px;
+  }
+  .qrow {
+    min-height: 51px;
+  }
+  .live b {
+    font-size: 16px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+  .liveTag {
+    display: none;
+  }
+  .qrow .attrChip {
+    font-size: 12px;
+    margin-inline: 2px;
+  }
+  .qrow {
+    gap: 3px;
+  }
+  .box > .inner {
+    padding: 15px;
+  }
+  .currentMeta,
+  .currentMeta .attrChip {
+    font-size: 13px;
+  }
+}
+/* Perfil */
+.profileLayout {
+  display: grid;
+  grid-template-columns: clamp(264px, 20vw, 345px) minmax(0, 1fr) clamp(190px, 15vw, 260px);
+  gap: clamp(16px, 1.4vw, 28px);
+  align-items: start;
+  padding-top: clamp(20px, 2.2vw, 40px);
+}
+.leftProfile,
+#innerProfile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+}
+.leftProfile,
+.menuBox {
+  position: sticky;
+  top: 16px;
+}
+#innerProfile {
+  scroll-margin-top: 12px;
+}
+#innerProfile:focus {
+  outline: none;
+}
+.rankInfo {
+  text-align: center;
+}
+.playerBox .inner {
+  background:
+    radial-gradient(
+      ellipse 80% 48% at 50% 20%,
+      var(--ink239, #123964),
+      var(--ink240, #0b2546) 60%,
+      transparent
+    ),
+    linear-gradient(140deg, var(--ink241, #091f3e), var(--ink242, #051126));
+}
+.rankGlyph {
+  position: relative;
+  display: flex;
+  margin: auto;
+  width: 100%;
+  padding: 3px 0 12px;
+}
+.rankGlyph .emblem {
+  width: clamp(115px, 9.5vw, 180px);
+  height: auto;
+  aspect-ratio: 1;
+  position: relative;
+}

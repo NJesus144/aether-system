@@ -5,8 +5,8 @@
 export const fontVariables = '';
 
 export const themeConfig = {
-  defaultTheme: 'light',
+  defaultTheme: 'dark',
   enableSystem: false,
-  allowToggle: true,
-  contentWidth: 'max-w-6xl',
+  allowToggle: false,
+  contentWidth: 'max-w-none',
 } as const;

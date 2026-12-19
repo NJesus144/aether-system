@@ -1,13 +1,14 @@
-import { LayoutDashboard, type LucideIcon } from 'lucide-react';
+import type { IconName } from '@/components/aether/icons';
 
 export interface NavItem {
   title: string;
   href: string;
-  icon: LucideIcon;
+  icon: IconName;
 }
 
-/** Itens do menu da área logada. A skill nb:new-feature adiciona os itens das features novas. */
+/** As três telas principais do Aether, na ordem do cabeçalho. */
 export const navigation: NavItem[] = [
-  { title: 'Início', href: '/dashboard', icon: LayoutDashboard },
-  // nb:navigation
+  { title: 'Hoje', href: '/', icon: 'home' },
+  { title: 'Dashboard', href: '/dashboard', icon: 'dash' },
+  { title: 'Perfil', href: '/perfil', icon: 'skill' },
 ];

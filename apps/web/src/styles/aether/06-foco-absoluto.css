@@ -1,0 +1,751 @@
+.absolute header {
+  position: fixed;
+  z-index: 12;
+  top: 0;
+  left: 0;
+  width: 100%;
+  transform: translateY(-104%);
+  transition: transform 0.32s cubic-bezier(0.22, 0.93, 0.27, 1);
+  background: #140910f7;
+  border-bottom: 1px solid #ec3459;
+  backdrop-filter: blur(14px);
+}
+.absolute header.revealed,
+.absolute header:has(:focus-visible) {
+  transform: translateY(0);
+  box-shadow:
+    0 8px 24px #0c0106cc,
+    0 1px 13px #ff0b393d;
+}
+.absolute .logo path:first-child {
+  fill: #ffb7c4;
+}
+.absolute .logo path:last-child {
+  fill: #f32755;
+}
+.absolute .navExit {
+  color: #ffb6c6;
+}
+.absolute .corner,
+.absolute .crown {
+  color: #ff91a7 !important;
+  stroke: #ff91a7;
+}
+.absolute dialog .primary {
+  background: linear-gradient(#a52346, #690f29);
+  border-color: #ff7290;
+}
+.absolute dialog {
+  background: radial-gradient(ellipse at 50% 38%, #67253afa, #38101ff7 70%, #190a11);
+  box-shadow:
+    0 0 0 1px #ff5471a3,
+    0 0 55px #fb0d3d38,
+    inset 0 0 65px #120007;
+}
+.absolute dialog::backdrop {
+  background: #090207c4;
+}
+.absolute .primary {
+  background: linear-gradient(105deg, #b51435, #9e102d);
+  border-color: #ff6580;
+  box-shadow:
+    inset 0 0 16px #ff264855,
+    0 0 15px #f805351c;
+  color: #fff;
+}
+.absolute .primary:hover {
+  background: linear-gradient(120deg, #b51037, #b62141);
+}
+.absolute .minor,
+.absolute .pill {
+  background: #32121f;
+  border-color: #894153;
+  color: #ffdee5;
+}
+.absolute .minor:hover,
+.absolute .pill:hover {
+  background: #691630;
+  border-color: #ff7890;
+}
+.absolute .attr-INT {
+  --tone: #ffa9b7;
+}
+.absolute .emblem path[fill='#061225'] {
+  fill: #140c14;
+}
+.absolute .emblem.e2,
+.absolute .emblem.e6 {
+  color: #ff758d !important;
+}
+.absolute .rankGlyph .emblem {
+  color: #ff6881 !important;
+  filter: drop-shadow(0 0 11px #f90d414f);
+}
+.absolute .medal {
+  color: #ff91a8 !important;
+  filter: drop-shadow(0 0 7px #ff22493d);
+}
+.absolute .bar i,
+.absolute .track i {
+  background: linear-gradient(90deg, #fa1045, #ff5873 83%, #ffe4e4);
+  box-shadow: 0 0 10px #ff04398f;
+}
+.absolute .bar,
+.absolute .track {
+  background: #451b2c;
+}
+.absolute .inner:before,
+.absolute .inner:after {
+  background: #ff798c;
+  box-shadow: 0 0 14px #ff124e;
+}
+.absolute dialog .inner:before {
+  background: repeating-linear-gradient(47deg, transparent 0 21px, #ffc7ce0b 22px, transparent 23px 70px);
+  box-shadow: none;
+}
+.absolute .live {
+  background: linear-gradient(95deg, #821730bb, #481321 65%, #30111f);
+  box-shadow:
+    inset 3px 0 #ff647a,
+    inset 0 1px #ff6b8280,
+    inset 0 -1px #e03b5570,
+    0 0 14px #ff103218;
+}
+.absolute .live small {
+  color: #ffced7;
+}
+.absolute .liveTag {
+  background: #3f1022;
+  border-color: #a42e4c;
+  color: #ffb4c0;
+}
+.absolute .liveTag i,
+.absolute .pulseLight {
+  background: #ff8297;
+  box-shadow: 0 0 9px #ff153a;
+}
+.absolute .qname i {
+  background: #ff7794 !important;
+}
+.absolute .box > .inner {
+  background: linear-gradient(128deg, #28121ffb, #120c15fa 80%);
+}
+.absolute .playerBox > .inner {
+  background:
+    radial-gradient(ellipse 85% 48% at 50% 14%, #64172aec, #2a0f1c 55%, transparent),
+    linear-gradient(140deg, #230e1b, #120c15);
+}
+.absolute .box {
+  background: linear-gradient(135deg, #ec627b, #753041 40%, #613248 79%, #e55a70);
+}
+.absolute #app:after {
+  display: none;
+}
+.absolute #app {
+  padding-bottom: 22px;
+}
+.absolute #app:not(:has(.absoluteLayout)) {
+  padding-top: 20px;
+}
+.absolute .metrics {
+  background: linear-gradient(110deg, #2b111ff7, #160c17f5);
+  border-color: #7e3046;
+}
+.absoluteLayout {
+  --space: clamp(16px, 1.3vw, 24px);
+  display: grid;
+  grid-template-columns: clamp(262px, 21vw, 360px) minmax(0, 1fr);
+  gap: clamp(20px, 2vw, 38px);
+  align-items: start;
+  padding-top: clamp(32px, 4vh, 56px);
+}
+.absoluteMain,
+.absoluteSidebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space);
+  min-width: 0;
+}
+.absoluteSidebar {
+  position: sticky;
+  top: 30px;
+}
+.absoluteMain > .metrics {
+  margin: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.absolute .nextBox h2 {
+  font-size: 19px;
+  letter-spacing: 1.3px;
+}
+.absolute .nextBox .heading {
+  margin-bottom: 16px;
+}
+.nextAward {
+  display: block;
+  text-align: left;
+  width: 100%;
+}
+.nextInfo,
+.nextProgress,
+.endDay,
+.absoluteTools,
+.sessionActions,
+.calendarLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nextInfo > div {
+  min-width: 0;
+}
+.nextInfo b {
+  display: block;
+  line-height: 1.35;
+}
+.nextInfo small {
+  margin-top: 4px;
+}
+.nextProgress {
+  margin-top: 14px;
+}
+.nextProgress .track {
+  flex: 1;
+  height: 4px;
+}
+.nextProgress strong {
+  font: 17px Head;
+  color: #ff99ab;
+  letter-spacing: 1px;
+}
+.endDay {
+  font-size: 15px;
+  justify-content: flex-start;
+  background: #1d0d18e6;
+  padding: 14px 18px;
+  color: #ebcad4;
+  border: 1px solid #7e374f;
+}
+.endDay svg {
+  color: #ff90a4;
+}
+.endDay svg:last-child {
+  margin-left: auto;
+}
+.absoluteFocus {
+  isolation: isolate;
+  position: relative;
+  min-width: 0;
+  box-shadow: 0 0 28px #fd1b4030;
+}
+.absoluteGlass {
+  position: relative;
+  padding: 20px clamp(24px, 2.2vw, 42px) 23px;
+  border: 1px solid #cb4365;
+  background:
+    radial-gradient(ellipse at 73% 50%, #59132952, transparent 49%),
+    linear-gradient(115deg, #32101df7, #120c16f7 53%, #1e0b17fa);
+  box-shadow:
+    inset 0 0 42px #ef10341c,
+    inset 0 1px #ff5b75b3,
+    inset 0 -1px #ff5b75b3;
+}
+.tracer {
+  position: absolute;
+  z-index: 1;
+  top: -16px;
+  left: -1.3%;
+  width: 102.6%;
+  height: 24px;
+  overflow: visible;
+  filter: drop-shadow(0 0 3px #ff1147) drop-shadow(0 0 9px #ff003e8a);
+  pointer-events: none;
+}
+.tracer.below {
+  top: auto;
+  bottom: -16px;
+  transform: rotate(180deg);
+}
+.absoluteTop {
+  padding: 0 0 13px;
+  border-bottom: 1px solid #fd5c7d4d;
+  position: relative;
+}
+#absoluteHeading {
+  color: #ff98a9;
+  font-size: 22px;
+  letter-spacing: 2.8px;
+  outline: none;
+}
+#absoluteHeading svg {
+  width: 25px;
+  height: 25px;
+  filter: drop-shadow(0 0 6px #ff184e);
+}
+.exitAbsolute {
+  background: #2b0c17b3;
+  font: 14px Body;
+  letter-spacing: 0;
+  text-transform: none;
+  padding-inline: 13px;
+  border-color: #864254;
+}
+.absoluteSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(275px, 1fr);
+  gap: clamp(18px, 2.6vw, 52px);
+  align-items: center;
+  padding-top: 16px;
+}
+.absoluteTask,
+.absoluteClock {
+  min-width: 0;
+}
+.absoluteTask .current {
+  background: none;
+  margin: 0;
+  align-items: start;
+  text-align: left;
+  gap: 15px;
+  padding: 0;
+}
+.absoluteTask .current:before,
+.absoluteTask .current:after {
+  display: none;
+}
+.absoluteTask .currentState {
+  padding-left: 0;
+  font-size: 17px;
+  color: #ff97a9;
+  letter-spacing: 2px;
+}
+.absoluteTask .currentTitle,
+.absoluteTask .focusname {
+  font: clamp(32px, 2.85vw, 54px)/1.1 Head;
+  letter-spacing: 0.7px;
+  text-align: left;
+  text-shadow: 0 0 19px #ff4e7330;
+  color: #fff8fa;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.absoluteTask .currentTitle:hover {
+  color: #ffbbca;
+}
+.absoluteTask .currentMeta {
+  font-size: 15px;
+  justify-content: start;
+  color: #f4d8e0;
+}
+.absoluteTask .currentMeta > span + span {
+  border-color: #ac536d;
+}
+.absoluteTask .currentMeta .attrChip {
+  font-size: 15px;
+}
+.absoluteTools {
+  gap: 18px;
+  margin-top: 22px;
+}
+.absoluteTools .link {
+  color: #f4cdd6;
+  padding: 5px 0;
+}
+.absoluteTools svg {
+  color: #ff7f99;
+}
+.absoluteClock {
+  border-left: 1px solid #b34c675c;
+  padding-left: clamp(22px, 2.5vw, 44px);
+}
+.absoluteClock .timer {
+  background: none;
+}
+.absoluteClock .digits {
+  font-size: clamp(86px, 7.7vw, 143px);
+  letter-spacing: 3px;
+  line-height: 1;
+  margin: 0 0 13px;
+  color: #fffafb;
+  text-shadow:
+    0 0 7px #ffeced55,
+    0 0 26px #fa214652;
+}
+.absoluteClock .digits.longClock {
+  font-size: clamp(56px, 5vw, 92px);
+}
+.absoluteClock .timer .track {
+  margin: 0;
+  height: 6px;
+  border-radius: 1px;
+  overflow: visible;
+  box-shadow: 0 0 0 1px #a14b6380;
+}
+.absoluteClock #fill {
+  position: relative;
+  max-width: 100%;
+}
+.absoluteClock #fill:after {
+  content: '';
+  position: absolute;
+  right: 0;
+  inset-block: -2px;
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 9px #ffc4d0;
+}
+.absoluteClock #phase,
+.absoluteClock .clockInfo small {
+  margin: 0;
+  color: #e5c7d2;
+}
+.clockInfo {
+  margin: 10px 0 13px;
+  flex-wrap: wrap;
+}
+.clockInfo .pill {
+  font-size: 13px;
+}
+.absoluteClock .buttons .primary {
+  flex: 1.4;
+}
+.absoluteClock .buttons .minor {
+  flex: 1;
+}
+.absoluteClock .buttons .ico {
+  border: 1px solid #794359;
+  min-width: 38px;
+  border-radius: 0;
+}
+.absoluteClock .buttons button {
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+.calendarLink {
+  color: #ebc9d4;
+  gap: 7px;
+  font-size: 14px;
+}
+.sessionActions {
+  gap: 16px;
+}
+.newMission {
+  min-height: 32px;
+  padding: 6px 11px;
+}
+.absoluteMain .qrow {
+  min-height: 54px;
+}
+.absoluteMain .heading {
+  margin-bottom: 8px;
+}
+.absoluteMain .planfoot {
+  margin-top: 6px;
+}
+@media (min-width: 1500px) {
+  .absoluteMain .qrow {
+    min-height: 62px;
+  }
+  .absolute .nextBox h2 {
+    font-size: 22px;
+  }
+  .nextInfo b {
+    font-size: 17px;
+  }
+  .absoluteGlass {
+    padding-block: 25px 30px;
+  }
+  .absoluteSplit {
+    padding-top: 22px;
+  }
+  .absoluteSidebar .rankGlyph .emblem {
+    width: 165px;
+  }
+}
+@media (min-width: 901px) and (max-height: 840px) {
+  .absoluteLayout {
+    padding-top: 26px;
+    --space: 14px;
+  }
+  .absoluteGlass {
+    padding: 12px 22px 16px;
+  }
+  .absoluteTop {
+    padding-bottom: 8px;
+  }
+  .absoluteSplit {
+    padding-top: 12px;
+  }
+  .absoluteTask .current {
+    gap: 8px;
+  }
+  .absoluteTask .currentTitle {
+    font-size: clamp(30px, 2.6vw, 40px);
+  }
+  .absoluteTools {
+    margin-top: 12px;
+  }
+  .absoluteClock .digits {
+    font-size: 80px;
+    margin-bottom: 9px;
+  }
+  .absoluteClock .digits.longClock {
+    font-size: 56px;
+  }
+  .clockInfo {
+    margin: 6px 0 8px;
+  }
+  .absoluteClock .buttons button {
+    padding-block: 8px;
+  }
+  .absoluteMain .metrics {
+    padding-block: 8px;
+  }
+  .absoluteMain .box > .inner {
+    padding: 12px 19px;
+  }
+  .absoluteMain .heading {
+    margin-bottom: 4px;
+  }
+  .absoluteMain .qrow {
+    min-height: 49px;
+  }
+  .absoluteMain .groupTitle {
+    padding-block: 4px;
+  }
+  .absoluteMain .live {
+    padding-block: 4px;
+  }
+  .absoluteSidebar .nextBox .heading {
+    margin-bottom: 10px;
+  }
+  .nextProgress {
+    margin-top: 9px;
+  }
+  .absoluteMain .planfoot {
+    margin-top: 3px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1110px) {
+  .absoluteLayout {
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .absoluteSplit {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 1fr);
+  }
+  .absoluteClock {
+    padding-left: 16px;
+  }
+  .absoluteGlass {
+    padding-inline: 18px;
+  }
+  .absoluteTools {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .absoluteTools .link {
+    font-size: 12px;
+  }
+  .absoluteClock .buttons {
+    gap: 6px;
+  }
+  .absoluteClock .buttons button {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .absoluteSidebar .box > .inner {
+    padding-inline: 14px;
+  }
+  .absolute .nextBox h2 {
+    font-size: 17px;
+  }
+  .absoluteTask .currentMeta {
+    font-size: 13px;
+  }
+  .absoluteTask .currentMeta > span + span {
+    margin-left: 6px;
+    padding-left: 6px;
+  }
+}
+@media (max-width: 900px) {
+  .absoluteLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .absoluteSidebar {
+    position: static;
+    grid-row: 2;
+    grid-template-columns: 1fr 1fr;
+  }
+  .absoluteSidebar .playerBox {
+    grid-row: span 2;
+  }
+  .absolute .navExit {
+    font-size: 12px;
+  }
+  .absoluteGlass {
+    padding-inline: 19px;
+  }
+  .absoluteClock {
+    padding-left: 15px;
+  }
+  .absoluteTask .current {
+    gap: 10px;
+  }
+  .absoluteTools {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .absoluteTools .link {
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) {
+  .absoluteLayout {
+    padding-top: 36px;
+  }
+  .absoluteSidebar {
+    grid-template-columns: 1fr;
+  }
+  .absoluteTop {
+    padding-bottom: 10px;
+  }
+  .absoluteSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-top: 12px;
+  }
+  .absoluteClock {
+    border: none;
+    padding: 0;
+  }
+  .absoluteGlass {
+    padding: 13px 16px 17px;
+  }
+  .absoluteTask .current {
+    align-items: center;
+    text-align: center;
+    gap: 7px;
+  }
+  .absoluteTask .currentTitle,
+  .absoluteTask .focusname {
+    font-size: 28px;
+    text-align: center;
+  }
+  .absoluteTask .currentMeta {
+    justify-content: center;
+    font-size: 13px;
+  }
+  .absoluteTools {
+    justify-content: center;
+    margin: 9px 0 0;
+  }
+  .absoluteTools .link {
+    padding: 3px 0;
+  }
+  .absoluteClock .digits {
+    font-size: 76px;
+  }
+  .absoluteClock .digits.longClock {
+    font-size: 48px;
+  }
+  .absoluteClock .buttons button {
+    padding-inline: 8px;
+  }
+  .absoluteClock .buttons .ico {
+    min-width: 33px;
+  }
+  .absolute .navExit {
+    display: none;
+  }
+  .absolute .sessionActions {
+    gap: 7px;
+  }
+  .absoluteMain .heading {
+    flex-wrap: wrap;
+  }
+  .absoluteMain .heading h2 {
+    font-size: 18px;
+  }
+  .newMission {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .sessionActions .calendarLink {
+    font-size: 12px;
+  }
+  #absoluteHeading {
+    font-size: 16px;
+    letter-spacing: 1px;
+    gap: 5px;
+  }
+  #absoluteHeading svg {
+    width: 17px;
+  }
+  .exitAbsolute {
+    font-size: 12px;
+    padding: 5px 7px;
+    gap: 5px;
+  }
+  .exitAbsolute svg {
+    width: 14px;
+  }
+  .absoluteMain .qrow {
+    min-height: 55px;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .absolute:not(.mini) #menuHandle {
+    display: flex;
+    position: fixed;
+    z-index: 13;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48px;
+    height: 27px;
+    background: #360d1ced;
+    border: 1px solid #b54763;
+    border-top: 0;
+    color: #ffb4c6;
+  }
+  .absolute header .wrap {
+    padding-top: 24px;
+    height: auto;
+    min-height: 90px;
+  }
+  .absolute .absoluteLayout {
+    padding-top: 45px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .absolute header {
+    transition: none;
+  }
+}
+
+/* A passagem de luz segue a direção de entrada do tema. */
+#shiftVeil,
+#shiftEdge {
+  pointer-events: none;
+  display: none;
+}
+:root[data-shift] {
+  --pass: #ff224c;
+  --veil: #1c0713;
+  --drift: 1.6%;
+  --ease-switch: cubic-bezier(0.34, 0.06, 0.25, 1);
+  --time-switch: 680ms;
+}
+:root[data-shift='blue'] {
+  --pass: #20ceff;
+  --veil: #04172e;
+  --drift: -1.6%;
+}
+:root[data-shift] header {
+  transition: none !important;
+}

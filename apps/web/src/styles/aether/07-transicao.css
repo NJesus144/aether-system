@@ -1,0 +1,214 @@
+:root[data-shift]::view-transition {
+  pointer-events: none;
+}
+:root[data-shift]::view-transition-group(root) {
+  animation: none;
+}
+:root[data-shift]::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+:root[data-shift]::view-transition-old(root),
+:root[data-shift]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  backface-visibility: hidden;
+  animation-duration: var(--time-switch);
+  animation-fill-mode: both;
+  animation-timing-function: var(--ease-switch);
+}
+:root[data-shift]::view-transition-old(root) {
+  animation-name: phaseOut;
+}
+:root[data-shift]::view-transition-new(root) {
+  animation-name: phaseIn;
+  mask-image: linear-gradient(90deg, transparent 0 46%, black 54% 100%);
+  mask-size: 250% 100%;
+  mask-repeat: no-repeat;
+}
+:root[data-shift='blue']::view-transition-new(root) {
+  mask-image: linear-gradient(90deg, black 0 46%, transparent 54% 100%);
+  animation-name: phaseReturn;
+}
+:root[data-shift]:not([data-shade]) #shiftEdge {
+  display: block;
+  position: fixed;
+  left: 40vw;
+  top: 0;
+  width: 20vw;
+  height: 100dvh;
+  z-index: 999;
+  view-transition-name: prism;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--pass) 14%, transparent) 36%,
+    color-mix(in srgb, var(--pass) 42%, transparent) 49%,
+    transparent 86%
+  );
+  mask-image: linear-gradient(0deg, transparent, #0009 15%, black 44%, #000b 78%, transparent);
+}
+#shiftEdge:after,
+#shiftEdge:before {
+  position: absolute;
+  content: '';
+  width: 2px;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  background: #fff7f8;
+  box-shadow:
+    0 0 3px #fff,
+    0 0 8px var(--pass),
+    0 0 22px 6px var(--pass),
+    0 0 64px 8px var(--pass);
+}
+#shiftEdge:after {
+  transform: translateX(12px);
+  width: 1px;
+  opacity: 0.5;
+  mask-image: repeating-linear-gradient(black 0 3%, transparent 3% 4%, black 5% 14%, transparent 14% 21%);
+}
+:root[data-shift]::view-transition-group(prism) {
+  z-index: 2;
+  animation: edgeRed var(--time-switch) var(--ease-switch) both;
+}
+:root[data-shift='blue']::view-transition-group(prism) {
+  animation-name: edgeBlue;
+}
+:root[data-shift]::view-transition-old(prism) {
+  animation: none;
+  opacity: 0;
+}
+:root[data-shift]::view-transition-new(prism) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+@keyframes phaseOut {
+  0% {
+    transform: none;
+  }
+  100% {
+    transform: scale(1.025);
+    filter: brightness(0.75);
+  }
+}
+@keyframes phaseIn {
+  from {
+    mask-position: 0% 0;
+    transform: translateX(var(--drift)) scale(1.02);
+  }
+  to {
+    mask-position: 100% 0;
+    transform: none;
+  }
+}
+@keyframes phaseReturn {
+  from {
+    mask-position: 100% 0;
+    transform: translateX(var(--drift)) scale(1.02);
+  }
+  to {
+    mask-position: 0% 0;
+    transform: none;
+  }
+}
+@keyframes edgeRed {
+  0% {
+    translate: 75vw;
+    opacity: 0;
+  }
+  17%,
+  82% {
+    opacity: 0.86;
+  }
+  100% {
+    translate: -75vw;
+    opacity: 0;
+  }
+}
+@keyframes edgeBlue {
+  0% {
+    translate: -75vw;
+    opacity: 0;
+  }
+  17%,
+  82% {
+    opacity: 0.86;
+  }
+  100% {
+    translate: 75vw;
+    opacity: 0;
+  }
+}
+:root[data-shade] #shiftVeil {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  background: radial-gradient(
+    ellipse at 50% 43%,
+    color-mix(in srgb, var(--pass) 25%, var(--veil)),
+    var(--veil)
+  );
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-shift] #shiftEdge {
+    display: none;
+  }
+}
+
+#soundBoard {
+  --fx: var(--blue, #7de8ff);
+  --fxBorder: color-mix(in srgb, var(--fx) 29%, transparent);
+  --fxDark: #050e1edb;
+  color: #f7fbff;
+  text-align: left;
+  line-height: 1.35;
+  min-width: 0;
+}
+.absolute #soundBoard {
+  --fxDark: #1a0814d4;
+}
+.fxHead,
+.fxTake,
+.fxMaster,
+.fxVolume,
+.fxRowTitle,
+.fxTabs,
+.fxPick,
+.fxTakes,
+[data-listen] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fxHead,
+.fxRowTitle {
+  justify-content: space-between;
+}
+.fxHead {
+  padding: 12px 14px;
+  background: var(--fxDark);
+  border: 1px solid var(--fxBorder);
+  flex-wrap: wrap;
+}
+.fxMaster {
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.fxVolume {
+  font-size: 14px;
+}
+.fxVolume input[type='range'] {
+  width: 114px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--fx);
+  cursor: pointer;
+}
+.fxVolume output {
+  min-width: 39px;
+  text-align: right;
+  color: var(--fx);
+}
