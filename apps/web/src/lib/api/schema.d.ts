@@ -20,6 +20,1018 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/player": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlayerController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["PlayerController_update"];
+        trace?: never;
+    };
+    "/api/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CategoriesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["CategoriesController_update"];
+        trace?: never;
+    };
+    "/api/categories/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CategoriesController_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CategoriesController_unarchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/activity-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivityTypesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/activity-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ActivityTypesController_update"];
+        trace?: never;
+    };
+    "/api/activity-types/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivityTypesController_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/activity-types/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivityTypesController_unarchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/impediment-reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ImpedimentReasonsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/impediment-reasons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ImpedimentReasonsController_update"];
+        trace?: never;
+    };
+    "/api/impediment-reasons/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ImpedimentReasonsController_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/impediment-reasons/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ImpedimentReasonsController_unarchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuestsController_list"];
+        put?: never;
+        post: operations["QuestsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuestsController_findOne"];
+        put?: never;
+        post?: never;
+        delete: operations["QuestsController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["QuestsController_update"];
+        trace?: never;
+    };
+    "/api/quests/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_duplicate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_reorder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_skip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/end-series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_endSeries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FocusController_state"];
+        put?: never;
+        post: operations["FocusController_start"];
+        /** Descartar a sessão em curso, sem registrar tempo. */
+        delete: operations["FocusController_discard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FocusController_pause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FocusController_resume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FocusController_extend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FocusController_switchQuest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FocusController_finish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/checkpoint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checkpoint do cronômetro. Aceita `navigator.sendBeacon` (corpo vazio). */
+        post: operations["FocusController_checkpoint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FocusController_listSessions"];
+        put?: never;
+        /** Tempo manual. */
+        post: operations["FocusController_createSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["FocusController_removeSession"];
+        options?: never;
+        head?: never;
+        /** Corrigir registro. */
+        patch: operations["FocusController_updateSession"];
+        trace?: never;
+    };
+    "/api/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GoalsController_list"];
+        put?: never;
+        post: operations["GoalsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GoalsController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["GoalsController_update"];
+        trace?: never;
+    };
+    "/api/goals/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GoalsController_deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/player/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProgressController_getProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/progress/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProgressController_sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/progress/events/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProgressController_markSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/progress/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProgressController_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/player/title": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ProgressController_equipTitle"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/player/cosmetics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ProgressController_setCosmetics"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/days/{day}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProgressController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/days/{day}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DayReviewController_get"];
+        put: operations["DayReviewController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProfileController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProfileController_achievements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProfileController_attributes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/attributes/{key}/quests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProfileController_attributeQuests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/execution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_execution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/diagnosis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_diagnosis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/day/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_day"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/category/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_category"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/type/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_type"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/insights/{key}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_evidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BackupController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backup/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BackupController_exportJson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backup/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BackupController_exportCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backup/export.md": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["BackupController_exportMarkdown"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backup/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BackupController_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/backup/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["BackupController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -29,6 +1041,1172 @@ export interface components {
             status: "ok" | "degraded";
             /** @enum {string} */
             database: "up" | "down";
+        };
+        SoundPicksDto: {
+            /** @enum {number} */
+            1?: 1 | 2;
+            /** @enum {number} */
+            3?: 3 | 4;
+        };
+        SoundPrefsDto: {
+            /** @description Eventos desligados (1 a 22, o id do evento na identidade sonora). */
+            off: number[];
+            picks: components["schemas"]["SoundPicksDto"];
+        };
+        PlayerResponse: {
+            name: string;
+            onboarded: boolean;
+            /** @description Dia em que o jogador começou (`YYYY-MM-DD`). */
+            since: string;
+            lastDay: string | null;
+            highestLevel: number;
+            highestRank: number;
+            equippedTitle: number | null;
+            frame: number;
+            nameEffect: boolean;
+            focusMode: number;
+            focusMin: number;
+            shortBreakMin: number;
+            longBreakMin: number;
+            longBreakEvery: number;
+            /** @description Tempo disponível por dia, em minutos (0 = não informado). */
+            availableMin: number;
+            dailyGoalMin: number;
+            /** @description Dias de descanso (0 = domingo). */
+            restDays: number[];
+            weekStart: number;
+            soundOn: boolean;
+            volume: number;
+            soundPrefs: components["schemas"]["SoundPrefsDto"];
+            reducedMotion: boolean;
+            background: number;
+            /** @description Dia atual no fuso do app (`YYYY-MM-DD`). */
+            today: string;
+        };
+        UpdatePlayerDto: {
+            /** @description Nome do jogador (1 a 38 caracteres). */
+            name?: string;
+            /** @description Marca o primeiro acesso como concluído. */
+            onboarded?: boolean;
+            /** @description Modo de foco padrão: 0 Clássico, 1 Deep Work, 2 Imersão, 3 Personalizado, 4 Cronômetro livre. */
+            focusMode?: number;
+            /** @description Minutos do modo Personalizado. */
+            focusMin?: number;
+            shortBreakMin?: number;
+            longBreakMin?: number;
+            /** @description Sessões completas até a pausa longa. */
+            longBreakEvery?: number;
+            /** @description Tempo disponível por dia, em minutos (0 = não informado). */
+            availableMin?: number;
+            /** @description Meta diária de foco, em minutos (0 = sem meta). */
+            dailyGoalMin?: number;
+            /** @description Dias de descanso planejados (0 = domingo … 6 = sábado). */
+            restDays?: number[];
+            /** @description Primeiro dia da semana (0 = domingo … 6 = sábado). */
+            weekStart?: number;
+            /** @description Movimento reduzido (classe `still`). */
+            reducedMotion?: boolean;
+            /** @description Cenário de fundo: 0 Ondas azuis, 1 Crepúsculo, 2 Noite sem ondas. */
+            background?: number;
+            /** @description Interruptor geral dos sons. */
+            soundOn?: boolean;
+            /** @description Volume dos sons, de 0 a 100. */
+            volume?: number;
+            /** @description Eventos desligados e as escolhas de XP e Nível. */
+            soundPrefs?: components["schemas"]["SoundPrefsDto"];
+        };
+        CatalogCategoryResponse: {
+            focusSeconds: number;
+            id: number;
+            name: string;
+            /** @description Cor `#rrggbb`. */
+            color: string;
+            /** @description Nome de um ícone do Aether. */
+            icon: string;
+            archived: boolean;
+            position: number;
+        };
+        ActivityTypeResponse: {
+            id: number;
+            name: string;
+            archived: boolean;
+            position: number;
+        };
+        ImpedimentReasonResponse: {
+            id: number;
+            name: string;
+            archived: boolean;
+            position: number;
+        };
+        CatalogResponse: {
+            categories: components["schemas"]["CatalogCategoryResponse"][];
+            types: components["schemas"]["ActivityTypeResponse"][];
+            reasons: components["schemas"]["ImpedimentReasonResponse"][];
+        };
+        CreateCategoryDto: {
+            /** @description Nome (1 a 40 caracteres), único entre as categorias ativas. */
+            name: string;
+            /** @description Cor `#rrggbb`. */
+            color: string;
+            /**
+             * @description Ícone do Aether: skill, book, cloud, heart, flag, code, star, bag, home ou FE.
+             * @enum {string}
+             */
+            icon: "skill" | "book" | "cloud" | "heart" | "flag" | "code" | "star" | "bag" | "home" | "FE";
+        };
+        CategoryResponse: {
+            id: number;
+            name: string;
+            /** @description Cor `#rrggbb`. */
+            color: string;
+            /** @description Nome de um ícone do Aether. */
+            icon: string;
+            archived: boolean;
+            position: number;
+        };
+        UpdateCategoryDto: {
+            /** @description Nome (1 a 40 caracteres), único entre as categorias ativas. */
+            name: string;
+            /** @description Cor `#rrggbb`. */
+            color: string;
+            /**
+             * @description Ícone do Aether: skill, book, cloud, heart, flag, code, star, bag, home ou FE.
+             * @enum {string}
+             */
+            icon: "skill" | "book" | "cloud" | "heart" | "flag" | "code" | "star" | "bag" | "home" | "FE";
+        };
+        DictionaryItemDto: {
+            /** @description Nome (1 a 40 caracteres), único entre os ativos. */
+            name: string;
+        };
+        RecurrenceResponse: {
+            frequency: string;
+            weekdays: number[];
+        };
+        QuestResponse: {
+            id: number;
+            title: string;
+            description: string;
+            reference: string;
+            /** @description Dia (`YYYY-MM-DD`); nulo = sem data. */
+            date: string | null;
+            estimateMin: number | null;
+            categoryId: number | null;
+            categoryName: string | null;
+            categoryColor: string | null;
+            typeId: number | null;
+            typeName: string | null;
+            priority: boolean;
+            delivery: boolean;
+            /** @description Escolha do jogador: auto, STR, INT, FE ou none. */
+            attribute: string;
+            /** @description Atributo que a quest rende (STR, INT ou FE); nulo = só XP. */
+            attributeKey: string | null;
+            doneOn: string | null;
+            /** Format: date-time */
+            doneAt: string | null;
+            cancelled: boolean;
+            /** @description pending, in_progress, done ou cancelled. */
+            status: string;
+            /** @description XP recebido (concluída) ou previsto. */
+            xp: number;
+            /** @description XP base congelada pela primeira atividade; nulo = ainda calculada pela estimativa. */
+            xpBase: number | null;
+            position: number;
+            createdOn: string;
+            recurring: boolean;
+            /** @description Série da ocorrência; nulo = quest avulsa. */
+            seriesId: number | null;
+            /** @description Dia original da ocorrência na série. */
+            occasion: string | null;
+            recurrence: components["schemas"]["RecurrenceResponse"] | null;
+            /** @description Adiamentos de verdade (reagendamentos para data posterior). */
+            deferrals: number;
+            /** @description Tempo de foco registrado, em segundos (a etapa de foco preenche). */
+            focusSeconds: number;
+            /** @description Verdadeiro quando a prioridade foi retirada por esta operação (dia cheio ou sem data). */
+            priorityDropped: boolean;
+        };
+        RecurrenceDto: {
+            /**
+             * @description daily, workdays (segunda a sexta), weekly ou days (dias da semana escolhidos).
+             * @enum {string}
+             */
+            frequency: "daily" | "workdays" | "weekly" | "days";
+            /** @description Dias da semana (0 = domingo); obrigatório em `days`. */
+            weekdays?: number[];
+        };
+        CreateQuestDto: {
+            /** @description Título (1 a 200 caracteres). */
+            title: string;
+            description?: string;
+            /** @description Link ou referência. */
+            reference?: string;
+            /** @description Dia (`YYYY-MM-DD`); nulo ou ausente = sem data. */
+            date?: string | null;
+            /** @description Estimativa em minutos (1 a 1.440). */
+            estimateMin?: number | null;
+            categoryId?: number | null;
+            typeId?: number | null;
+            priority?: boolean;
+            delivery?: boolean;
+            /** @enum {string} */
+            attribute?: "auto" | "STR" | "INT" | "FE" | "none";
+            /**
+             * @description Repetição. Na criação, cria a série e a primeira ocorrência. Na edição de `scope: future`,
+             *     é a repetição da nova série (ausente = mantém a regra da série antiga; nula = deixa de repetir).
+             */
+            recurrence?: components["schemas"]["RecurrenceDto"] | null;
+        };
+        QuestMoveResponse: {
+            id: number;
+            from: string | null;
+            to: string | null;
+            /** @description Dia em que a operação aconteceu. */
+            on: string;
+            estimateMin: number | null;
+            priority: boolean;
+            reasonName: string | null;
+            note: string;
+            /** @description reschedule ou completion. */
+            kind: string;
+        };
+        QuestDetailResponse: {
+            id: number;
+            title: string;
+            description: string;
+            reference: string;
+            /** @description Dia (`YYYY-MM-DD`); nulo = sem data. */
+            date: string | null;
+            estimateMin: number | null;
+            categoryId: number | null;
+            categoryName: string | null;
+            categoryColor: string | null;
+            typeId: number | null;
+            typeName: string | null;
+            priority: boolean;
+            delivery: boolean;
+            /** @description Escolha do jogador: auto, STR, INT, FE ou none. */
+            attribute: string;
+            /** @description Atributo que a quest rende (STR, INT ou FE); nulo = só XP. */
+            attributeKey: string | null;
+            doneOn: string | null;
+            /** Format: date-time */
+            doneAt: string | null;
+            cancelled: boolean;
+            /** @description pending, in_progress, done ou cancelled. */
+            status: string;
+            /** @description XP recebido (concluída) ou previsto. */
+            xp: number;
+            /** @description XP base congelada pela primeira atividade; nulo = ainda calculada pela estimativa. */
+            xpBase: number | null;
+            position: number;
+            createdOn: string;
+            recurring: boolean;
+            /** @description Série da ocorrência; nulo = quest avulsa. */
+            seriesId: number | null;
+            /** @description Dia original da ocorrência na série. */
+            occasion: string | null;
+            recurrence: components["schemas"]["RecurrenceResponse"] | null;
+            /** @description Adiamentos de verdade (reagendamentos para data posterior). */
+            deferrals: number;
+            /** @description Tempo de foco registrado, em segundos (a etapa de foco preenche). */
+            focusSeconds: number;
+            /** @description Verdadeiro quando a prioridade foi retirada por esta operação (dia cheio ou sem data). */
+            priorityDropped: boolean;
+            moves: components["schemas"]["QuestMoveResponse"][];
+            /** @description Há tempo registrado ou movimentos: a exclusão pede confirmação. */
+            hasHistory: boolean;
+        };
+        UpdateQuestDto: {
+            /** @description Título (1 a 200 caracteres). */
+            title?: string;
+            description?: string;
+            /** @description Link ou referência. */
+            reference?: string;
+            /** @description Dia (`YYYY-MM-DD`); nulo ou ausente = sem data. */
+            date?: string | null;
+            /** @description Estimativa em minutos (1 a 1.440). */
+            estimateMin?: number | null;
+            categoryId?: number | null;
+            typeId?: number | null;
+            priority?: boolean;
+            delivery?: boolean;
+            /** @enum {string} */
+            attribute?: "auto" | "STR" | "INT" | "FE" | "none";
+            /**
+             * @description Repetição. Na criação, cria a série e a primeira ocorrência. Na edição de `scope: future`,
+             *     é a repetição da nova série (ausente = mantém a regra da série antiga; nula = deixa de repetir).
+             */
+            recurrence?: components["schemas"]["RecurrenceDto"] | null;
+            /**
+             * @description Ocorrência de série: `single` (padrão) altera só esta; `future` encerra a série e cria outra daqui.
+             * @enum {string}
+             */
+            scope?: "single" | "future";
+        };
+        MoveQuestDto: {
+            /** @description Novo dia (`YYYY-MM-DD`) ou nulo para "sem data". */
+            date: string | null;
+            /** @description Motivo do impedimento (do catálogo). */
+            reasonId?: number | null;
+            note?: string;
+        };
+        ReorderQuestDto: {
+            /** @enum {string} */
+            direction: "up" | "down";
+        };
+        ActiveRunResponse: {
+            questId: number;
+            /** @description Nulo se a quest não existe mais (a tela mostra "Quest removida"). */
+            questTitle: string | null;
+            /** @description Dia da parte atual da sessão. */
+            day: string;
+            mode: number;
+            isBreak: boolean;
+            /** @description 0 = sem limite. */
+            limitSec: number;
+            /** Format: date-time */
+            startedAt: string;
+            /**
+             * Format: date-time
+             * @description Nulo = pausada.
+             */
+            resumedAt: string | null;
+            spentMs: number;
+            pausedMs: number;
+            pauses: number;
+            /** Format: date-time */
+            pausedAt: string | null;
+            /** @description Tempo já gravado em partes anteriores (troca de quest, virada do dia). */
+            offsetSec: number;
+            /** Format: date-time */
+            checkpointAt: string;
+            /** @description Tempo contado até `serverTime`, em segundos (com as partes anteriores). */
+            elapsedSec: number;
+        };
+        FinishedRunResponse: {
+            questId: number;
+            questTitle: string | null;
+            isBreak: boolean;
+            /** @description Tempo salvo nesta parte, em segundos. */
+            effectiveSec: number;
+            /** @description Encerrada pelo relógio, no limite (não interrompida). */
+            completed: boolean;
+        };
+        FocusStateResponse: {
+            run: components["schemas"]["ActiveRunResponse"] | null;
+            /** @description Ciclos completos desde a última pausa longa (hoje). */
+            cycle: number;
+            /** @description Modo padrão (o último escolhido). */
+            mode: number;
+            /** Format: date-time */
+            serverTime: string;
+            /** @description Preenchido quando a operação encerrou a sessão. */
+            finished: components["schemas"]["FinishedRunResponse"] | null;
+        };
+        StartRunDto: {
+            /** @description Quest da sessão (pendente de hoje). */
+            questId: number;
+            /** @description 0 Clássico, 1 Deep Work, 2 Imersão, 3 Personalizado, 4 Cronômetro livre. */
+            mode: number;
+            /** @description Intervalo (não gera tempo produtivo). */
+            isBreak?: boolean;
+        };
+        PauseRunDto: {
+            /**
+             * @description Recuperação ao abrir o app: pausa contando só até o último checkpoint confirmado
+             *     (o tempo fora do app não entra). Se o limite já foi atingido, encerra como concluída (B8).
+             */
+            recover?: boolean;
+        };
+        SwitchRunDto: {
+            /** @description Nova quest (pendente de hoje). */
+            questId: number;
+        };
+        FinishRunDto: {
+            /** @description O relógio atingiu o limite (fim do ciclo). */
+            auto?: boolean;
+        };
+        FocusSessionResponse: {
+            id: number;
+            /** @description Nulo se a quest não existe mais (a tela mostra "Quest removida"). */
+            questId: number | null;
+            questTitle: string | null;
+            day: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** @description Início e fim no fuso do jogador (`HH:MM`). */
+            startTime: string;
+            endTime: string;
+            plannedSec: number;
+            effectiveSec: number;
+            pausedSec: number;
+            pauses: number;
+            manual: boolean;
+            interrupted: boolean;
+            note: string;
+            categoryId: number | null;
+            typeId: number | null;
+        };
+        ManualSessionDto: {
+            questId: number;
+            /** @description Dia do registro (`YYYY-MM-DD`, até hoje). */
+            day: string;
+            /** @description Duração em minutos (1 a 1.440). */
+            minutes: number;
+            /** @description Início `HH:MM`; sem início, encaixa no primeiro horário livre a partir das 07:00. */
+            start?: string | null;
+            note?: string;
+            /** @description Correção da sessão recuperada: o registro manual substitui o cronômetro em curso. */
+            replaceRun?: boolean;
+        };
+        UpdateSessionDto: {
+            questId?: number;
+            /** @description Dia do registro (`YYYY-MM-DD`, até hoje). */
+            day?: string;
+            /** @description Duração em minutos (1 a 1.440). */
+            minutes?: number;
+            /** @description Início `HH:MM`; sem início, encaixa no primeiro horário livre a partir das 07:00. */
+            start?: string | null;
+            note?: string;
+        };
+        GoalResponse: {
+            id: number;
+            categoryId: number;
+            categoryName: string;
+            /** @description Meta por semana, em minutos. */
+            minutes: number;
+            /** @description Primeiro dia da semana em que a meta começa. */
+            startWeek: string;
+            repeat: boolean;
+            /** @description Semana a partir da qual a meta deixa de valer; nulo = sem fim. */
+            endWeek: string | null;
+            /**
+             * @description `active` vale na semana atual, `scheduled` começa depois, `inactive` já terminou.
+             * @enum {string}
+             */
+            status: "active" | "scheduled" | "inactive";
+            /** @description Semana (primeiro dia) a que `seconds` e `percent` se referem. */
+            week: string;
+            /** @description A meta vale nessa semana. */
+            activeInWeek: boolean;
+            /** @description Tempo de foco da categoria na semana, em segundos. */
+            seconds: number;
+            percent: number;
+            met: boolean;
+        };
+        CreateGoalDto: {
+            categoryId: number;
+            /** @description Meta em minutos por semana (30 a 10.080). */
+            minutes: number;
+            /** @description Qualquer dia da semana de início (hoje ou depois). */
+            week: string;
+            /** @description Vale toda semana a partir do início; falso = só aquela semana. */
+            repeat: boolean;
+        };
+        GoalWeekResponse: {
+            week: string;
+            seconds: number;
+            percent: number;
+            met: boolean;
+        };
+        GoalVersionResponse: {
+            id: number;
+            minutes: number;
+            startWeek: string;
+            endWeek: string | null;
+            repeat: boolean;
+            /** @enum {string} */
+            status: "active" | "scheduled" | "inactive";
+            /** @description É a meta cujo histórico está aberto. */
+            current: boolean;
+        };
+        GoalHistoryResponse: {
+            goal: components["schemas"]["GoalResponse"];
+            /** @description Semanas em que a meta foi atingida. */
+            hits: number;
+            /** @description Semana a semana, da mais recente para a mais antiga, avaliadas pela meta que valia. */
+            weeks: components["schemas"]["GoalWeekResponse"][];
+            /** @description Todas as versões da meta desta categoria (editar encerra uma e cria outra). */
+            versions: components["schemas"]["GoalVersionResponse"][];
+        };
+        UpdateGoalDto: {
+            minutes: number;
+            repeat: boolean;
+            /** @description Semana em que a nova versão começa (padrão: a semana atual). */
+            week?: string;
+        };
+        NextRankResponse: {
+            /** @description Letra do próximo Rank. */
+            name: string;
+            /** @description Nível em que o Rank começa. */
+            level: number;
+        };
+        AttributeTotalsResponse: {
+            STR: number;
+            INT: number;
+            FE: number;
+        };
+        RequirementResponse: {
+            /** @description quests, focusSeconds (segundos), consistentWeeks, deliveries, fullDays ou secret. */
+            kind: string;
+            /** @description Valor exigido. */
+            need: number;
+            /** @description Valor atual. */
+            value: number;
+        };
+        AchievementResponse: {
+            /** @description Índice no catálogo (0–35). */
+            index: number;
+            name: string;
+            /** @description Requisito em texto. */
+            requirement: string;
+            /** @description Texto narrativo. */
+            story: string;
+            rarity: string;
+            /** @description Posição da raridade (0 = Comum … 5 = Mítica). */
+            rarityIndex: number;
+            /** @description Grupo do catálogo (0 = Caçador … 5 = secretas, 6 = feitos lendários). */
+            group: number;
+            /** @description Título que a conquista libera; nulo = nenhum. */
+            title: string | null;
+            /** @description XP da conquista. */
+            xp: number;
+            secret: boolean;
+            /** @description Para sempre depois de obtida (Caminho do Cultivo, D4). */
+            permanent: boolean;
+            /** @description Libera uma moldura exclusiva (34 e 35). */
+            frame: boolean;
+            /** @description Libera o brilho do nome (35). */
+            nameEffect: boolean;
+            requirements: components["schemas"]["RequirementResponse"][];
+            /** @description Progresso de 0 a 1. */
+            ratio: number;
+            /** @description Dia do desbloqueio (`YYYY-MM-DD`); nulo = não obtida. */
+            unlockedOn: string | null;
+        };
+        ProgressResponse: {
+            totalXp: number;
+            level: number;
+            /** @description XP dentro do nível atual. */
+            levelXp: number;
+            xpPerLevel: number;
+            /** @description XP que falta para o próximo nível. */
+            xpToNextLevel: number;
+            /** @description Índice do Rank (0 = E). */
+            rank: number;
+            /** @description Letra do Rank. */
+            rankName: string;
+            rankClass: string;
+            nextRank: components["schemas"]["NextRankResponse"] | null;
+            xpToday: number;
+            highestLevel: number;
+            highestRank: number;
+            attributes: components["schemas"]["AttributeTotalsResponse"];
+            /** @description Conquistas obtidas, com o dia do desbloqueio (na ordem do catálogo). */
+            achievements: components["schemas"]["AchievementResponse"][];
+            /** @description As 3 conquistas públicas não obtidas mais próximas. */
+            next: components["schemas"]["AchievementResponse"][];
+            /** @description As 3 últimas obtidas, da mais recente para a mais antiga. */
+            recent: components["schemas"]["AchievementResponse"][];
+        };
+        /** @enum {string} */
+        ProgressEventKind: "level_up" | "level_down" | "rank_up" | "rank_down" | "achievement" | "secret" | "revoked" | "title";
+        ProgressEventResponse: {
+            kind: components["schemas"]["ProgressEventKind"];
+            id: number;
+            /** @description Dia do evento (`YYYY-MM-DD`). */
+            day: string;
+            /** Format: date-time */
+            createdAt: string;
+            seen: boolean;
+            /** @description Conquista do evento (achievement, secret, revoked, title). */
+            achievement: components["schemas"]["AchievementResponse"] | null;
+            /** @description Nível alcançado (level_up, level_down). */
+            level: number | null;
+            fromLevel: number | null;
+            /** @description Rank alcançado (rank_up, rank_down), índice em RANKS. */
+            rank: number | null;
+            fromRank: number | null;
+            /** @description rank_up acima do maior Rank já alcançado: toca o diálogo de promoção (D5). */
+            promotion: boolean;
+            /** @description XP total no evento de nível, ou o XP da conquista. */
+            xp: number | null;
+            /** @description Evento de título: equipado (true) ou removido (false). */
+            equipped: boolean | null;
+        };
+        SyncResponse: {
+            /** @description Eventos ainda não vistos, do mais antigo ao mais novo. */
+            events: components["schemas"]["ProgressEventResponse"][];
+            totalXp: number;
+            level: number;
+        };
+        MarkSeenDto: {
+            /** @description Ids dos eventos já mostrados. */
+            ids: number[];
+        };
+        ProgressEventPageResponse: {
+            items: components["schemas"]["ProgressEventResponse"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        EquipTitleDto: {
+            /** @description Conquista cujo título será equipado; nulo remove o título. */
+            index: number | null;
+        };
+        CosmeticsDto: {
+            /**
+             * @description Moldura: 0 (padrão), 34 (O Monarca sem Coroa) ou 35 (Aquele que Desafiou os Céus).
+             * @enum {number}
+             */
+            frame: 0 | 34 | 35;
+            /** @description Brilho do nome (requer a conquista 35). */
+            nameEffect: boolean;
+        };
+        DaySummaryResponse: {
+            /** @description Dia (`YYYY-MM-DD`); nulo = sem data. */
+            day: string | null;
+            /** @description Segundos de foco do dia (a etapa de foco preenche). */
+            focusSeconds: number;
+            /** @description Quests do dia, sem contar as canceladas. */
+            questsTotal: number;
+            questsDone: number;
+            /** @description Prioridades: as originais do plano fixado, ou as vigentes se o plano ainda não existe. */
+            prioritiesTotal: number;
+            prioritiesDone: number;
+            /** @description Prioridades do plano fixado (0 se o plano não existe ou foi fixado sem prioridades). */
+            originalPriorities: number;
+            /** @description O plano do dia já foi fixado (houve atividade). */
+            planLocked: boolean;
+            /** @description XP do dia. */
+            xp: number;
+            /** @description Soma das estimativas, em minutos. */
+            plannedMin: number;
+            /** @description Tempo disponível, em minutos (0 = não informado). */
+            availableMin: number;
+            /** @description Quests sem estimativa. */
+            missingEstimate: number;
+            rest: boolean;
+            dailyGoalMin: number;
+            /** @description Falta definir uma prioridade ou meta de foco para o dia contar. */
+            needsPlan: boolean;
+        };
+        ReviewPendingResponse: {
+            id: number;
+            title: string;
+            estimateMin: number | null;
+            priority: boolean;
+        };
+        DayQuestStatusResponse: {
+            id: number;
+            title: string;
+            /** @description done | pending | cancelled | deferred (adiada) | moved (transferida) */
+            status: string;
+        };
+        ReviewItemResponse: {
+            questId: number;
+            questTitle: string;
+            /** @description keep | tomorrow | date | undated | cancel */
+            action: string;
+            targetDay: string | null;
+            reasonId: number | null;
+            reasonName: string | null;
+            note: string;
+        };
+        ReviewResponse: {
+            day: string;
+            /** @description Nulo = sem avaliação. */
+            rating: number | null;
+            wentWell: string;
+            hindered: string;
+            changeTomorrow: string;
+            /** Format: date-time */
+            closedAt: string;
+            items: components["schemas"]["ReviewItemResponse"][];
+        };
+        DayReviewResponse: {
+            day: string;
+            summary: components["schemas"]["DaySummaryResponse"];
+            /** @description Pendências ainda abertas no dia. */
+            pending: components["schemas"]["ReviewPendingResponse"][];
+            /** @description Quests concluídas do dia com Entrega. */
+            deliveries: number;
+            /** @description Quests adiadas para depois deste dia. */
+            deferred: number;
+            /** @description Situação de cada quest do dia, inclusive as que saíram dele. */
+            quests: components["schemas"]["DayQuestStatusResponse"][];
+            /** @description Nulo = o dia ainda não foi encerrado. */
+            review: components["schemas"]["ReviewResponse"] | null;
+        };
+        ReviewItemDto: {
+            questId: number;
+            /**
+             * @description Destino da pendência: manter, amanhã, escolher data, sem data ou cancelar.
+             * @enum {string}
+             */
+            action: "keep" | "tomorrow" | "date" | "undated" | "cancel";
+            /** @description Data futura (`YYYY-MM-DD`), obrigatória em `date`. */
+            targetDay?: string;
+            /** @description Motivo do impedimento (do catálogo). */
+            reasonId?: number | null;
+            note?: string;
+        };
+        SaveReviewDto: {
+            /** @description Avaliação de 1 a 5; nulo ou ausente = sem avaliação. */
+            rating?: number | null;
+            wentWell?: string;
+            hindered?: string;
+            changeTomorrow?: string;
+            /** @description Decisão sobre cada pendência do dia. */
+            items: components["schemas"]["ReviewItemDto"][];
+        };
+        ProfileTotalsResponse: {
+            /** @description Tempo de foco registrado, em segundos. */
+            focusSeconds: number;
+            /** @description Quests concluídas. */
+            quests: number;
+            /** @description Quests concluídas que são prioridade. */
+            priorities: number;
+            deliveries: number;
+            /** @description Dias com alguma conclusão ou sessão. */
+            activeDays: number;
+            consistentWeeks: number;
+            /** @description Conquistas obtidas. */
+            achievements: number;
+            /** @description Conquistas do catálogo (36). */
+            achievementsTotal: number;
+        };
+        ProfileResponse: {
+            name: string;
+            /** @description Dia em que o jogador começou (`YYYY-MM-DD`). */
+            since: string;
+            /** @description Índice da conquista do título equipado; nulo = nenhum. */
+            equippedTitle: number | null;
+            /** @description Texto do título equipado; nulo = nenhum. */
+            title: string | null;
+            frame: number;
+            nameEffect: boolean;
+            totalXp: number;
+            level: number;
+            /** @description XP dentro do nível atual. */
+            levelXp: number;
+            xpPerLevel: number;
+            /** @description XP que falta para o próximo nível. */
+            xpToNextLevel: number;
+            /** @description Índice do Rank (0 = E). */
+            rank: number;
+            rankName: string;
+            rankClass: string;
+            /** @description Nulo no Rank máximo (SSS). */
+            nextRank: components["schemas"]["NextRankResponse"] | null;
+            totals: components["schemas"]["ProfileTotalsResponse"];
+            attributes: components["schemas"]["AttributeTotalsResponse"];
+            /** @description As 3 conquistas públicas não obtidas mais próximas. */
+            next: components["schemas"]["AchievementResponse"][];
+            /** @description As 3 últimas obtidas, da mais recente para a mais antiga. */
+            recent: components["schemas"]["AchievementResponse"][];
+        };
+        CollectionItemResponse: {
+            /** @description Índice no catálogo (0–35). */
+            index: number;
+            group: number;
+            /** @description Segredo ainda não obtido: sem nome, condição nem raridade. */
+            hidden: boolean;
+            /** @description A conquista libera um título (a aba Títulos mostra "Título secreto" no lugar). */
+            hasTitle: boolean;
+            achievement: components["schemas"]["AchievementResponse"] | null;
+        };
+        CollectionGroupResponse: {
+            group: number;
+            name: string;
+            total: number;
+            won: number;
+            items: components["schemas"]["CollectionItemResponse"][];
+        };
+        AchievementCollectionResponse: {
+            won: number;
+            total: number;
+            groups: components["schemas"]["CollectionGroupResponse"][];
+        };
+        AttributeDayResponse: {
+            day: string;
+            points: number;
+            /** @description Dia depois de hoje: a barra fica apagada. */
+            future: boolean;
+        };
+        AttributeSummaryResponse: {
+            /** @description STR, INT ou FE. */
+            key: string;
+            label: string;
+            name: string;
+            description: string;
+            color: string;
+            /** @description Pontos acumulados. */
+            points: number;
+            /** @description Pontos ganhos na semana atual. */
+            weekPoints: number;
+            /** @description Os sete dias da semana atual. */
+            daily: components["schemas"]["AttributeDayResponse"][];
+        };
+        AttributeGainResponse: {
+            id: number;
+            title: string;
+            /** @description Dia da conclusão (`YYYY-MM-DD`). */
+            doneOn: string;
+            categoryName: string | null;
+            /** @description STR, INT ou FE. */
+            attributeKey: string;
+        };
+        ProfileAttributesResponse: {
+            /** @description Primeiro dia da semana atual. */
+            weekStart: string;
+            attributes: components["schemas"]["AttributeSummaryResponse"][];
+            /** @description Últimos ganhos (até 6), do mais recente ao mais antigo. */
+            recent: components["schemas"]["AttributeGainResponse"][];
+        };
+        DashboardRangeResponse: {
+            start: string;
+            end: string;
+            /** @description Período de comparação. */
+            compareStart: string;
+            compareEnd: string;
+        };
+        DashboardFiltersResponse: {
+            /** @description `none` = não categorizado; nulo = todas. */
+            category: string | null;
+            type: number | null;
+            priority: boolean;
+            delivery: boolean;
+        };
+        IndicatorResponse: {
+            /** @description focus, done, completion, priorities, activeDays, deliveries ou deferred. */
+            key: string;
+            /** @description Segundos (Foco), percentual (taxas) ou contagem; nulo = sem dados ("—"). */
+            value: number | null;
+            /** @description Mesmo valor no período de comparação. */
+            previous: number | null;
+        };
+        CalendarDayResponse: {
+            day: string;
+            /** @description Tempo de foco do dia (segundos). */
+            seconds: number;
+            /** @description 0 sem atividade, 1 até 1h, 2 até 2h, 3 até 4h, 4 até 6h, 5 mais de 6h. */
+            level: number;
+            /** @description Descanso planejado. */
+            rest: boolean;
+            /** @description Depois de hoje: aparece só o número. */
+            future: boolean;
+        };
+        ConsistencyResponse: {
+            /** @description Dias com conclusão ou foco. */
+            activeDays: number;
+            /** @description Dias cumpridos (prioridade concluída ou meta diária de foco atingida). */
+            metDays: number;
+            restDays: number;
+            /** @description Dias sem atividade fora de descansos. */
+            idleDays: number;
+            /** @description Média de foco por dia ativo (segundos); nulo sem dias ativos. */
+            averageSeconds: number | null;
+            /** @description Percentual de dias planejados com atividade; nulo sem dias planejados. */
+            plannedActiveRate: number | null;
+            /** @description Foco por dia da semana (0 = domingo), em segundos. */
+            weekdaySeconds: number[];
+        };
+        CalendarResponse: {
+            days: components["schemas"]["CalendarDayResponse"][];
+            /** @description Células vazias antes do primeiro dia, conforme o início da semana. */
+            blanks: number;
+            /** @description Dias da semana (0 = domingo) na ordem das colunas. */
+            weekdays: number[];
+            consistency: components["schemas"]["ConsistencyResponse"];
+        };
+        CategoryShareResponse: {
+            /** @description Nulo = não categorizado. */
+            categoryId: number | null;
+            name: string;
+            color: string;
+            seconds: number;
+            /** @description Participação no tempo do período (%); nulo sem tempo registrado. */
+            share: number | null;
+        };
+        GoalBarResponse: {
+            id: number;
+            categoryId: number;
+            name: string;
+            color: string;
+            seconds: number;
+            /** @description Meta da semana em minutos. */
+            minutes: number;
+        };
+        GoalsViewResponse: {
+            /** @description Primeiro dia da semana mostrada (a do fim do período). */
+            week: string;
+            items: components["schemas"]["GoalBarResponse"][];
+        };
+        InsightResponse: {
+            /** @description Chave estável, usada para pedir as evidências. */
+            key: string;
+            title: string;
+        };
+        InsightsResponse: {
+            positive: components["schemas"]["InsightResponse"][];
+            attention: components["schemas"]["InsightResponse"][];
+            /** @description Sugestão do primeiro ponto de atenção. */
+            suggestion: string | null;
+        };
+        OverviewResponse: {
+            /** @enum {string} */
+            period: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+            match: boolean;
+            /** @description Hoje, no fuso do jogador. */
+            today: string;
+            weekStart: number;
+            range: components["schemas"]["DashboardRangeResponse"];
+            filters: components["schemas"]["DashboardFiltersResponse"];
+            /** @description Nada no período (nem plano, tempo, conclusão ou impedimento). */
+            empty: boolean;
+            indicators: components["schemas"]["IndicatorResponse"][];
+            calendar: components["schemas"]["CalendarResponse"];
+            categories: components["schemas"]["CategoryShareResponse"][];
+            goals: components["schemas"]["GoalsViewResponse"];
+            insights: components["schemas"]["InsightsResponse"];
+        };
+        ChartDayResponse: {
+            day: string;
+            /** @description Tempo previsto (estimativas do plano do dia), em segundos. */
+            plannedSeconds: number;
+            /** @description Tempo de foco do dia, em segundos. */
+            actualSeconds: number;
+        };
+        ChartBinResponse: {
+            /** @description Primeiro dia da barra: o próprio dia (período de até 7 dias) ou o início da semana. */
+            day: string;
+            plannedSeconds: number;
+            actualSeconds: number;
+            /** @description Os dias da barra (para o detalhe da semana). */
+            days: components["schemas"]["ChartDayResponse"][];
+        };
+        EvidenceLineResponse: {
+            label: string;
+            value: string;
+        };
+        EvidenceItemResponse: {
+            /** @description Nulo para quest removida (não abre detalhes). */
+            id: number | null;
+            title: string;
+            note: string;
+        };
+        EvidenceGroupResponse: {
+            title: string;
+            lines: components["schemas"]["EvidenceLineResponse"][];
+            items: components["schemas"]["EvidenceItemResponse"][];
+        };
+        EvidenceResponse: {
+            title: string;
+            notes: string[];
+            lines: components["schemas"]["EvidenceLineResponse"][];
+            items: components["schemas"]["EvidenceItemResponse"][];
+            groups: components["schemas"]["EvidenceGroupResponse"][];
+            hint: string | null;
+        };
+        PlannedActualResponse: {
+            /** @description Uma barra por dia (até 7 dias) ou por semana. */
+            daily: boolean;
+            plannedSeconds: number;
+            actualSeconds: number;
+            /** @description Realizado menos previsto. */
+            differenceSeconds: number;
+            /** @description Quests do plano sem estimativa. */
+            withoutEstimate: number;
+            /** @description Todas as quests com estimativa foram concluídas: ficar abaixo do previsto não é falha. */
+            allEstimatedDone: boolean;
+            bins: components["schemas"]["ChartBinResponse"][];
+            /** @description Desvios de estimativa (os mesmos de Diagnóstico). */
+            errors: components["schemas"]["EvidenceResponse"];
+        };
+        CompletionCategoryResponse: {
+            name: string;
+            /** @description Percentual concluído; nulo sem quests. */
+            rate: number | null;
+        };
+        CompletionResponse: {
+            planned: number;
+            done: number;
+            pending: number;
+            cancelled: number;
+            deferred: number;
+            prioritiesDone: number;
+            priorities: number;
+            /** @description Conclusão geral (%); nulo sem quests no plano. */
+            rate: number | null;
+            byCategory: components["schemas"]["CompletionCategoryResponse"][];
+            quests: components["schemas"]["EvidenceItemResponse"][];
+        };
+        DeliveryCategoryResponse: {
+            name: string;
+            count: number;
+            /** @description Da mais recente para a mais antiga: data e referência. */
+            items: components["schemas"]["EvidenceItemResponse"][];
+        };
+        DeliveriesResponse: {
+            done: number;
+            previous: number;
+            /** @description Tempo de foco nas quests de entrega (segundos). */
+            seconds: number;
+            categories: components["schemas"]["DeliveryCategoryResponse"][];
+        };
+        FocusSlotResponse: {
+            /** @description Hora de início da faixa (0, 3, 6 ... 21); a faixa vai até `from + 3`. */
+            from: number;
+            count: number;
+            seconds: number;
+            /** @description Participação no tempo de sessões (%). */
+            share: number;
+        };
+        ConcentrationResponse: {
+            /** @description Sessões de cronômetro (sem o tempo manual). */
+            sessions: number;
+            /** @description Duração média (segundos); nulo sem sessões. */
+            averageSeconds: number | null;
+            /** @description Foco médio por dia do período (segundos). */
+            perDaySeconds: number;
+            interrupted: number;
+            pauses: number;
+            /** @description Tempo registrado à mão, separado das sessões (segundos). */
+            manualSeconds: number;
+            slots: components["schemas"]["FocusSlotResponse"][];
+            /** @description Sessões e registros manuais, do mais recente para o mais antigo. */
+            records: components["schemas"]["FocusSessionResponse"][];
+        };
+        TypeShareResponse: {
+            /** @description Nulo = sem tipo de atividade. */
+            typeId: number | null;
+            name: string;
+            color: string;
+            seconds: number;
+            share: number | null;
+        };
+        ExecutionResponse: {
+            chart: components["schemas"]["PlannedActualResponse"];
+            completion: components["schemas"]["CompletionResponse"];
+            deliveries: components["schemas"]["DeliveriesResponse"];
+            concentration: components["schemas"]["ConcentrationResponse"];
+            types: components["schemas"]["TypeShareResponse"][];
+        };
+        DiagnosisInsightsResponse: {
+            /** @description Todos os pontos positivos e de atenção (a visão geral mostra só 3 de cada). */
+            positive: components["schemas"]["InsightResponse"][];
+            attention: components["schemas"]["InsightResponse"][];
+            suggestion: string | null;
+        };
+        ReflectionEntryResponse: {
+            day: string;
+            rating: number | null;
+            wentWell: string;
+            hindered: string;
+            changeTomorrow: string;
+        };
+        DiagnosisResponse: {
+            obstacles: components["schemas"]["EvidenceResponse"];
+            /** @description Reagendadas, as mais adiadas primeiro. */
+            deferred: components["schemas"]["EvidenceItemResponse"][];
+            estimateErrors: components["schemas"]["EvidenceResponse"];
+            insights: components["schemas"]["DiagnosisInsightsResponse"];
+            /** @description Do dia mais recente para o mais antigo. */
+            reflections: components["schemas"]["ReflectionEntryResponse"][];
+        };
+        DayQuestResponse: {
+            id: number;
+            title: string;
+            status: string;
+        };
+        DayCategoryTimeResponse: {
+            categoryId: number | null;
+            name: string;
+            seconds: number;
+        };
+        DayReflectionResponse: {
+            rating: number | null;
+            wentWell: string;
+            hindered: string;
+            changeTomorrow: string;
+        };
+        DayDetailResponse: {
+            day: string;
+            focusSeconds: number;
+            planned: number;
+            completed: number;
+            deferred: number;
+            xp: number;
+            quests: components["schemas"]["DayQuestResponse"][];
+            focusByCategory: components["schemas"]["DayCategoryTimeResponse"][];
+            sessions: components["schemas"]["FocusSessionResponse"][];
+            obstacles: components["schemas"]["EvidenceResponse"];
+            reflection: components["schemas"]["DayReflectionResponse"] | null;
+        };
+        CategoryDetailResponse: {
+            categoryId: number | null;
+            name: string;
+            previousSeconds: number;
+            completed: number;
+            sessions: number;
+            goal: {
+                seconds: number;
+                minutes: number;
+            };
+            items: components["schemas"]["EvidenceItemResponse"][];
+        };
+        TypeDetailResponse: {
+            /** @description Nulo = sem tipo de atividade. */
+            typeId: number | null;
+            name: string;
+            previousSeconds: number;
+            completed: number;
+            sessions: number;
+            items: components["schemas"]["EvidenceItemResponse"][];
+        };
+        BackupStatusResponse: {
+            /**
+             * Format: date-time
+             * @description Data da última exportação em JSON; nula se nunca houve.
+             */
+            lastBackupAt: string | null;
+            /** @description Cópias do estado anterior às restaurações guardadas (no máximo 3). */
+            snapshots: number;
+        };
+        BackupFileResponse: {
+            data: {
+                [key: string]: unknown;
+            };
+            /** @description Sempre "Aether System". */
+            app: string;
+            /** @description Versão do formato (1). */
+            version: number;
+            /** Format: date-time */
+            exportedAt: string;
+        };
+        BackupSummaryResponse: {
+            /** @description Nome do jogador. */
+            name: string;
+            /** @description Quests (sem as excluídas). */
+            quests: number;
+            /** @description Sessões e registros de tempo. */
+            sessions: number;
+            /** @description Conquistas obtidas. */
+            achievements: number;
+            xp: number;
+            level: number;
+            /** @description Rank (E a SSS). */
+            rank: string;
+            /**
+             * Format: date-time
+             * @description Quando o arquivo foi gerado.
+             */
+            exportedAt: string;
         };
     };
     responses: never;
@@ -54,6 +2232,1693 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    PlayerController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerResponse"];
+                };
+            };
+        };
+    };
+    PlayerController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlayerDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerResponse"];
+                };
+            };
+        };
+    };
+    CatalogController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogResponse"];
+                };
+            };
+        };
+    };
+    CategoriesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCategoryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+        };
+    };
+    CategoriesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+        };
+    };
+    CategoriesController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+        };
+    };
+    CategoriesController_unarchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+        };
+    };
+    ActivityTypesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DictionaryItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityTypeResponse"];
+                };
+            };
+        };
+    };
+    ActivityTypesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DictionaryItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityTypeResponse"];
+                };
+            };
+        };
+    };
+    ActivityTypesController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityTypeResponse"];
+                };
+            };
+        };
+    };
+    ActivityTypesController_unarchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityTypeResponse"];
+                };
+            };
+        };
+    };
+    ImpedimentReasonsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DictionaryItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpedimentReasonResponse"];
+                };
+            };
+        };
+    };
+    ImpedimentReasonsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DictionaryItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpedimentReasonResponse"];
+                };
+            };
+        };
+    };
+    ImpedimentReasonsController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpedimentReasonResponse"];
+                };
+            };
+        };
+    };
+    ImpedimentReasonsController_unarchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpedimentReasonResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_list: {
+        parameters: {
+            query?: {
+                /** @description Dia (`YYYY-MM-DD`). */
+                day?: string;
+                /** @description `true` lista as quests sem data. */
+                undated?: boolean;
+                /**
+                 * @description `true` lista as quests abertas (não concluídas nem canceladas) com data até hoje ou sem data,
+                 *     da mais recente para a mais antiga (para registrar tempo manual).
+                 */
+                open?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"][];
+                };
+            };
+        };
+    };
+    QuestsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateQuestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestDetailResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuestsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateQuestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_undo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveQuestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_duplicate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderQuestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_skip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuestsController_endSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FocusController_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartRunDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FocusController_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PauseRunDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_extend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_switchQuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwitchRunDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishRunDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_checkpoint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_listSessions: {
+        parameters: {
+            query?: {
+                /** @description Sessões de um dia (`YYYY-MM-DD`). */
+                day?: string;
+                /** @description Sessões de uma quest. */
+                questId?: number;
+                /** @description Sessões de uma categoria (o histórico dela em Configurações). */
+                categoryId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"][];
+                };
+            };
+        };
+    };
+    FocusController_createSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualSessionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+        };
+    };
+    FocusController_removeSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FocusController_updateSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSessionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+        };
+    };
+    GoalsController_list: {
+        parameters: {
+            query?: {
+                /** @description Qualquer dia da semana para o tempo acumulado (padrão: a semana atual). */
+                week?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"][];
+                };
+            };
+        };
+    };
+    GoalsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGoalDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"];
+                };
+            };
+        };
+    };
+    GoalsController_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalHistoryResponse"];
+                };
+            };
+        };
+    };
+    GoalsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGoalDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"];
+                };
+            };
+        };
+    };
+    GoalsController_deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_getProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_markSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkSeenDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProgressController_events: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressEventPageResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_equipTitle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipTitleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_setCosmetics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CosmeticsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DaySummaryResponse"];
+                };
+            };
+        };
+    };
+    DayReviewController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayReviewResponse"];
+                };
+            };
+        };
+    };
+    DayReviewController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveReviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayReviewResponse"];
+                };
+            };
+        };
+    };
+    ProfileController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+        };
+    };
+    ProfileController_achievements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AchievementCollectionResponse"];
+                };
+            };
+        };
+    };
+    ProfileController_attributes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileAttributesResponse"];
+                };
+            };
+        };
+    };
+    ProfileController_attributeQuests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributeGainResponse"][];
+                };
+            };
+        };
+    };
+    DashboardController_overview: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_execution: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_diagnosis: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiagnosisResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_day: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+                /** @description `true` aplica `category`, `type`, `priority` e `delivery` ao dia. */
+                filtered?: boolean;
+            };
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayDetailResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_category: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDetailResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_type: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypeDetailResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_evidence: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceResponse"];
+                };
+            };
+        };
+    };
+    BackupController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupStatusResponse"];
+                };
+            };
+        };
+    };
+    BackupController_exportJson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupFileResponse"];
+                };
+            };
+        };
+    };
+    BackupController_exportCsv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    BackupController_exportMarkdown: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/markdown": string;
+                };
+            };
+        };
+    };
+    BackupController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupFileResponse"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupSummaryResponse"];
+                };
+            };
+        };
+    };
+    BackupController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupFileResponse"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupSummaryResponse"];
                 };
             };
         };

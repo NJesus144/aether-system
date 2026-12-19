@@ -1,0 +1,116 @@
+model Quest {
+  id              Int       @id @default(autoincrement())
+  title           String    @db.VarChar(200)
+  description     String    @default("") @db.VarChar(2000)
+  reference       String    @default("") @db.VarChar(500)
+  // dia (YYYY-MM-DD); nulo = sem data
+  date            String?   @db.VarChar(10)
+  estimateMin     Int?
+  categoryId      Int?
+  typeId          Int?
+  priority        Boolean   @default(false)
+  delivery        Boolean   @default(false)
+  // auto | STR | INT | FE | none
+  attribute       String    @default("auto") @db.VarChar(4)
+  // atributo congelado na conclusão (STR | INT | FE | none)
+  earnedAttribute String?   @db.VarChar(4)
+  doneOn          String?   @db.VarChar(10)
+  doneAt          DateTime?
+  cancelled       Boolean   @default(false)
+  // exclusão lógica
+  removedAt       DateTime?
+  // XP base congelada na primeira atividade
+  xpBase          Int?
+  position        Int
+  createdOn       String    @db.VarChar(10)
+  seriesId        Int?
+  occasion        String?   @db.VarChar(10)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  category    Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  type        ActivityType?  @relation(fields: [typeId], references: [id], onDelete: SetNull)
+  series      Series?        @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  moves       QuestMove[]
+  sessions    FocusSession[]
+  runs        ActiveRun[]
+  reviewItems ReviewItem[]
+
+  // identidade da ocorrência: a mesma série não gera o mesmo dia duas vezes
+  @@unique([seriesId, occasion])
+  @@index([date, removedAt])
+  @@index([categoryId])
+  @@index([typeId])
+  @@map("quests")
+}
+
+enum QuestMoveKind {
+  reschedule
+  completion
+
+  @@map("quest_move_kind")
+}
+
+model QuestMove {
+  id          Int           @id @default(autoincrement())
+  questId     Int
+  from        String?       @db.VarChar(10)
+  to          String?       @db.VarChar(10)
+  // dia em que a operação aconteceu
+  on          String        @db.VarChar(10)
+  estimateMin Int?
+  priority    Boolean       @default(false)
+  reasonId    Int?
+  note        String        @default("") @db.VarChar(2000)
+  kind        QuestMoveKind
+  createdAt   DateTime      @default(now())
+
+  quest  Quest             @relation(fields: [questId], references: [id], onDelete: Cascade)
+  reason ImpedimentReason? @relation(fields: [reasonId], references: [id], onDelete: SetNull)
+
+  @@index([questId, createdAt])
+  @@map("quest_moves")
+}
+
+// Plano do dia, fixado na primeira atividade (D6).
+model DayPlan {
+  day          String   @id @db.VarChar(10)
+  priorityIds  Int[]
+  rest         Boolean  @default(false)
+  dailyGoalMin Int      @default(0)
+  availableMin Int      @default(0)
+  lockedAt     DateTime @default(now())
+
+  @@map("day_plans")
+}
+
+// Série de quests recorrentes: regra de repetição + modelo da quest.
+model Series {
+  id          Int      @id @default(autoincrement())
+  // daily | workdays | weekly | days
+  frequency   String   @db.VarChar(8)
+  // dias da semana (0 = domingo); obrigatório em "days"
+  weekdays    Int[]
+  first       String   @db.VarChar(10)
+  // exclusivo; nulo = sem fim
+  until       String?  @db.VarChar(10)
+  skip        String[]
+  title       String   @db.VarChar(200)
+  description String   @default("") @db.VarChar(2000)
+  reference   String   @default("") @db.VarChar(500)
+  estimateMin Int?
+  categoryId  Int?
+  typeId      Int?
+  priority    Boolean  @default(false)
+  delivery    Boolean  @default(false)
+  attribute   String   @default("auto") @db.VarChar(4)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  type     ActivityType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
+  quests   Quest[]
+
+  @@index([first, until])
+  @@map("series")
+}

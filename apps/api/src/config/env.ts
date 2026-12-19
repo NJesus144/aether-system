@@ -23,6 +23,10 @@ export class Env {
   @IsOptional()
   @IsString()
   CORS_ORIGINS?: string;
+
+  /** Fuso do "hoje" do jogador (calendário IANA). */
+  @IsString()
+  APP_TIMEZONE: string = 'America/Sao_Paulo';
 }
 
 /** Valida o ambiente na inicialização: a API não sobe com configuração errada. */

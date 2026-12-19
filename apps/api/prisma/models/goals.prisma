@@ -1,0 +1,21 @@
+// Meta semanal de tempo de foco por categoria. Editar encerra a meta antiga e cria outra
+// (as semanas passadas continuam avaliadas pela versão que valia).
+model WeeklyGoal {
+  id         Int      @id @default(autoincrement())
+  categoryId Int
+  // 30 a 10.080 (0,5h a 168h)
+  minutes    Int
+  // primeiro dia da semana em que a meta começa (YYYY-MM-DD)
+  startWeek  String   @db.VarChar(10)
+  // vale toda semana a partir de `startWeek`; falso = só naquela semana
+  repeat     Boolean  @default(true)
+  // semana a partir da qual a meta deixa de valer (exclusiva); nulo = sem fim
+  endWeek    String?  @db.VarChar(10)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([categoryId])
+  @@map("weekly_goals")
+}

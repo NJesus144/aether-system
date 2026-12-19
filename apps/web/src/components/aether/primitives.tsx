@@ -3,10 +3,11 @@
  * helpers da V8 em `.docs/reference/aether-codex/web/src/interface.js`, para o CSS original
  * valer sem ajustes. Telas novas devem montar a interface com estes blocos.
  */
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { useSound } from '@/features/sound/sound-provider';
 import { Icon, type IconName } from './icons';
 
-type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & { children?: ReactNode };
+type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'type'> & { children?: ReactNode };
 
 /** `btn` da V8: com `tip`, vira title + aria-label. */
 export function Btn({ tip, className = '', children, ...rest }: ButtonProps & { tip?: string }) {
@@ -114,7 +115,15 @@ export function Empty({ children, action }: { children: ReactNode; action?: Reac
   );
 }
 
-export function Fold({ name, open, children }: { name: ReactNode; open?: boolean; children: ReactNode }) {
+export function Fold({
+  name,
+  open,
+  children,
+}: {
+  name: ReactNode;
+  open?: boolean;
+  children: ReactNode;
+}) {
   return (
     <details open={open}>
       <summary>{name}</summary>
@@ -140,15 +149,22 @@ export function Fields({ children }: { children: ReactNode }) {
 export function Tick({
   checked,
   onChange,
+  disabled,
   children,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
+  disabled?: boolean;
   children: ReactNode;
 }) {
   return (
     <label className="tick">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       {children}
     </label>
   );
@@ -167,10 +183,19 @@ export function Tabs({
   current: number;
   onChange: (index: number) => void;
 }) {
+  const { play } = useSound();
   return (
     <div className="tabs">
       {labels.map((label, i) => (
-        <Btn key={label} className={current === i ? 'on' : ''} onClick={() => onChange(i)}>
+        <Btn
+          key={label}
+          className={current === i ? 'on' : ''}
+          onClick={() => {
+            // Trocar de aba toca o som de navegação (`ctx.tabs` da V8).
+            if (i !== current) play('navigate');
+            onChange(i);
+          }}
+        >
           {label}
         </Btn>
       ))}
@@ -179,7 +204,11 @@ export function Tabs({
 }
 
 /** `statStrip`: faixa de indicadores (nome, valor, observação). */
-export function Metrics({ items }: { items: Array<[name: ReactNode, value: ReactNode, sub?: ReactNode]> }) {
+export function Metrics({
+  items,
+}: {
+  items: Array<[name: ReactNode, value: ReactNode, sub?: ReactNode]>;
+}) {
   return (
     <div className="metrics">
       {items.map(([name, value, sub], i) => (

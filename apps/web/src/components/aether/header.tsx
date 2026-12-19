@@ -17,9 +17,12 @@ interface HeaderProps {
   /** Ferramentas à direita (relógio do foco, sons, configurações...). */
   tools?: ReactNode;
   onNavigate?: (href: string) => void;
+  /** Cabeçalho revelado no Foco absoluto. */
+  revealed?: boolean;
+  onMenuHandle?: () => void;
 }
 
-export function Header({ tools, onNavigate }: HeaderProps) {
+export function Header({ tools, onNavigate, revealed = false, onMenuHandle }: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   return (
@@ -29,13 +32,14 @@ export function Header({ tools, onNavigate }: HeaderProps) {
         type="button"
         aria-label="Mostrar ou ocultar menu"
         aria-controls="mainHeader"
-        aria-expanded="false"
+        aria-expanded={revealed}
+        onClick={onMenuHandle}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 5h18M3 12h18M3 19h18" />
         </svg>
       </button>
-      <header id="mainHeader">
+      <header id="mainHeader" className={revealed ? 'revealed' : undefined}>
         <div className="wrap">
           <div className="logo">
             <LogoMark />

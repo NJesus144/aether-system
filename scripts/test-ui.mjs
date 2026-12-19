@@ -4,6 +4,7 @@
 // Uso: npm run test:ui -- [--screenshots] [opções do playwright, ex.: e2e/auth.spec.ts --headed]
 import { createHash, randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import { connect, createServer } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,6 +66,12 @@ try {
 
   // O endereço da API entra no build do Next (rewrites), por isso o build vem com API_URL.
   run('build', 'npm run build', root, { API_URL: `http://localhost:${apiPort}` });
+  // O `next start` grava as páginas que regenera em .next/server/route-cache e, ao responder, prefere
+  // essas cópias às do build. Elas não carregam a versão do build: quando o turbo restaura um build
+  // do cache, sobram as cópias gravadas pelo servidor de outro build. O navegador recebe o HTML de
+  // um build e os dados de navegação (RSC) de outro, e o Next troca cada clique de tela por uma
+  // recarga completa (com as boas-vindas de novo). Cada rodada começa sem essas cópias.
+  rmSync(join(root, 'apps/web/.next/server/route-cache'), { recursive: true, force: true });
   run('seed', 'npm run db:seed -w api', root, { DATABASE_URL: databaseUrl, ...admin });
   run('testes de tela', `npx playwright test ${playwrightArgs.join(' ')}`, join(root, 'apps/web'), {
     ...admin,

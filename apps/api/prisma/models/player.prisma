@@ -1,0 +1,42 @@
+// Jogador único do sistema (linha com id = 1). Preferências e cosméticos ficam aqui.
+model Player {
+  id             Int      @id @default(1)
+  name           String   @default("Jogador") @db.VarChar(38)
+  onboarded      Boolean  @default(false)
+  since          String   @db.VarChar(10)
+  lastDay        String?  @db.VarChar(10)
+  highestLevel   Int      @default(1)
+  highestRank    Int      @default(0)
+  // nível e Rank da última reconciliação (D5: base dos eventos de subida e queda)
+  syncedLevel    Int      @default(1)
+  syncedRank     Int      @default(0)
+  equippedTitle  Int?
+  frame          Int      @default(0)
+  nameEffect     Boolean  @default(false)
+  focusMode      Int      @default(0)
+  focusMin       Int      @default(25)
+  shortBreakMin  Int      @default(5)
+  longBreakMin   Int      @default(20)
+  longBreakEvery Int      @default(4)
+  // ciclos de foco completos desde a última pausa longa (B11: zera na virada do dia)
+  focusCycle     Int      @default(0)
+  focusCycleDay  String?  @db.VarChar(10)
+  // 0 = não informado
+  availableMin   Int      @default(0)
+  dailyGoalMin   Int      @default(0)
+  // dias da semana de descanso (0 = domingo)
+  restDays       Int[]    @default([0])
+  // 1 = segunda
+  weekStart      Int      @default(1)
+  soundOn        Boolean  @default(false)
+  volume         Int      @default(65)
+  soundPrefs     Json     @default("{}")
+  reducedMotion  Boolean  @default(false)
+  background     Int      @default(0)
+  // última exportação do backup em JSON (nulo = nunca)
+  lastBackupAt   DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("players")
+}

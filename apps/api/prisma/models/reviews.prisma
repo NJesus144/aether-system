@@ -1,0 +1,48 @@
+// Destino de uma pendência na revisão do dia.
+enum ReviewAction {
+  keep
+  tomorrow
+  date
+  undated
+  cancel
+
+  @@map("review_action")
+}
+
+// Revisão diária: uma por dia (o dia é o id). Encerrar de novo atualiza a mesma linha.
+model DailyReview {
+  day            String   @id @db.VarChar(10)
+  // 1 a 5; nulo = sem avaliação
+  rating         Int?
+  wentWell       String   @default("") @db.VarChar(2000)
+  hindered       String   @default("") @db.VarChar(2000)
+  changeTomorrow String   @default("") @db.VarChar(2000)
+  closedAt       DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  items ReviewItem[]
+
+  @@map("daily_reviews")
+}
+
+// Decisão sobre uma pendência do dia revisado.
+model ReviewItem {
+  id        Int          @id @default(autoincrement())
+  reviewDay String       @db.VarChar(10)
+  questId   Int
+  action    ReviewAction
+  targetDay String?      @db.VarChar(10)
+  reasonId  Int?
+  note      String       @default("") @db.VarChar(2000)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  review DailyReview       @relation(fields: [reviewDay], references: [day], onDelete: Cascade)
+  quest  Quest             @relation(fields: [questId], references: [id], onDelete: Cascade)
+  reason ImpedimentReason? @relation(fields: [reasonId], references: [id], onDelete: SetNull)
+
+  @@unique([reviewDay, questId])
+  @@index([questId])
+  @@index([reasonId])
+  @@map("review_items")
+}

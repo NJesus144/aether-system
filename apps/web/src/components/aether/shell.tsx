@@ -6,16 +6,28 @@
  */
 import type { ReactNode } from 'react';
 import { Header } from './header';
-import { IconButton } from './primitives';
 import { AetherUiProvider, useAetherUi } from './ui-provider';
 import { Waves } from './waves';
-import { Welcome } from './welcome';
 
-function ShellFrame({ children }: { children: ReactNode }) {
-  const { flags, emit, openDialog } = useAetherUi();
-  // Ferramentas provisórias: as etapas de Configurações e Sons trocam estes diálogos pelos painéis reais.
-  const settings = (title: string) =>
-    openDialog({ title, body: <p>Disponível em breve.</p> });
+/**
+ * Casca sem o provider de interface (para quem precisa envolver a casca com outro provider que usa
+ * `useAetherUi`, como o cronômetro de foco). `tools` são as ferramentas do cabeçalho (relógio do
+ * foco, Sons e Configurações, que dependem de features e por isso chegam de fora).
+ */
+export function AetherFrame({
+  children,
+  tools,
+  revealed,
+  onMenuHandle,
+}: {
+  children: ReactNode;
+  tools?: ReactNode;
+  /** Cabeçalho revelado no Foco absoluto (classe `revealed`). */
+  revealed?: boolean;
+  /** Clique na alça `#menuHandle`. */
+  onMenuHandle?: () => void;
+}) {
+  const { flags, emit } = useAetherUi();
   return (
     <>
       <div id="shiftEdge" aria-hidden="true" />
@@ -23,18 +35,13 @@ function ShellFrame({ children }: { children: ReactNode }) {
       <Waves absolute={flags.absolute} still={flags.still} bg={flags.bg} />
       <Header
         onNavigate={() => emit('navigate')}
-        tools={
-          <>
-            <IconButton icon="sound" tip="Sons" onClick={() => settings('Sons')} />
-            <IconButton icon="cog" tip="Configurações" onClick={() => settings('Configurações')} />
-          </>
-        }
+        tools={tools}
+        revealed={revealed}
+        onMenuHandle={onMenuHandle}
       />
       <div className="wrap" id="app" tabIndex={-1}>
         {children}
       </div>
-      {/* A etapa Hoje passa a contagem real de pendências. */}
-      <Welcome pending={0} />
     </>
   );
 }
@@ -42,7 +49,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
 export function AetherShell({ children }: { children: ReactNode }) {
   return (
     <AetherUiProvider>
-      <ShellFrame>{children}</ShellFrame>
+      <AetherFrame>{children}</AetherFrame>
     </AetherUiProvider>
   );
 }

@@ -1,4 +1,4 @@
-import { ArgumentsHost, NotFoundException } from '@nestjs/common';
+import { ArgumentsHost, NotFoundException, PayloadTooLargeException } from '@nestjs/common';
 import { AppExceptionFilter, type ErrorBody } from './app-exception.filter.js';
 import { ConflictError } from '../errors/app-error.js';
 
@@ -37,6 +37,17 @@ describe('AppExceptionFilter', () => {
 
     expect(status).toHaveBeenCalledWith(404);
     expect(body().code).toBe('NOT_FOUND');
+  });
+
+  it('answers a body over the limit in Portuguese', () => {
+    const { host, status, body } = createHost();
+    filter.catch(new PayloadTooLargeException('request entity too large'), host);
+
+    expect(status).toHaveBeenCalledWith(413);
+    expect(body()).toMatchObject({
+      code: 'PAYLOAD_TOO_LARGE',
+      message: 'O arquivo passa de 16 MB.',
+    });
   });
 
   it('hides unexpected errors behind INTERNAL_ERROR', () => {
