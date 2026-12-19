@@ -5,6 +5,7 @@ import { ClockModule } from './common/clock/clock.module.js';
 import { TestClockModule } from './common/clock/test-clock.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { BackupModule } from './modules/backup/backup.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { DaysModule } from './modules/days/days.module.js';
@@ -34,6 +35,7 @@ import { QuestsModule } from './modules/quests/quests.module.js';
     ProgressModule,
     ProfileModule,
     DashboardModule,
+    BackupModule,
     // Relógio controlado dos testes de tela: nunca fora de NODE_ENV=test.
     ...(process.env.NODE_ENV === 'test' ? [TestClockModule] : []),
     // features: cada nova feature entra aqui (a skill nb:new-feature faz isso)
