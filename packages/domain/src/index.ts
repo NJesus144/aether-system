@@ -9,3 +9,4 @@ export * from './attributes.js';
 export * from './recurrence.js';
 export * from './focus.js';
 export * from './goals.js';
+export * from './dashboard.js';
