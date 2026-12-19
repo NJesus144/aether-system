@@ -1,5 +1,12 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { controlClock, enter, resetDb, settleProgress, shift } from './support/aether';
+import {
+  controlClock,
+  enter,
+  resetDb,
+  settleProgress,
+  setServerClock,
+  shift,
+} from './support/aether';
 
 // Sexta-feira 18/12/2026, meio-dia em Brasília: a semana atual (segunda a domingo) é 14/12 a 20/12.
 const FRIDAY = Date.parse('2026-12-18T15:00:00Z');
@@ -207,7 +214,8 @@ test('clicar num dia do calendário abre o detalhe daquele dia', async ({ page }
   // Quinta: 2h de foco (faixa até 2h); sexta: sem foco.
   const thursday = page.getByRole('button', { name: '17/12 · 2h' });
   await expect(thursday).toHaveClass(/heat2/);
-  await expect(page.getByText('1 dias cumpridos')).toBeHidden();
+  // Sem prioridade concluída no dia e sem meta diária, nenhum dia é cumprido.
+  await expect(page.getByText('0 dias cumpridos')).toBeVisible();
 
   await page.getByRole('button', { name: '18/12 · 0min' }).click();
   await expect(dialog(page).getByRole('heading', { name: 'Sex · 18/12/2026' })).toBeVisible();
@@ -351,14 +359,21 @@ test('metas semanais: barras com Faltam, Gerenciar abre as Configurações e a m
   await expect(dialog(page).getByRole('button', { name: /Engenharia de IA · 10h/ })).toBeVisible();
 });
 
-test('as abas Execução e Diagnóstico existem com um painel provisório', async ({ page }) => {
+test('as abas Execução e Diagnóstico abrem pela URL e voltam para a Visão geral', async ({
+  page,
+}) => {
+  // O relógio da API fica na sexta antes de concluir: a conclusão tem de cair na semana mostrada.
+  await setServerClock(page.request, FRIDAY);
   const q = await quest(page.request, { title: 'Estudar', date: TODAY });
   await page.request.post(`/api/quests/${q.id}/complete`);
   await settleProgress(page.request);
   await open(page);
   await page.getByRole('button', { name: 'Execução' }).click();
   await expect(page).toHaveURL(/aba=execucao/);
-  await expect(page.getByText('Esta aba chega na próxima etapa.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Concentração' })).toBeVisible();
+  await page.getByRole('button', { name: 'Diagnóstico' }).click();
+  await expect(page).toHaveURL(/aba=diagnostico/);
+  await expect(page.getByRole('heading', { name: 'Reflexões' })).toBeVisible();
   await page.getByRole('button', { name: 'Visão geral' }).click();
   await expect(metric(page, 'Concluídas')).toContainText('1');
 });
