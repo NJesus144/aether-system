@@ -31,4 +31,4 @@ npm run dev
 | `npm run db:seed` | Roda o seed |
 | `npm run api:types` | Atualiza os tipos do frontend a partir da API |
 
-O padrão do código está em [CLAUDE.md](CLAUDE.md) e o visual em [design.md](design.md).
+O visual está descrito em [design.md](design.md).
