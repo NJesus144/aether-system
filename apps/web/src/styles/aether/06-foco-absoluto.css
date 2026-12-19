@@ -1,7 +1,3 @@
-/* A classe `absolute` do body também é um utilitário do Tailwind (position: absolute), que encolhe o body. */
-body.absolute {
-  position: static;
-}
 .absolute header {
   position: fixed;
   z-index: 12;

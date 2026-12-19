@@ -1,12 +1,8 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ThemeProvider } from 'next-themes';
 import { useState, type ReactNode } from 'react';
-import { Toaster } from '@/components/ui/sonner';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { ApiError } from '@/lib/errors';
-import { themeConfig } from './theme';
 
 function createQueryClient(): QueryClient {
   return new QueryClient({
@@ -25,17 +21,5 @@ function createQueryClient(): QueryClient {
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(createQueryClient);
 
-  return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme={themeConfig.defaultTheme}
-      enableSystem={themeConfig.enableSystem}
-      disableTransitionOnChange
-    >
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>{children}</TooltipProvider>
-        <Toaster position="bottom-right" />
-      </QueryClientProvider>
-    </ThemeProvider>
-  );
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

@@ -1,11 +1,18 @@
-# Confere o projeto do zero, numa máquina limpa. Roda só no PR para a main (a release) e à mão,
-# para não gastar minutos a cada push.
+# Confere o projeto do zero, numa máquina limpa.
+# - `check` roda em todo PR para a main: instalação, tipos, lint, testes unitários, integração e build.
+# - `ui` (testes de tela, lentos) roda só à mão: Actions → CI → Run workflow. O loop já roda a suíte
+#   completa antes de cada integração; aqui ela serve para PRs feitos fora do loop.
 name: CI
 
 on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      ui:
+        description: 'Rodar também os testes de tela (~30 a 50 min)'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -17,7 +24,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     services:
       db:
         image: postgres:18-alpine
@@ -49,6 +56,37 @@ jobs:
         run: |
           node scripts/test-db.mjs test
           DATABASE_URL="postgresql://aether_system:aether_system@localhost:5432/aether_system_test?schema=public" npm run test:e2e -w api
+      - name: Build
+        run: npm run build
+
+  ui:
+    if: github.event_name == 'workflow_dispatch' && inputs.ui
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: aether_system
+          POSTGRES_PASSWORD: aether_system
+          POSTGRES_DB: aether_system
+        ports:
+          - '5432:5432'
+        options: >-
+          --health-cmd "pg_isready -U aether_system"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: .env de exemplo e client do Prisma
+        run: node scripts/setup.mjs --no-db
       - name: Navegador do Playwright
         run: npx playwright install --with-deps chromium
       - name: Build e testes de tela

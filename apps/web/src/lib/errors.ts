@@ -1,6 +1,3 @@
-import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
-import { toast } from 'sonner';
-
 /** Corpo de erro padrão da API: { statusCode, code, message, details?, path, timestamp }. */
 interface ApiErrorBody {
   statusCode?: number;
@@ -136,24 +133,4 @@ export function getErrorMessage(error: unknown): string {
     return message ?? fallbackMessage;
   }
   return fallbackMessage;
-}
-
-/**
- * Aplica um erro da API num formulário: VALIDATION_ERROR vira erro em cada campo;
- * os demais aparecem num toast.
- */
-export function applyApiErrors<T extends FieldValues>(
-  error: unknown,
-  setError: UseFormSetError<T>,
-): void {
-  if (error instanceof ApiError && error.code === 'VALIDATION_ERROR') {
-    const fields =
-      (error.details as { fields?: Record<string, string[]> } | undefined)?.fields ?? {};
-    const entries = Object.entries(fields);
-    for (const [field, messages] of entries) {
-      setError(field as Path<T>, { type: 'server', message: messages[0] });
-    }
-    if (entries.length > 0) return;
-  }
-  toast.error(getErrorMessage(error));
 }

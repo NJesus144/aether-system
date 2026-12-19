@@ -23,7 +23,7 @@
 - **CSS próprio, não Tailwind.** Os estilos estão em `apps/web/src/styles/aether/`, importados por `index.css` **nessa ordem** (a cascata depende dela; não reordene):
   - `tokens.css` — as paletas: tema normal (azul) em `:root` e Foco absoluto (rubi/carmim) em `:root:has(body.absolute)`, nas variáveis `--ink0…--ink261` e `--ion`. Para mudar uma cor nos dois temas, mude aqui.
   - `01-base` … `08-sons-e-avisos` — as regras da folha original, divididas por área.
-- **Tailwind sem preflight** (`globals.css`): o reset dele mudaria botões, SVGs e títulos. Utilitários do Tailwind e componentes do shadcn (`components/ui`) **não são usados nas telas do Aether**; ficam só para telas auxiliares (ex.: `/design`, que é apenas de desenvolvimento e não segue este visual).
+- **Sem Tailwind e sem shadcn.** O `globals.css` só importa `styles/aether/index.css`. As classes da V8 (`absolute`, `hidden`, `row`…) não podem disputar nome com utilitários de outra biblioteca.
 - **Componentes do Aether** em `apps/web/src/components/aether/`:
   - `primitives.tsx` — `Panel`, `Row`, `Line`, `Track`, `Metrics`, `Tabs`, `Field`, `Fields`, `Tick`, `Fold`, `Empty`, `Buttons`, `Primary`, `Minor`, `IconButton`, `Btn`, `Mut`, `Heading`. Cada um gera a mesma marcação do helper equivalente da V8 (`interface.js`).
   - `icons.tsx` — todos os ícones SVG da V8 (`<Icon name="…" />`). Ícone novo: mesmo estilo de traço 24×24.
@@ -76,7 +76,7 @@ Antes de dar uma tela por pronta, compare com os prints de `.docs/reference/scre
 
 ## 8. Não fazer
 
-- Usar componentes do shadcn ou classes utilitárias do Tailwind nas telas do Aether.
+- Instalar Tailwind, shadcn ou outra biblioteca de componentes: o visual é o CSS da V8.
 - Mudar cores, tamanhos ou espaçamentos "para melhorar": a referência é a V8.
 - Recriar ícones com outra biblioteca (lucide etc.).
 - Imagens de portal, personagens ou ilustrações: a identidade é feita de emblemas, títulos e molduras em SVG.

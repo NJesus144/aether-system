@@ -493,6 +493,8 @@ test.describe('tela', () => {
   });
 
   test('aba Backup e confirmação nas resoluções de referência', async ({ page, request }) => {
+    // Quatro capturas em duas resoluções com o fundo animado: ~33 s numa máquina carregada (trace).
+    test.slow();
     await scenario(request);
     const file = await exportFile(request);
     await resetDb();

@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
-import { cn } from '@/lib/utils';
 import { Providers } from './providers';
-import { fontVariables } from './theme';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -12,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning className={cn('h-full antialiased', fontVariables)}>
+    <html lang="pt-BR">
       <body>
         <Providers>{children}</Providers>
       </body>
