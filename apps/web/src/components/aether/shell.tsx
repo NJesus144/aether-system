@@ -6,38 +6,22 @@
  */
 import type { ReactNode } from 'react';
 import { Header } from './header';
-import { IconButton } from './primitives';
 import { AetherUiProvider, useAetherUi } from './ui-provider';
 import { Waves } from './waves';
 
 /**
  * Casca sem o provider de interface (para quem precisa envolver a casca com outro provider que usa
- * `useAetherUi`, como o cronômetro de foco). `tools` substitui as ferramentas do cabeçalho.
+ * `useAetherUi`, como o cronômetro de foco). `tools` são as ferramentas do cabeçalho (relógio do
+ * foco, Sons e Configurações, que dependem de features e por isso chegam de fora).
  */
 export function AetherFrame({ children, tools }: { children: ReactNode; tools?: ReactNode }) {
-  const { flags, emit, openDialog } = useAetherUi();
-  // Ferramentas provisórias: as etapas de Configurações e Sons trocam estes diálogos pelos painéis reais.
-  const settings = (title: string) => openDialog({ title, body: <p>Disponível em breve.</p> });
+  const { flags, emit } = useAetherUi();
   return (
     <>
       <div id="shiftEdge" aria-hidden="true" />
       <div id="shiftVeil" aria-hidden="true" />
       <Waves absolute={flags.absolute} still={flags.still} bg={flags.bg} />
-      <Header
-        onNavigate={() => emit('navigate')}
-        tools={
-          tools ?? (
-            <>
-              <IconButton icon="sound" tip="Sons" onClick={() => settings('Sons')} />
-              <IconButton
-                icon="cog"
-                tip="Configurações"
-                onClick={() => settings('Configurações')}
-              />
-            </>
-          )
-        }
-      />
+      <Header onNavigate={() => emit('navigate')} tools={tools} />
       <div className="wrap" id="app" tabIndex={-1}>
         {children}
       </div>

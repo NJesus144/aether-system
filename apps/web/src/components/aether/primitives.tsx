@@ -4,6 +4,7 @@
  * valer sem ajustes. Telas novas devem montar a interface com estes blocos.
  */
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useSound } from '@/features/sound/sound-provider';
 import { Icon, type IconName } from './icons';
 
 type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & { children?: ReactNode };
@@ -182,10 +183,19 @@ export function Tabs({
   current: number;
   onChange: (index: number) => void;
 }) {
+  const { play } = useSound();
   return (
     <div className="tabs">
       {labels.map((label, i) => (
-        <Btn key={label} className={current === i ? 'on' : ''} onClick={() => onChange(i)}>
+        <Btn
+          key={label}
+          className={current === i ? 'on' : ''}
+          onClick={() => {
+            // Trocar de aba toca o som de navegação (`ctx.tabs` da V8).
+            if (i !== current) play('navigate');
+            onChange(i);
+          }}
+        >
           {label}
         </Btn>
       ))}

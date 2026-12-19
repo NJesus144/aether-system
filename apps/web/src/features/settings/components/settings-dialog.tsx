@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * Diálogo de Configurações (`settings` de preferences.js da V8). Abas Foco (etapa 4) e Categorias,
- * Metas e Outros (etapa 6); Visual, Sons e Backup chegam nas etapas 11 e 12.
+ * Diálogo de Configurações (`settings` de preferences.js da V8). Abas Foco (etapa 4), Categorias,
+ * Metas e Outros (etapa 6) e Visual e Sons (etapa 11); Backup chega na etapa 12.
  */
 import { WEEKDAYS } from '@aether/domain';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,8 +23,10 @@ import {
 } from '@/features/focus/schema';
 import { MODE_NAMES } from '@/features/focus/format';
 import { getErrorMessage } from '@/lib/errors';
+import { SoundBoard } from '@/features/sound/components/sound-board';
 import { CategoriesTab } from './categories-tab';
 import { OthersTab } from './others-tab';
+import { VisualTab } from './visual-tab';
 
 /** Abas na ordem da V8 (Sons fica entre Visual e Categorias). */
 const TABS = ['Foco', 'Visual', 'Sons', 'Categorias', 'Metas', 'Outros', 'Backup'] as const;
@@ -39,7 +41,14 @@ const NUMBER_FIELDS = [
 ] as const;
 
 /** Índices das abas (a ordem de exibição de `TABS`). */
-export const SETTINGS_TAB = { focus: 0, categories: 3, goals: 4, others: 5 } as const;
+export const SETTINGS_TAB = {
+  focus: 0,
+  visual: 1,
+  sounds: 2,
+  categories: 3,
+  goals: 4,
+  others: 5,
+} as const;
 
 export interface SettingsOptions {
   /** Abre o registro de foco (só existe dentro do FocusProvider): histórico das categorias. */
@@ -72,9 +81,15 @@ function SettingsBody({
   return (
     <>
       <Tabs labels={TABS} current={tab} onChange={setTab} />
-      {tab === SETTINGS_TAB.focus ? (
+      {tab === SETTINGS_TAB.sounds ? (
+        <SoundBoard />
+      ) : tab === SETTINGS_TAB.focus || tab === SETTINGS_TAB.visual ? (
         player.data ? (
-          <FocusSettings player={player.data} />
+          tab === SETTINGS_TAB.focus ? (
+            <FocusSettings player={player.data} />
+          ) : (
+            <VisualTab player={player.data} />
+          )
         ) : (
           <p>{player.isError ? getErrorMessage(player.error) : 'Carregando…'}</p>
         )
