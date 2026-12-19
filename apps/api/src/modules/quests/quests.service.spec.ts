@@ -65,9 +65,9 @@ describe('QuestsService', () => {
       listMoves: vi.fn().mockResolvedValue([]),
     } as unknown as Mocked<QuestsRepository>;
     catalog = {
-      categoryExists: vi.fn().mockResolvedValue(true),
-      typeExists: vi.fn().mockResolvedValue(true),
-      reasonExists: vi.fn().mockResolvedValue(true),
+      categoryStatus: vi.fn().mockResolvedValue('active'),
+      typeStatus: vi.fn().mockResolvedValue('active'),
+      reasonStatus: vi.fn().mockResolvedValue('active'),
     } as unknown as Mocked<CatalogService>;
     plans = { lock: vi.fn() } as unknown as Mocked<DayPlansService>;
     const transactions = { run: vi.fn((fn) => fn({})) } as unknown as TransactionService;
@@ -134,10 +134,23 @@ describe('QuestsService', () => {
     });
 
     it('rejects an unknown category', async () => {
-      catalog.categoryExists.mockResolvedValue(false);
+      catalog.categoryStatus.mockResolvedValue('missing');
       await expect(service.create(dto({ categoryId: 99 }))).rejects.toMatchObject({
         code: 'QUEST_CATEGORY_NOT_FOUND',
       });
+    });
+
+    it('rule 1 (stage 6): an archived category or type is refused for a new quest', async () => {
+      catalog.categoryStatus.mockResolvedValue('archived');
+      await expect(service.create(dto({ categoryId: 5 }))).rejects.toMatchObject({
+        code: 'QUEST_CATEGORY_ARCHIVED',
+      });
+      catalog.categoryStatus.mockResolvedValue('active');
+      catalog.typeStatus.mockResolvedValue('archived');
+      await expect(service.create(dto({ typeId: 2 }))).rejects.toMatchObject({
+        code: 'QUEST_TYPE_ARCHIVED',
+      });
+      expect(repo.create).not.toHaveBeenCalled();
     });
 
     it('records the creation day as today for a future date and as the date for a past one', async () => {
@@ -278,6 +291,24 @@ describe('QuestsService', () => {
       expect(repo.update).not.toHaveBeenCalled();
     });
 
+    it('rule 1 (stage 6): an old quest keeps its archived category but cannot switch to another', async () => {
+      repo.findById.mockResolvedValue(row({ categoryId: 5 }));
+      catalog.categoryStatus.mockResolvedValue('archived');
+      await service.update(1, { categoryId: 5, title: 'Mesma categoria' });
+      expect(repo.update).toHaveBeenCalled();
+      await expect(service.update(1, { categoryId: 6 })).rejects.toMatchObject({
+        code: 'QUEST_CATEGORY_ARCHIVED',
+      });
+    });
+
+    it('rule 1 (stage 6): rescheduling with an archived reason is refused', async () => {
+      repo.findById.mockResolvedValue(row());
+      catalog.reasonStatus.mockResolvedValue('archived');
+      await expect(service.move(1, { date: TOMORROW, reasonId: 9 })).rejects.toMatchObject({
+        code: 'QUEST_REASON_ARCHIVED',
+      });
+    });
+
     it('B4: accepts the same priority and delivery values on a done quest', async () => {
       repo.findById.mockResolvedValue(row({ doneOn: TODAY, priority: true, delivery: true }));
       await service.update(1, { priority: true, delivery: true, title: 'Outro título' });
@@ -366,7 +397,7 @@ describe('QuestsService', () => {
       await expect(service.move(1, { date: TODAY })).rejects.toMatchObject({
         code: 'QUEST_SAME_DATE',
       });
-      catalog.reasonExists.mockResolvedValue(false);
+      catalog.reasonStatus.mockResolvedValue('missing');
       await expect(service.move(1, { date: TOMORROW, reasonId: 9 })).rejects.toMatchObject({
         code: 'QUEST_REASON_NOT_FOUND',
       });

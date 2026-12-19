@@ -1,7 +1,7 @@
 import { add, isValidDate } from '@aether/domain';
 import { Injectable } from '@nestjs/common';
 import { ClockService } from '../../common/clock/clock.service.js';
-import { NotFoundError, ValidationError } from '../../common/errors/index.js';
+import { BusinessRuleError, NotFoundError, ValidationError } from '../../common/errors/index.js';
 import { TransactionService } from '../../database/transaction.service.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import { QuestsService } from '../quests/quests.service.js';
@@ -146,7 +146,9 @@ export class ReviewsService {
       });
     }
     for (const id of new Set(items.map((i) => i.reasonId).filter((r): r is number => r !== null))) {
-      if (!(await this.catalog.reasonExists(id))) throw new NotFoundError('QUEST_REASON_NOT_FOUND');
+      const status = await this.catalog.reasonStatus(id);
+      if (status === 'missing') throw new NotFoundError('QUEST_REASON_NOT_FOUND');
+      if (status === 'archived') throw new BusinessRuleError('QUEST_REASON_ARCHIVED');
     }
     return items;
   }

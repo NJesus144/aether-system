@@ -65,11 +65,15 @@ export class FocusSessionsService {
   ) {}
 
   async list(query: ListSessionsQuery): Promise<FocusSessionResponse[]> {
-    if (query.day === undefined && query.questId === undefined) {
+    if (query.day === undefined && query.questId === undefined && query.categoryId === undefined) {
       throw new ValidationError('FOCUS_FILTER_REQUIRED');
     }
     if (query.day !== undefined) this.ensureValidDay(query.day);
-    const rows = await this.focus.listSessions({ day: query.day, questId: query.questId });
+    const rows = await this.focus.listSessions({
+      day: query.day,
+      questId: query.questId,
+      categoryId: query.categoryId,
+    });
     return rows.map((row) => this.toResponse(row));
   }
 

@@ -14,4 +14,11 @@ export class ListSessionsQuery {
   @IsInt()
   @Min(1)
   questId?: number;
+
+  /** Sessões de uma categoria (o histórico dela em Configurações). */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  categoryId?: number;
 }

@@ -172,7 +172,7 @@ export class QuestsService {
     if (dto.attribute !== undefined) data.attribute = dto.attribute;
     if (dto.categoryId !== undefined) data.categoryId = dto.categoryId;
     if (dto.typeId !== undefined) data.typeId = dto.typeId;
-    await this.ensureCatalog(dto.categoryId, dto.typeId);
+    await this.ensureCatalog(dto.categoryId, dto.typeId, quest);
 
     // B4: concluída, a quest não muda Prioridade, Entrega nem data.
     const priorityChanges = dto.priority !== undefined && dto.priority !== quest.priority;
@@ -370,9 +370,7 @@ export class QuestsService {
     if (dto.date) this.ensureValidDate(dto.date);
     if (dto.date === quest.date) throw new BusinessRuleError('QUEST_SAME_DATE');
     await this.closing(quest.id, 'move');
-    if (dto.reasonId != null && !(await this.catalog.reasonExists(dto.reasonId))) {
-      throw new NotFoundError('QUEST_REASON_NOT_FOUND');
-    }
+    if (dto.reasonId != null) await this.ensureReasonUsable(dto.reasonId);
     const today = this.clock.today();
     const moved = await this.transactions.run((tx) =>
       this.reschedule(quest, dto.date, { on: today, reasonId: dto.reasonId, note: dto.note }, tx),
@@ -574,16 +572,33 @@ export class QuestsService {
     if (!isValidDate(date)) throw new ValidationError('QUEST_DATE_INVALID');
   }
 
+  /** Categoria e tipo precisam existir; os arquivados só continuam valendo onde já estavam. */
   private async ensureCatalog(
     categoryId: number | null | undefined,
     typeId: number | null | undefined,
+    current?: { categoryId: number | null; typeId: number | null },
   ): Promise<void> {
-    if (categoryId != null && !(await this.catalog.categoryExists(categoryId))) {
-      throw new NotFoundError('QUEST_CATEGORY_NOT_FOUND');
+    if (categoryId != null) {
+      const status = await this.catalog.categoryStatus(categoryId);
+      if (status === 'missing') throw new NotFoundError('QUEST_CATEGORY_NOT_FOUND');
+      if (status === 'archived' && categoryId !== current?.categoryId) {
+        throw new BusinessRuleError('QUEST_CATEGORY_ARCHIVED');
+      }
     }
-    if (typeId != null && !(await this.catalog.typeExists(typeId))) {
-      throw new NotFoundError('QUEST_TYPE_NOT_FOUND');
+    if (typeId != null) {
+      const status = await this.catalog.typeStatus(typeId);
+      if (status === 'missing') throw new NotFoundError('QUEST_TYPE_NOT_FOUND');
+      if (status === 'archived' && typeId !== current?.typeId) {
+        throw new BusinessRuleError('QUEST_TYPE_ARCHIVED');
+      }
     }
+  }
+
+  /** Motivo de um reagendamento: precisa existir e estar ativo (arquivado não aceita novos usos). */
+  private async ensureReasonUsable(reasonId: number): Promise<void> {
+    const status = await this.catalog.reasonStatus(reasonId);
+    if (status === 'missing') throw new NotFoundError('QUEST_REASON_NOT_FOUND');
+    if (status === 'archived') throw new BusinessRuleError('QUEST_REASON_ARCHIVED');
   }
 
   /** Dia sem data não tem prioridade; dia com 3 prioridades não aceita mais. */

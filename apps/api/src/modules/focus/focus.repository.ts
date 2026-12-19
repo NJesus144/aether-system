@@ -120,11 +120,12 @@ export class FocusRepository {
     return (tx ?? this.prisma).focusSession.findUnique({ where: { id }, select: sessionSelect });
   }
 
-  listSessions(filter: { day?: string; questId?: number }) {
+  listSessions(filter: { day?: string; questId?: number; categoryId?: number }) {
     return this.prisma.focusSession.findMany({
       where: {
         ...(filter.day !== undefined && { day: filter.day }),
         ...(filter.questId !== undefined && { questId: filter.questId }),
+        ...(filter.categoryId !== undefined && { categoryId: filter.categoryId }),
       },
       select: sessionSelect,
       orderBy: [{ day: 'desc' }, { startedAt: 'desc' }, { id: 'desc' }],

@@ -59,7 +59,7 @@ describe('ReviewsService', () => {
       reschedule: vi.fn(),
     } as unknown as Mocked<QuestsService>;
     catalog = {
-      reasonExists: vi.fn().mockResolvedValue(true),
+      reasonStatus: vi.fn().mockResolvedValue('active'),
     } as unknown as Mocked<CatalogService>;
     const transactions = {
       run: vi.fn((fn: (tx: unknown) => unknown) => fn({})),
@@ -149,8 +149,15 @@ describe('ReviewsService', () => {
     expect(order).toEqual(['review', 'item']);
   });
 
+  it('regra 1 (etapa 6): an archived reason is refused before anything is written', async () => {
+    catalog.reasonStatus.mockResolvedValue('archived');
+    await expect(
+      service.save(TODAY, dto({ items: [{ questId: 1, action: 'keep', reasonId: 5 }] })),
+    ).rejects.toMatchObject({ code: 'QUEST_REASON_ARCHIVED' });
+  });
+
   it('regra 5: an unknown reason is refused before anything is written', async () => {
-    catalog.reasonExists.mockResolvedValue(false);
+    catalog.reasonStatus.mockResolvedValue('missing');
     await expect(
       service.save(TODAY, dto({ items: [{ questId: 1, action: 'keep', reasonId: 99 }] })),
     ).rejects.toMatchObject({ code: 'QUEST_REASON_NOT_FOUND' });
