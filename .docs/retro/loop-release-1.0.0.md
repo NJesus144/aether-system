@@ -1,0 +1,113 @@
+# Retrospectiva do build-loop · release/1.0.0
+
+Primeiro projeto construído com o `nb:build-loop` (13 etapas, uma por vez). Este arquivo registra os percalços do loop e o que mudar para os próximos. O objetivo é **ganhar tempo sem perder qualidade**.
+
+Atualizado durante o loop. Os tempos são aproximados e contam implementação, verificação, revisão e retrabalho.
+
+## Linha do tempo
+
+| Etapa | Tempo | Revisões | Verificações com falha | O que pesou |
+|---|---|---|---|---|
+| 01 · Domínio | ~15 min | 1 | 0 | — |
+| 02 · Hoje e quests | ~45 min | 3 | 0 | 2 reprovações; a segunda foi regressão criada pela correção da primeira |
+| 03 · Recorrência | ~45 min | 3 | 0 | 2 reprovações; a segunda foi regressão criada pela correção da primeira |
+| 04 · Foco | ~1h15 | 2 | 0 | concorrência (duplo clique gravava 2 sessões), recuperação ao recarregar |
+| 05 · Encerramento do dia | ~1h45 | 1 | 1 | teste de tela instável, conferência visual esquecida, processos de teste concorrentes |
+| 06 · Categorias e metas | ~2h15 | 2 | 1 | teste instável (relógio) e investigação longa; tipos arquivados no editor |
+| 07 · Conquistas | ~50 min | 1 | 0 | — |
+| 08 · Perfil | em andamento | — | 1 | estado vazando entre arquivos de teste |
+
+## Percalços
+
+### 1. Correções que criam regressões
+- **O que aconteceu.**
+  - Etapa 2: o achado era a faixa de prioridades. A correção quebrou o rodapé "Plano original", que lia o mesmo campo.
+  - Etapa 3: o achado era a recuperação lenta das séries. A correção, gerar em lote, passou a contar prioridades em dobro.
+- **Custo.** Uma rodada inteira por caso (implementação, verificação e revisão), uns 20 a 30 min. E uma delas consumiu a última revisão disponível.
+- **Causa.** O implementador corrige o ponto apontado e não procura os outros usos do que mudou.
+- **Melhoria.**
+  - Na correção, o implementador lista todos os lugares que leem o campo ou a função alterados e confere cada um.
+  - Antes de entregar, roda `nb:review` sobre o próprio diff.
+  - Para a skill: incluir esse passo nas instruções do `nb:implementer` ao corrigir.
+
+### 2. Concorrência descoberta só na revisão
+- **O que aconteceu.**
+  - Etapa 4: dois cliques em "Encerrar", ou um checkpoint junto com uma pausa, gravavam a sessão duas vezes.
+  - Nas etapas 5 e 7 isso foi evitado desde o início porque o pedido já avisava.
+- **Causa.** O prompt da feature não dizia que mutações podem chegar em paralelo (duplo clique, abas, eventos do navegador).
+- **Melhoria.**
+  - Para a `nb:feature-brief`: toda etapa com mutação que grava histórico ou XP leva uma regra e um critério de aceite de "duas chamadas simultâneas gravam uma vez", e o padrão de trava (`pg_advisory_xact_lock` por recurso, dentro da transação).
+  - Para a `nb:backend-patterns`: documentar esse padrão.
+
+### 3. Desempenho em recuperação e lotes
+- **O que aconteceu.** Etapa 3: a recuperação de dias sem abrir o app fazia 2 ou 3 consultas por série e por dia numa só transação. Com meses parado, estouraria o tempo limite para sempre e o app não abriria mais.
+- **Melhoria.** Para a `nb:backend-patterns`: rotina de recuperação ou catch-up com custo fixo por chamada (`createMany`, `groupBy`), mais um teste que conta as chamadas ao repository.
+
+### 4. Testes de tela instáveis (o maior desperdício)
+- **O que aconteceu.**
+  - Relógio: a página rodava em tempo real e a API ficava congelada. Em máquina lenta, o contador já tinha andado. Corrigido com `setFixedTime` no `controlClock` (etapa 6).
+  - Estado vazando entre arquivos: cada spec limpava só as tabelas que conhecia. Com tabelas novas (conquistas, metas), dados de um teste mudavam o XP de outro (etapa 8: +75 em vez de +50).
+  - Recarga completa ao trocar de tela, fazendo as boas-vindas reaparecerem (etapas 5 e 6). Não reproduzido. Causa desconhecida; fica em observação.
+- **Custo.** Mais de 1h30 de investigação, mais verificações repetidas.
+- **Melhoria.**
+  - Para o template da `nb:new-project`: já trazer um `resetDb()` que esvazia todas as tabelas (lidas do catálogo do Postgres) e recria o seed antes de cada teste.
+  - Para o template da `nb:new-project`: trazer um helper de relógio controlado que move API e página juntas.
+  - Para a `testes-de-tela.md`: proibir limpeza parcial por tabela.
+
+### 5. Processos de teste concorrendo com a verificação
+- **O que aconteceu.**
+  - Etapa 5: a verificação rodou ao mesmo tempo que o `test:ui` do implementador (prints da conferência visual). O banco `_test` e o `.next` são compartilhados, e isso gerou falhas falsas.
+  - Um revisor deixou trabalho em segundo plano por cerca de 87 min.
+- **Melhoria.**
+  - Regra para os agentes: nunca deixar processo de teste em segundo plano ao entregar; o revisor não roda `test:ui`.
+  - Para o script do loop: antes de verificar, recusar ou esperar se houver outro Playwright usando o mesmo banco (arquivo de trava).
+
+### 6. Suíte completa rodada duas vezes
+- **O que aconteceu.** O implementador rodava todos os testes de tela antes de entregar, e o `verify` rodava tudo de novo.
+- **Custo.** A suíte cresce a cada etapa: 1,5 min na etapa 2, 10 min na etapa 8.
+- **Melhoria.**
+  - O implementador roda só os specs da etapa e os que tocou; a suíte completa fica para o `verify`. Aplicado a partir da etapa 8.
+  - Para a skill: deixar isso escrito nas instruções do implementador.
+
+### 7. Suíte de telas lenta e serial
+- **O que aconteceu.** O `verify` roda o build e toda a suíte em série, a cada rodada.
+- **Melhoria (futuro, não aplicada neste loop).**
+  - Banco por worker do Playwright para rodar em paralelo.
+  - Ou o `verify` intermediário roda só os specs afetados, e a suíte completa roda no `integrate` e no `finish`.
+  - Mudança estrutural: avaliar fora de um loop em andamento.
+
+### 8. Conferência visual pulada
+- **O que aconteceu.** Etapa 5: o implementador entregou sem comparar as telas com os prints de referência. O orquestrador pediu antes da verificação.
+- **Melhoria.** Para projetos com fidelidade visual, o pedido de cada tarefa e o checklist do implementador exigem prints do Playwright comparados com `.docs/reference/screens/`, nas resoluções de referência.
+
+### 9. Lacunas de especificação que viram reprovação
+- **O que aconteceu.**
+  - Etapa 6: a API passou a recusar tipo arquivado, mas o editor de quest continuava oferecendo e até usando como padrão.
+  - Etapa 2: a regra de qual plano vale para a faixa de prioridades tinha ficado implícita no código da V8.
+- **Melhoria.**
+  - Para a `nb:feature-brief`: ao introduzir arquivamento ou desativação, listar todos os lugares que exibem a lista e exigir o filtro.
+  - Ao portar regras de um original, citar a linha da referência para cada número exibido.
+
+### 10. Comunicação com os agentes
+- **O que aconteceu.**
+  - Agentes que ficam "esperando o próprio trabalho em segundo plano" entregam o relatório antes da hora, e as respostas seguintes se perdem se não vierem por mensagem.
+  - O relatório do revisor tem de ser gravado sem alteração em `parecer.md`, e as revisões anteriores ficam por conta do orquestrador (`parecer-N.md`).
+- **Melhoria.**
+  - Para o script: guardar automaticamente cada revisão como `review-N.md`. Ele já faz isso; o orquestrador pode passar esse caminho direto.
+  - Para os agentes: responder sempre por mensagem e não deixar trabalho em segundo plano.
+
+### 11. Detalhes de ambiente
+- **Migrations.**
+  - O `migrate dev` pede confirmação interativa quando cria um índice único; o implementador usou `migrate diff`.
+  - Os timestamps gerados ficaram fora de ordem e tiveram de ser renomeados.
+  - Para o script `loop.mjs migrate`: aceitar o aviso não interativo e gerar o timestamp depois da última migration.
+- **`gh` não instalado no WSL.** O PR é aberto manualmente pelo usuário.
+- **Estatística de linguagens no GitHub.** Os HTML da V8 em `.docs/reference` dominavam a contagem. Resolvido com `.docs/** linguist-documentation` no `.gitattributes`. Para a skill: incluir isso quando houver pasta de referência.
+
+## Prioridade das melhorias para o próximo loop
+
+1. `resetDb()` total e helper de relógio no template de testes de tela (itens 4 e 5).
+2. Checklist do implementador: outros usos do que mudou, concorrência, filtros de arquivados, conferência visual, `nb:review` no próprio diff, só os specs afetados (itens 1, 2, 6, 8 e 9).
+3. `feature-brief` gerando critérios de concorrência e de "onde a lista aparece" (itens 2 e 9).
+4. Trava contra testes de tela simultâneos no script do loop (item 5).
+5. Avaliar paralelismo ou verificação seletiva da suíte de telas (item 7).
