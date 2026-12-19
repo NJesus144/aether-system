@@ -1,0 +1,43 @@
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(40)
+  color     String   @db.VarChar(7)
+  icon      String   @db.VarChar(20)
+  archived  Boolean  @default(false)
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  quests Quest[]
+
+  @@index([position])
+  @@map("categories")
+}
+
+model ActivityType {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(40)
+  archived  Boolean  @default(false)
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  quests Quest[]
+
+  @@index([position])
+  @@map("activity_types")
+}
+
+model ImpedimentReason {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(40)
+  archived  Boolean  @default(false)
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  moves QuestMove[]
+
+  @@index([position])
+  @@map("impediment_reasons")
+}
