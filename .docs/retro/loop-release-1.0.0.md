@@ -15,7 +15,8 @@ Atualizado durante o loop. Os tempos são aproximados e contam implementação, 
 | 05 · Encerramento do dia | ~1h45 | 1 | 1 | teste de tela instável, conferência visual esquecida, processos de teste concorrentes |
 | 06 · Categorias e metas | ~2h15 | 2 | 1 | teste instável (relógio) e investigação longa; tipos arquivados no editor |
 | 07 · Conquistas | ~50 min | 1 | 0 | — |
-| 08 · Perfil | em andamento | — | 1 | estado vazando entre arquivos de teste |
+| 08 · Perfil | ~1h05 | 1 | 1 | estado vazando entre arquivos de teste; criado `resetDb()` total |
+| 09 · Dashboard · Visão geral | ~45 min | 1 | 0 (1 rodada descartada) | Playwright do implementador em segundo plano colidiu com o verify |
 
 ## Percalços
 
@@ -58,8 +59,10 @@ Atualizado durante o loop. Os tempos são aproximados e contam implementação, 
 - **O que aconteceu.**
   - Etapa 5: a verificação rodou ao mesmo tempo que o `test:ui` do implementador (prints da conferência visual). O banco `_test` e o `.next` são compartilhados, e isso gerou falhas falsas.
   - Um revisor deixou trabalho em segundo plano por cerca de 87 min.
+- **Reincidência (etapa 9).** O implementador entregou com um `playwright test` ainda rodando em segundo plano, e o verify começou junto. Além disso, agentes de etapas já integradas (6 e 7) seguiam vivos "esperando trabalho em segundo plano" horas depois. O orquestrador parou tudo e rodou o verify de novo (~13 min perdidos).
 - **Melhoria.**
-  - Regra para os agentes: nunca deixar processo de teste em segundo plano ao entregar; o revisor não roda `test:ui`.
+  - Regra para os agentes: nunca deixar processo de teste em segundo plano ao entregar; testes sempre em primeiro plano. O revisor não roda `test:ui`.
+  - Para o orquestrador: antes de cada `verify`, conferir `pgrep -af "playwright test"` e encerrar os agentes das etapas já integradas.
   - Para o script do loop: antes de verificar, recusar ou esperar se houver outro Playwright usando o mesmo banco (arquivo de trava).
 
 ### 6. Suíte completa rodada duas vezes

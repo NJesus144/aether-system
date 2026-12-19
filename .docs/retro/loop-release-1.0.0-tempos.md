@@ -26,7 +26,8 @@ Medição do primeiro loop, antes das melhorias da retrospectiva (`loop-release-
 | 05 · Encerramento do dia | 82 | 73 | 3,5 | 12 | 1 | 1 | ~40 |
 | 06 · Categorias e metas | 113 | 106 | 2 | 20 | 2 | 1 | ~60 |
 | 07 · Conquistas | 45 | 34 | 2,5 | 8 | 1 | 0 | 0 |
-| 08 · Perfil | em andamento | 20+ | — | 10,5+ | — | 1 | ~25 |
+| 08 · Perfil | 64 | 40 | 2 | 23 | 1 | 1 | ~35 |
+| 09 · Dashboard · Visão geral | 44 | 28 | 2,5 | 12,5 (+ 1 rodada descartada) | 1 | 0 | ~5 |
 | **Total 01–07** | **396 (6h36)** | **323** | **25,5** | **64** | **13** | **2** | **~147** |
 
 Retrabalho é o tempo das rodadas além da primeira: correções pedidas pela revisão, verificações que falharam e investigação de testes instáveis. É estimativa.
@@ -42,7 +43,8 @@ Retrabalho é o tempo das rodadas além da primeira: correções pedidas pela re
 | 05 | 47 | 300 s |
 | 06 | 55 | 352–359 s |
 | 07 | ~64 | 452 s |
-| 08 | 75 | 606 s (rodada que falhou) |
+| 08 | 75 | 606–696 s |
+| 09 | 92 | 747 s |
 
 A suíte roda inteira, em série, a cada verificação. O custo cresce com o projeto e se repete a cada rodada de retrabalho.
 
@@ -61,6 +63,10 @@ O que mais pesou:
   - cerca de 1h40 investigando testes de tela instáveis nas tarefas 05, 06 e 08;
   - testes rodados em dobro, pelo implementador e depois pela verificação.
 - **Verificação crescente.** Cada rodada extra de retrabalho paga de novo a suíte inteira, que já passa de 10 min.
+
+## Efeito das primeiras melhorias (a partir da etapa 9)
+
+Na etapa 9 entraram o checklist do implementador (autorrevisão com `nb:review`, só os specs da etapa, conferência visual) e o `resetDb()` total. Resultado: aprovada na primeira revisão, sem falha de teste instável e 44 min de parede, contra 57 min de média nas etapas 1 a 7. O único desperdício foi o processo de teste deixado em segundo plano.
 
 ## Metas para o próximo loop
 
