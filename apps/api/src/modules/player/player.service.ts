@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { ClockService } from '../../common/clock/clock.service.js';
 import { ValidationError } from '../../common/errors/index.js';
 import type { PlayerResponse } from './dto/player.response.js';
@@ -37,8 +38,32 @@ export class PlayerService {
     const player = await this.players.update({
       ...(name !== undefined && { name }),
       ...(dto.onboarded !== undefined && { onboarded: dto.onboarded }),
+      ...(dto.focusMode !== undefined && { focusMode: dto.focusMode }),
+      ...(dto.focusMin !== undefined && { focusMin: dto.focusMin }),
+      ...(dto.shortBreakMin !== undefined && { shortBreakMin: dto.shortBreakMin }),
+      ...(dto.longBreakMin !== undefined && { longBreakMin: dto.longBreakMin }),
+      ...(dto.longBreakEvery !== undefined && { longBreakEvery: dto.longBreakEvery }),
+      ...(dto.availableMin !== undefined && { availableMin: dto.availableMin }),
+      ...(dto.dailyGoalMin !== undefined && { dailyGoalMin: dto.dailyGoalMin }),
+      ...(dto.restDays !== undefined && { restDays: [...dto.restDays].sort((a, b) => a - b) }),
+      ...(dto.weekStart !== undefined && { weekStart: dto.weekStart }),
     });
     return { ...player, today };
+  }
+
+  /** Ciclos de foco completos do dia `today` (B11: o contador zera na virada do dia). */
+  async focusCycle(today: string): Promise<number> {
+    const cycle = await this.players.getCycle();
+    return cycle && cycle.focusCycleDay === today ? cycle.focusCycle : 0;
+  }
+
+  setFocusCycle(cycle: number, today: string, tx?: Prisma.TransactionClient): Promise<void> {
+    return this.players.setCycle(cycle, today, tx);
+  }
+
+  /** Grava o modo de foco escolhido como padrão. */
+  async setFocusMode(mode: number, tx?: Prisma.TransactionClient): Promise<void> {
+    await this.players.setFocusMode(mode, tx);
   }
 
   /** Registra o maior nível e Rank já alcançados (D5). */

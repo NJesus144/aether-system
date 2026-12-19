@@ -52,6 +52,27 @@ export class PlayerRepository {
     await (tx ?? this.prisma).player.update({ where: { id: PLAYER_ID }, data: { lastDay: day } });
   }
 
+  getCycle() {
+    return this.prisma.player.findUnique({
+      where: { id: PLAYER_ID },
+      select: { focusCycle: true, focusCycleDay: true },
+    });
+  }
+
+  async setCycle(cycle: number, day: string, tx?: Prisma.TransactionClient): Promise<void> {
+    await (tx ?? this.prisma).player.update({
+      where: { id: PLAYER_ID },
+      data: { focusCycle: cycle, focusCycleDay: day },
+    });
+  }
+
+  async setFocusMode(mode: number, tx?: Prisma.TransactionClient): Promise<void> {
+    await (tx ?? this.prisma).player.update({
+      where: { id: PLAYER_ID },
+      data: { focusMode: mode },
+    });
+  }
+
   /** Sobe o maior nível e o maior Rank já vistos (nunca desce). */
   async raiseHighest(level: number, rank: number): Promise<void> {
     await this.prisma.player.updateMany({

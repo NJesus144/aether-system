@@ -18,6 +18,7 @@ describe('PlayerService', () => {
       setLastDay: vi.fn(),
       update: vi.fn().mockResolvedValue({ name: 'Ana', onboarded: true }),
       raiseHighest: vi.fn(),
+      getCycle: vi.fn(),
     } as unknown as Mocked<PlayerRepository>;
     series = { materializeRange: vi.fn() } as unknown as Mocked<SeriesService>;
     service = new PlayerService(repo, { today: () => '2026-12-18' } as ClockService, series, {
@@ -59,5 +60,22 @@ describe('PlayerService', () => {
     await service.get();
     expect(series.materializeRange).not.toHaveBeenCalled();
     expect(repo.setLastDay).not.toHaveBeenCalled();
+  });
+
+  it('saves the focus preferences (rest days in order)', async () => {
+    await service.update({ focusMode: 3, focusMin: 40, restDays: [6, 0], weekStart: 0 });
+    expect(repo.update).toHaveBeenCalledWith({
+      focusMode: 3,
+      focusMin: 40,
+      restDays: [0, 6],
+      weekStart: 0,
+    });
+  });
+
+  it('B11: the focus cycle resets on a new day', async () => {
+    repo.getCycle.mockResolvedValue({ focusCycle: 3, focusCycleDay: '2026-12-17' });
+    expect(await service.focusCycle('2026-12-18')).toBe(0);
+    repo.getCycle.mockResolvedValue({ focusCycle: 3, focusCycleDay: '2026-12-18' });
+    expect(await service.focusCycle('2026-12-18')).toBe(3);
   });
 });
