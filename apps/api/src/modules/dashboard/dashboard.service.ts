@@ -1,4 +1,4 @@
-import { isValidDate } from '@aether/domain';
+import { isValidDate, secondsOfDay } from '@aether/domain';
 import { Injectable } from '@nestjs/common';
 import { ClockService } from '../../common/clock/clock.service.js';
 import { NotFoundError, ValidationError } from '../../common/errors/index.js';
@@ -20,18 +20,33 @@ import {
   isEmpty,
   Ledger,
   NO_FILTERS,
+  obstacles,
+  estimateErrors,
   type Analysis,
   type DashboardData,
   type Filters,
 } from './dashboard-analytics.js';
 import { customProblem, periodBounds, type PeriodRequest } from './dashboard-periods.js';
+import {
+  chartWithErrors,
+  completion,
+  concentration,
+  deferredTasks,
+  deliveries,
+  reflections,
+  typeDetail,
+  typeShares,
+} from './dashboard-tabs.js';
 import { DashboardRepository } from './dashboard.repository.js';
 import type { DashboardQuery, DayDetailQuery } from './dto/dashboard.query.js';
 import type {
   CategoryDetailResponse,
   DayDetailResponse,
+  DiagnosisResponse,
   EvidenceResponse,
+  ExecutionResponse,
   OverviewResponse,
+  TypeDetailResponse,
 } from './dto/dashboard.response.js';
 
 interface Prepared {
@@ -81,6 +96,31 @@ export class DashboardService {
     };
   }
 
+  /** Aba Execução: previsto × realizado, conclusão, entregas, concentração e tipos. */
+  async execution(query: DashboardQuery): Promise<ExecutionResponse> {
+    const { ledger, filters, a, b } = await this.prepare(query);
+    const { recordIds, ...focus } = concentration(a);
+    return {
+      chart: chartWithErrors(ledger, a, filters),
+      completion: completion(ledger, a),
+      deliveries: deliveries(ledger, a, b),
+      concentration: { ...focus, records: await this.sessions.listByIds(recordIds) },
+      types: typeShares(ledger, a),
+    };
+  }
+
+  /** Aba Diagnóstico: impedimentos, adiadas, erros de estimativa, padrões e reflexões. */
+  async diagnosis(query: DashboardQuery): Promise<DiagnosisResponse> {
+    const { ledger, filters, a, b } = await this.prepare(query);
+    return {
+      obstacles: obstacles(ledger, a, b),
+      deferred: deferredTasks(ledger, a),
+      estimateErrors: estimateErrors(ledger, a),
+      insights: insightsSummary(buildInsights(ledger, a, b, filters), true),
+      reflections: reflections(ledger, a, filters),
+    };
+  }
+
   /** Detalhe de um dia; `filtered` aplica os filtros da tela (o calendário), senão olha o dia inteiro. */
   async day(day: string, query: DayDetailQuery): Promise<DayDetailResponse> {
     if (!isValidDate(day)) throw new ValidationError('DASHBOARD_DAY_INVALID');
@@ -97,6 +137,13 @@ export class DashboardService {
     if (!/^(none|[1-9]\d{0,9})$/.test(id)) throw new ValidationError('DASHBOARD_CATEGORY_INVALID');
     const { ledger, a, b } = await this.prepare(query);
     return categoryDetail(ledger, a, b, id === 'none' ? null : Number(id));
+  }
+
+  /** Concluídas e sessões de um tipo de atividade (`none` = sem tipo). */
+  async type(id: string, query: DashboardQuery): Promise<TypeDetailResponse> {
+    if (!/^(none|[1-9]\d{0,9})$/.test(id)) throw new ValidationError('DASHBOARD_TYPE_INVALID');
+    const { ledger, a, b } = await this.prepare(query);
+    return typeDetail(ledger, a, b, id === 'none' ? null : Number(id));
   }
 
   /** Os dados que originaram um insight, recalculados com o mesmo período e filtros. */
@@ -157,6 +204,7 @@ export class DashboardService {
       this.repository.reviews(),
       this.repository.goals(),
     ]);
+    const timeZone = this.clock.timeZone();
     const data: DashboardData = {
       today: this.clock.today(),
       weekStart: player.weekStart,
@@ -171,6 +219,7 @@ export class DashboardService {
         typeId: q.typeId,
         priority: q.priority,
         delivery: q.delivery,
+        reference: q.reference,
         doneOn: q.doneOn,
         cancelled: q.cancelled,
         removed: q.removedAt !== null,
@@ -185,6 +234,9 @@ export class DashboardService {
         categoryId: s.categoryId,
         typeId: s.typeId,
         manual: s.manual,
+        startSec: secondsOfDay(timeZone, s.startedAt),
+        interrupted: s.interrupted,
+        pauses: s.pauses,
       })),
       plans,
       reviews,
@@ -192,6 +244,7 @@ export class DashboardService {
       categories: catalog.categories.map((c) => ({ id: c.id, name: c.name, color: c.color })),
       reasons: catalog.reasons.map((r) => ({ id: r.id, name: r.name })),
       typePositions: Object.fromEntries(catalog.types.map((t) => [t.id, t.position])),
+      types: catalog.types.map((t) => ({ id: t.id, name: t.name, position: t.position })),
     };
     return new Ledger(data);
   }

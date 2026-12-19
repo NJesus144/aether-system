@@ -5,8 +5,11 @@ import { DashboardQuery, DayDetailQuery } from './dto/dashboard.query.js';
 import {
   CategoryDetailResponse,
   DayDetailResponse,
+  DiagnosisResponse,
   EvidenceResponse,
+  ExecutionResponse,
   OverviewResponse,
+  TypeDetailResponse,
 } from './dto/dashboard.response.js';
 
 @ApiTags('dashboard')
@@ -17,6 +20,16 @@ export class DashboardController {
   @Get('overview')
   overview(@Query() query: DashboardQuery): Promise<OverviewResponse> {
     return this.dashboard.overview(query);
+  }
+
+  @Get('execution')
+  execution(@Query() query: DashboardQuery): Promise<ExecutionResponse> {
+    return this.dashboard.execution(query);
+  }
+
+  @Get('diagnosis')
+  diagnosis(@Query() query: DashboardQuery): Promise<DiagnosisResponse> {
+    return this.dashboard.diagnosis(query);
   }
 
   @Get('day/:day')
@@ -30,6 +43,11 @@ export class DashboardController {
     @Query() query: DashboardQuery,
   ): Promise<CategoryDetailResponse> {
     return this.dashboard.category(id, query);
+  }
+
+  @Get('type/:id')
+  type(@Param('id') id: string, @Query() query: DashboardQuery): Promise<TypeDetailResponse> {
+    return this.dashboard.type(id, query);
   }
 
   @Get('insights/:key/evidence')

@@ -38,6 +38,7 @@ const quest = (patch: Partial<QuestData> = {}): QuestData => ({
   typeId: null,
   priority: false,
   delivery: false,
+  reference: '',
   doneOn: null,
   cancelled: false,
   removed: false,
@@ -63,6 +64,9 @@ const session = (day: string, seconds: number, patch: Partial<SessionData> = {})
   categoryId: 1,
   typeId: null,
   manual: false,
+  startSec: 36000,
+  interrupted: false,
+  pauses: 0,
   ...patch,
 });
 const plan = (day: string, patch: Partial<PlanData> = {}): PlanData => ({
@@ -94,6 +98,10 @@ function build(patch: Partial<DashboardData> = {}): Ledger {
       { id: 2, name: 'Cansaço' },
     ],
     typePositions: { 1: 0, 2: 1 },
+    types: [
+      { id: 1, name: 'Estudo teórico', position: 0 },
+      { id: 2, name: 'Prática', position: 1 },
+    ],
     ...patch,
   });
 }

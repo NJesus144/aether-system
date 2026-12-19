@@ -18,6 +18,7 @@ export class DashboardRepository {
         typeId: true,
         priority: true,
         delivery: true,
+        reference: true,
         doneOn: true,
         cancelled: true,
         removedAt: true,
@@ -49,6 +50,9 @@ export class DashboardRepository {
         categoryId: true,
         typeId: true,
         manual: true,
+        startedAt: true,
+        interrupted: true,
+        pauses: true,
       },
       orderBy: [{ day: 'asc' }, { startedAt: 'asc' }],
     });

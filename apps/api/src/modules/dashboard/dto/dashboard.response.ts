@@ -190,3 +190,152 @@ export class CategoryDetailResponse {
   goal: { seconds: number; minutes: number } | null;
   items: EvidenceItemResponse[];
 }
+
+export class TypeDetailResponse {
+  /** Nulo = sem tipo de atividade. */
+  typeId: number | null;
+  name: string;
+  previousSeconds: number;
+  completed: number;
+  sessions: number;
+  items: EvidenceItemResponse[];
+}
+
+// --- aba Execução ---
+
+export class ChartDayResponse {
+  day: string;
+  /** Tempo previsto (estimativas do plano do dia), em segundos. */
+  plannedSeconds: number;
+  /** Tempo de foco do dia, em segundos. */
+  actualSeconds: number;
+}
+
+export class ChartBinResponse {
+  /** Primeiro dia da barra: o próprio dia (período de até 7 dias) ou o início da semana. */
+  day: string;
+  plannedSeconds: number;
+  actualSeconds: number;
+  /** Os dias da barra (para o detalhe da semana). */
+  days: ChartDayResponse[];
+}
+
+export class PlannedActualResponse {
+  /** Uma barra por dia (até 7 dias) ou por semana. */
+  daily: boolean;
+  plannedSeconds: number;
+  actualSeconds: number;
+  /** Realizado menos previsto. */
+  differenceSeconds: number;
+  /** Quests do plano sem estimativa. */
+  withoutEstimate: number;
+  /** Todas as quests com estimativa foram concluídas: ficar abaixo do previsto não é falha. */
+  allEstimatedDone: boolean;
+  bins: ChartBinResponse[];
+  /** Desvios de estimativa (os mesmos de Diagnóstico). */
+  errors: EvidenceResponse;
+}
+
+export class CompletionCategoryResponse {
+  name: string;
+  /** Percentual concluído; nulo sem quests. */
+  rate: number | null;
+}
+
+export class CompletionResponse {
+  planned: number;
+  done: number;
+  pending: number;
+  cancelled: number;
+  deferred: number;
+  prioritiesDone: number;
+  priorities: number;
+  /** Conclusão geral (%); nulo sem quests no plano. */
+  rate: number | null;
+  byCategory: CompletionCategoryResponse[];
+  quests: EvidenceItemResponse[];
+}
+
+export class DeliveryCategoryResponse {
+  name: string;
+  count: number;
+  /** Da mais recente para a mais antiga: data e referência. */
+  items: EvidenceItemResponse[];
+}
+
+export class DeliveriesResponse {
+  done: number;
+  previous: number;
+  /** Tempo de foco nas quests de entrega (segundos). */
+  seconds: number;
+  categories: DeliveryCategoryResponse[];
+}
+
+export class FocusSlotResponse {
+  /** Hora de início da faixa (0, 3, 6 ... 21); a faixa vai até `from + 3`. */
+  from: number;
+  count: number;
+  seconds: number;
+  /** Participação no tempo de sessões (%). */
+  share: number;
+}
+
+export class ConcentrationResponse {
+  /** Sessões de cronômetro (sem o tempo manual). */
+  sessions: number;
+  /** Duração média (segundos); nulo sem sessões. */
+  averageSeconds: number | null;
+  /** Foco médio por dia do período (segundos). */
+  perDaySeconds: number;
+  interrupted: number;
+  pauses: number;
+  /** Tempo registrado à mão, separado das sessões (segundos). */
+  manualSeconds: number;
+  slots: FocusSlotResponse[];
+  /** Sessões e registros manuais, do mais recente para o mais antigo. */
+  records: FocusSessionResponse[];
+}
+
+export class TypeShareResponse {
+  /** Nulo = sem tipo de atividade. */
+  typeId: number | null;
+  name: string;
+  color: string;
+  seconds: number;
+  share: number | null;
+}
+
+export class ExecutionResponse {
+  chart: PlannedActualResponse;
+  completion: CompletionResponse;
+  deliveries: DeliveriesResponse;
+  concentration: ConcentrationResponse;
+  types: TypeShareResponse[];
+}
+
+// --- aba Diagnóstico ---
+
+export class ReflectionEntryResponse {
+  day: string;
+  rating: number | null;
+  wentWell: string;
+  hindered: string;
+  changeTomorrow: string;
+}
+
+export class DiagnosisInsightsResponse {
+  /** Todos os pontos positivos e de atenção (a visão geral mostra só 3 de cada). */
+  positive: InsightResponse[];
+  attention: InsightResponse[];
+  suggestion: string | null;
+}
+
+export class DiagnosisResponse {
+  obstacles: EvidenceResponse;
+  /** Reagendadas, as mais adiadas primeiro. */
+  deferred: EvidenceItemResponse[];
+  estimateErrors: EvidenceResponse;
+  insights: DiagnosisInsightsResponse;
+  /** Do dia mais recente para o mais antigo. */
+  reflections: ReflectionEntryResponse[];
+}

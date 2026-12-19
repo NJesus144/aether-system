@@ -26,6 +26,7 @@ describe('DashboardService', () => {
           typeId: null,
           priority: false,
           delivery: false,
+          reference: '',
           doneOn: TODAY,
           cancelled: false,
           removedAt: null,
@@ -42,6 +43,9 @@ describe('DashboardService', () => {
           categoryId: 1,
           typeId: null,
           manual: false,
+          startedAt: new Date('2026-12-18T13:00:00Z'),
+          interrupted: false,
+          pauses: 0,
         },
       ]),
       plans: vi.fn().mockResolvedValue([]),
@@ -50,6 +54,7 @@ describe('DashboardService', () => {
     } as unknown as Mocked<DashboardRepository>;
     sessions = {
       list: vi.fn().mockResolvedValue([{ id: 10 }, { id: 11 }]),
+      listByIds: vi.fn().mockImplementation((ids: number[]) => ids.map((id) => ({ id }))),
     } as unknown as Mocked<FocusSessionsService>;
     service = new DashboardService(
       repository,
@@ -59,7 +64,7 @@ describe('DashboardService', () => {
       {
         get: vi.fn().mockResolvedValue({
           categories: [{ id: 1, name: 'IA', color: '#6ccfff' }],
-          types: [],
+          types: [{ id: 1, name: 'Estudo teórico', position: 0 }],
           reasons: [],
         }),
       } as unknown as CatalogService,
@@ -67,7 +72,7 @@ describe('DashboardService', () => {
       {
         stats: vi.fn().mockResolvedValue({ xpByDay: { [TODAY]: 60 } }),
       } as unknown as ProgressService,
-      { today: () => TODAY } as ClockService,
+      { today: () => TODAY, timeZone: () => 'America/Sao_Paulo' } as ClockService,
     );
   });
 
@@ -161,6 +166,76 @@ describe('DashboardService', () => {
     it('id inválido é recusado', async () => {
       await expect(service.category('abc', {})).rejects.toMatchObject({
         code: 'DASHBOARD_CATEGORY_INVALID',
+      });
+    });
+  });
+
+  describe('execution', () => {
+    it('monta os blocos da aba, com o horário de início no fuso do jogador', async () => {
+      const result = await service.execution({});
+      // 13:00 UTC = 10:00 em Brasília: faixa 09h–12h (índice 3).
+      expect(result.concentration.slots[3]).toMatchObject({ from: 9, count: 1, seconds: 3600 });
+      expect(result.concentration.records).toEqual([{ id: 10 }]);
+      expect(result.chart).toMatchObject({
+        daily: true,
+        plannedSeconds: 1800,
+        actualSeconds: 3600,
+      });
+      expect(result.chart.errors.items[0]).toMatchObject({ title: 'Estudar', note: '+30min' });
+      expect(result.completion).toMatchObject({ planned: 1, done: 1, rate: 100 });
+      expect(result.deliveries).toMatchObject({ done: 0, previous: 0 });
+    });
+
+    it('sem sessões não pede registros ao foco', async () => {
+      repository.sessions.mockResolvedValue([]);
+      const result = await service.execution({});
+      expect(result.concentration.records).toEqual([]);
+      expect(sessions.listByIds).toHaveBeenCalledWith([]);
+    });
+
+    it('período personalizado inválido é recusado como na visão geral', async () => {
+      await expect(service.execution({ period: 'custom' })).rejects.toMatchObject({
+        code: 'DASHBOARD_PERIOD_INVALID',
+      });
+    });
+  });
+
+  describe('diagnosis', () => {
+    it('devolve impedimentos, adiadas, erros, todos os padrões e reflexões', async () => {
+      repository.reviews.mockResolvedValue([
+        {
+          day: TODAY,
+          rating: 5,
+          wentWell: 'Foco',
+          hindered: '',
+          changeTomorrow: '',
+          items: [],
+        },
+      ] as never);
+      const result = await service.diagnosis({});
+      expect(result.obstacles.notes).toEqual(['Sem impedimentos registrados.']);
+      expect(result.deferred).toEqual([]);
+      expect(result.estimateErrors.items).toHaveLength(1);
+      expect(result.reflections).toEqual([
+        { day: TODAY, rating: 5, wentWell: 'Foco', hindered: '', changeTomorrow: '' },
+      ]);
+      expect(result.insights.suggestion).toBeNull();
+    });
+
+    it('sem reflexões a lista vem vazia', async () => {
+      expect((await service.diagnosis({})).reflections).toEqual([]);
+    });
+  });
+
+  describe('type', () => {
+    it('detalha o tipo pelo id e o "sem tipo" por `none`', async () => {
+      expect(await service.type('none', {})).toMatchObject({ typeId: null, completed: 1 });
+      expect(await service.type('1', {})).toMatchObject({ typeId: 1, completed: 0 });
+    });
+
+    it('id inválido é recusado', async () => {
+      await expect(service.type('x', {})).rejects.toMatchObject({
+        code: 'DASHBOARD_TYPE_INVALID',
       });
     });
   });

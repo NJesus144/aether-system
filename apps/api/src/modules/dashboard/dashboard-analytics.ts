@@ -15,6 +15,7 @@ import {
   fmt,
   goalActiveIn,
   pct,
+  RANK_COLORS,
   range,
   rate,
   UNCATEGORIZED,
@@ -40,6 +41,7 @@ type Evidence = Plain<EvidenceResponse>;
 
 export const UNCATEGORIZED_COLOR = '#c9d6ed';
 export const REMOVED_QUEST = 'Quest removida';
+export const NO_TYPE = 'Sem tipo';
 
 export interface MoveData {
   from: string | null;
@@ -61,6 +63,8 @@ export interface QuestData {
   typeId: number | null;
   priority: boolean;
   delivery: boolean;
+  /** Referência livre (link, ticket): aparece nas entregas. */
+  reference: string;
   doneOn: string | null;
   cancelled: boolean;
   removed: boolean;
@@ -77,6 +81,11 @@ export interface SessionData {
   categoryId: number | null;
   typeId: number | null;
   manual: boolean;
+  /** Início da sessão, em segundos desde a meia-noite no fuso do jogador (`start` da V8). */
+  startSec: number;
+  /** Encerrada antes do limite (`early` da V8). */
+  interrupted: boolean;
+  pauses: number;
 }
 
 export interface PlanData {
@@ -120,6 +129,8 @@ export interface DashboardData {
   reasons: Array<{ id: number; name: string }>;
   /** Posição de cada tipo (1 = Prática, como na V8). */
   typePositions: Record<number, number>;
+  /** Tipos de atividade (nome e posição, que define a cor na tela). */
+  types: Array<{ id: number; name: string; position: number }>;
 }
 
 export interface Filters {
@@ -174,9 +185,10 @@ export interface Analysis {
 
 /** Horas da meta sem zeros sobrando (como a tela de metas). */
 const hoursLabel = (minutes: number) => String(Number((minutes / 60).toFixed(2)));
-const uniq = <T>(list: readonly T[]): T[] => [...new Set(list)];
-const sum = <T>(list: readonly T[], f: (item: T) => number) => list.reduce((n, x) => n + f(x), 0);
-const sumSeconds = (list: readonly SessionData[]) => sum(list, (s) => s.seconds);
+export const uniq = <T>(list: readonly T[]): T[] => [...new Set(list)];
+export const sum = <T>(list: readonly T[], f: (item: T) => number) =>
+  list.reduce((n, x) => n + f(x), 0);
+export const sumSeconds = (list: readonly SessionData[]) => sum(list, (s) => s.seconds);
 
 /** Adiamentos de verdade: só mudança de data para depois (B3: concluir atrasada não conta). */
 export const deferrals = (q: QuestData) =>
@@ -235,6 +247,11 @@ export class Ledger {
       : (this.data.categories.find((c) => c.id === id)?.name ?? UNCATEGORIZED);
   categoryColor = (id: number | null): string =>
     (id !== null && this.data.categories.find((c) => c.id === id)?.color) || UNCATEGORIZED_COLOR;
+  typeName = (id: number | null): string =>
+    id === null ? NO_TYPE : (this.data.types.find((t) => t.id === id)?.name ?? NO_TYPE);
+  /** Cor do tipo: `ctx.colors[(posição + 1) % 8]` da V8 (a cor dos Ranks). */
+  typeColor = (id: number | null): string =>
+    RANK_COLORS[((this.data.types.find((t) => t.id === id)?.position ?? -1) + 1) % 8];
   reasonName = (id: number | null): string | null =>
     id === null ? null : (this.data.reasons.find((r) => r.id === id)?.name ?? null);
   title = (q: QuestData | undefined): string => (q && !q.removed ? q.title : REMOVED_QUEST);
@@ -455,7 +472,7 @@ export function calendar(
 const categoriesOf = (a: Analysis): Array<number | null> =>
   uniq([...a.sessions, ...a.plan, ...a.done].map((o) => ('categoryId' in o ? o.categoryId : null)));
 
-const secondsOf = (a: Analysis, category: number | null) =>
+export const secondsOf = (a: Analysis, category: number | null) =>
   sumSeconds(a.sessions.filter((s) => s.categoryId === category));
 
 /** `distribution(A, B, 'cat')`: ordenadas pelo tempo, da maior para a menor. */
@@ -470,7 +487,11 @@ export function categoryShares(ledger: Ledger, a: Analysis): CategoryShareRespon
   }));
 }
 
-const item = (ledger: Ledger, q: QuestData | undefined, note: string): EvidenceItemResponse => ({
+export const item = (
+  ledger: Ledger,
+  q: QuestData | undefined,
+  note: string,
+): EvidenceItemResponse => ({
   id: q && !q.removed ? q.id : null,
   title: ledger.title(q),
   note,
@@ -497,7 +518,6 @@ export function categoryDetail(
   const week = ledger.week(a.days[a.days.length - 1]);
   const goal =
     category === null ? undefined : ledger.activeGoals(week).find((g) => g.categoryId === category);
-  const quests = uniq([...done, ...sessions.map((s) => ledger.quest(s.questId))]);
   return {
     categoryId: category,
     name: ledger.categoryName(category),
@@ -505,10 +525,23 @@ export function categoryDetail(
     completed: done.length,
     sessions: sessions.filter((s) => !s.manual).length,
     goal: goal ? { seconds: ledger.goalSeconds(goal, week), minutes: goal.minutes } : null,
-    items: quests.map((q) =>
-      item(ledger, q, dur(sumSeconds(sessions.filter((s) => s.questId === q?.id)))),
-    ),
+    items: contributions(ledger, done, sessions),
   };
+}
+
+/**
+ * Quests que contribuíram: as concluídas e as que têm sessão, cada uma com o próprio tempo.
+ * A chave é o `questId` da sessão, então sessões sem quest (removida) formam um item só delas.
+ */
+export function contributions(
+  ledger: Ledger,
+  done: readonly QuestData[],
+  sessions: readonly SessionData[],
+): EvidenceItemResponse[] {
+  const keys = uniq<number | null>([...done.map((q) => q.id), ...sessions.map((s) => s.questId)]);
+  return keys.map((key) =>
+    item(ledger, ledger.quest(key), dur(sumSeconds(sessions.filter((s) => s.questId === key)))),
+  );
 }
 
 // --- metas semanais ---
@@ -557,7 +590,7 @@ export function obstacles(ledger: Ledger, a: Analysis, b: Analysis): Evidence {
         ),
       ],
       items: list.map((e) =>
-        item(ledger, ledger.quest(e.questId), [fmt(e.day), e.note].join(' · ')),
+        item(ledger, ledger.quest(e.questId), [fmt(e.day), e.note].filter(Boolean).join(' · ')),
       ),
     };
   });
@@ -566,7 +599,7 @@ export function obstacles(ledger: Ledger, a: Analysis, b: Analysis): Evidence {
 }
 
 /** Tempo registrado da quest menos o estimado (segundos). */
-const diffTime = (a: Analysis, q: PlanEntry) =>
+export const diffTime = (a: Analysis, q: PlanEntry) =>
   sumSeconds(a.sessions.filter((s) => s.questId === q.id)) - q.est * 60;
 
 /** `errors`: estimativas excedidas e a diferença por categoria. */
@@ -780,9 +813,13 @@ export function buildInsights(
   return { positive, attention };
 }
 
-/** Insights da visão geral: até 3 positivos, 3 de atenção e 1 sugestão. */
-export function insightsSummary(lists: InsightLists): InsightsResponse {
-  const view = (list: Insight[]) => list.slice(0, 3).map(({ key, title }) => ({ key, title }));
+/**
+ * Insights: a visão geral mostra até 3 positivos, 3 de atenção e 1 sugestão; `all` (aba
+ * Diagnóstico, `insights(A, B, true)` da V8) mostra todos.
+ */
+export function insightsSummary(lists: InsightLists, all = false): InsightsResponse {
+  const view = (list: Insight[]) =>
+    list.slice(0, all ? list.length : 3).map(({ key, title }) => ({ key, title }));
   return {
     positive: view(lists.positive),
     attention: view(lists.attention),
