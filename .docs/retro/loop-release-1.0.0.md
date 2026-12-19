@@ -17,6 +17,10 @@ Atualizado durante o loop. Os tempos são aproximados e contam implementação, 
 | 07 · Conquistas | ~50 min | 1 | 0 | — |
 | 08 · Perfil | ~1h05 | 1 | 1 | estado vazando entre arquivos de teste; criado `resetDb()` total |
 | 09 · Dashboard · Visão geral | ~45 min | 1 | 0 (1 rodada descartada) | Playwright do implementador em segundo plano colidiu com o verify |
+| 10 · Dashboard · Execução e Diagnóstico | ~36 min | 1 | 0 | — |
+| 11 · Configurações e sons | ~1h25 | 2 | 0 | som de nível não tocava (estado lido antes do render) |
+| 12 · Backup | ~2h | 2 | 1 | diálogo sumia após restaurar; achada a causa da recarga das boas-vindas (route-cache de outro build) |
+| 13 · Foco absoluto | 3h+ | 2 | 3 (todas por tempo) | suíte de telas passou do limite de 20 min do script; processos órfãos após o corte |
 
 ## Percalços
 
@@ -48,7 +52,7 @@ Atualizado durante o loop. Os tempos são aproximados e contam implementação, 
 - **O que aconteceu.**
   - Relógio: a página rodava em tempo real e a API ficava congelada. Em máquina lenta, o contador já tinha andado. Corrigido com `setFixedTime` no `controlClock` (etapa 6).
   - Estado vazando entre arquivos: cada spec limpava só as tabelas que conhecia. Com tabelas novas (conquistas, metas), dados de um teste mudavam o XP de outro (etapa 8: +75 em vez de +50).
-  - Recarga completa ao trocar de tela, fazendo as boas-vindas reaparecerem (etapas 5 e 6). Não reproduzido. Causa desconhecida; fica em observação.
+  - Recarga completa ao trocar de tela, fazendo as boas-vindas reaparecerem (etapas 5, 6 e 12). **Causa achada na etapa 12:** o `next start` grava páginas regeneradas em `.next/server/route-cache`, que o Next prefere às do build e que o cache do turbo não apaga. O HTML vinha de um build antigo e o RSC do atual; com ids de build diferentes, o cliente fazia navegação completa. Corrigido apagando `route-cache` depois do build em `scripts/test-ui.mjs` (vale levar para o template da `nb:new-project`).
 - **Custo.** Mais de 1h30 de investigação, mais verificações repetidas.
 - **Melhoria.**
   - Para o template da `nb:new-project`: já trazer um `resetDb()` que esvazia todas as tabelas (lidas do catálogo do Postgres) e recria o seed antes de cada teste.
@@ -72,10 +76,14 @@ Atualizado durante o loop. Os tempos são aproximados e contam implementação, 
   - O implementador roda só os specs da etapa e os que tocou; a suíte completa fica para o `verify`. Aplicado a partir da etapa 8.
   - Para a skill: deixar isso escrito nas instruções do implementador.
 
-### 7. Suíte de telas lenta e serial
-- **O que aconteceu.** O `verify` roda o build e toda a suíte em série, a cada rodada.
-- **Melhoria (futuro, não aplicada neste loop).**
-  - Banco por worker do Playwright para rodar em paralelo.
+### 7. Suíte de telas lenta e serial (LIMITAÇÃO ESTRUTURAL — resolver antes do próximo projeto grande)
+- **O que aconteceu.** O `verify` roda o build e toda a suíte em série, a cada rodada, com 1 worker (banco compartilhado). A suíte cresce a cada etapa: 17 s na 1, ~10 min na 8, ~18 min na 11, 19 min 40 s na 12 e ~26 min na 13 (147 testes, ~10 s por teste).
+- **Onde quebrou (etapa 13).** O `loop.mjs` tem `STEP_TIMEOUT_MS = 20 min` por passo. A etapa 13 passou desse limite três vezes seguidas sem nenhum teste falhando (parou no teste 115 de 147). Cada corte gastou uma das 6 verificações permitidas, e a verificação final (`finish`) também teria batido no limite.
+- **Agravante.** O `spawnSync` com `timeout` mata só o shell; o `test-ui.mjs`, o Playwright, a API, o `next-server` e o Chromium continuam rodando órfãos. A rodada seguinte disputa a máquina com eles (carga 7 em 4 núcleos) e fica ainda mais lenta. Foi preciso matá-los à mão.
+- **Paliativo aplicado.** O limite subiu para 45 min na cópia local do plugin (`build-loop/scripts/loop.mjs`, decisão do usuário). Isso só adia o problema: num projeto com mais telas a suíte passa de 45 min também.
+- **Melhoria (obrigatória para o próximo loop).**
+  - No plugin: o corte por tempo tem que matar a árvore de processos inteira (`detached` + `process.kill(-pid)`), e o limite deveria ser configurável em `tasks.json` ou proporcional ao número de testes.
+  - Banco por worker do Playwright para rodar em paralelo (ex.: `<banco>_test_<worker>` criado no `globalSetup`); com 4 workers a suíte da etapa 13 cairia para ~7 min.
   - Ou o `verify` intermediário roda só os specs afetados, e a suíte completa roda no `integrate` e no `finish`.
   - Mudança estrutural: avaliar fora de um loop em andamento.
 
@@ -113,4 +121,4 @@ Atualizado durante o loop. Os tempos são aproximados e contam implementação, 
 2. Checklist do implementador: outros usos do que mudou, concorrência, filtros de arquivados, conferência visual, `nb:review` no próprio diff, só os specs afetados (itens 1, 2, 6, 8 e 9).
 3. `feature-brief` gerando critérios de concorrência e de "onde a lista aparece" (itens 2 e 9).
 4. Trava contra testes de tela simultâneos no script do loop (item 5).
-5. Avaliar paralelismo ou verificação seletiva da suíte de telas (item 7).
+5. **Paralelismo ou verificação seletiva da suíte de telas, e corte por tempo que mate a árvore de processos (item 7). Subiu para prioridade 1 depois da etapa 13: sem isso, projetos maiores não fecham o loop.**

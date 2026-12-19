@@ -28,6 +28,10 @@ Medição do primeiro loop, antes das melhorias da retrospectiva (`loop-release-
 | 07 · Conquistas | 45 | 34 | 2,5 | 8 | 1 | 0 | 0 |
 | 08 · Perfil | 64 | 40 | 2 | 23 | 1 | 1 | ~35 |
 | 09 · Dashboard · Visão geral | 44 | 28 | 2,5 | 12,5 (+ 1 rodada descartada) | 1 | 0 | ~5 |
+| 10 · Dashboard · Execução e Diagnóstico | 36 | 20 | 2 | 13,5 | 1 | 0 | 0 |
+| 11 · Configurações e sons | 83 | 45 | 5 | 33 | 2 | 0 | ~25 |
+| 12 · Backup | 117 | 55 | 4 | 58 (1 falha real) | 2 | 1 | ~50 |
+| 13 · Foco absoluto | em andamento | 33 | 4 | 80+ (3 cortes por tempo) | 2 | 3 | ~80 |
 | **Total 01–07** | **396 (6h36)** | **323** | **25,5** | **64** | **13** | **2** | **~147** |
 
 Retrabalho é o tempo das rodadas além da primeira: correções pedidas pela revisão, verificações que falharam e investigação de testes instáveis. É estimativa.
@@ -45,6 +49,10 @@ Retrabalho é o tempo das rodadas além da primeira: correções pedidas pela re
 | 07 | ~64 | 452 s |
 | 08 | 75 | 606–696 s |
 | 09 | 92 | 747 s |
+| 10 | 114 | 806 s |
+| 11 | 126 | 891–1070 s |
+| 12 | 135 | 987–1196 s |
+| 13 | 147 | ~1560 s estimado (cortado em 1200 s no teste 115) |
 
 A suíte roda inteira, em série, a cada verificação. O custo cresce com o projeto e se repete a cada rodada de retrabalho.
 
