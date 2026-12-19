@@ -85,6 +85,7 @@ export const errorMessages: Record<string, string> = {
     'Informe datas válidas, com o início antes do fim e terminando até hoje.',
   DASHBOARD_DAY_INVALID: 'Dia inválido.',
   DASHBOARD_CATEGORY_INVALID: 'Categoria inválida.',
+  DASHBOARD_TYPE_INVALID: 'Tipo de atividade inválido.',
   DASHBOARD_INSIGHT_NOT_FOUND: 'Este insight não existe mais para o período e os filtros atuais.',
   QUEST_IN_FOCUS: 'Encerre o foco antes de transferir.',
   FOCUS_RUN_ACTIVE: 'Já existe uma sessão de foco em andamento.',

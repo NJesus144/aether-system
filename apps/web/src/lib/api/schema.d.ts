@@ -840,6 +840,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboard/execution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_execution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/diagnosis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_diagnosis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard/day/{day}": {
         parameters: {
             query?: never;
@@ -864,6 +896,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["DashboardController_category"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/type/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_type"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1809,15 +1857,20 @@ export interface components {
             goals: components["schemas"]["GoalsViewResponse"];
             insights: components["schemas"]["InsightsResponse"];
         };
-        DayQuestResponse: {
-            id: number;
-            title: string;
-            status: string;
+        ChartDayResponse: {
+            day: string;
+            /** @description Tempo previsto (estimativas do plano do dia), em segundos. */
+            plannedSeconds: number;
+            /** @description Tempo de foco do dia, em segundos. */
+            actualSeconds: number;
         };
-        DayCategoryTimeResponse: {
-            categoryId: number | null;
-            name: string;
-            seconds: number;
+        ChartBinResponse: {
+            /** @description Primeiro dia da barra: o próprio dia (período de até 7 dias) ou o início da semana. */
+            day: string;
+            plannedSeconds: number;
+            actualSeconds: number;
+            /** @description Os dias da barra (para o detalhe da semana). */
+            days: components["schemas"]["ChartDayResponse"][];
         };
         EvidenceLineResponse: {
             label: string;
@@ -1841,6 +1894,122 @@ export interface components {
             items: components["schemas"]["EvidenceItemResponse"][];
             groups: components["schemas"]["EvidenceGroupResponse"][];
             hint: string | null;
+        };
+        PlannedActualResponse: {
+            /** @description Uma barra por dia (até 7 dias) ou por semana. */
+            daily: boolean;
+            plannedSeconds: number;
+            actualSeconds: number;
+            /** @description Realizado menos previsto. */
+            differenceSeconds: number;
+            /** @description Quests do plano sem estimativa. */
+            withoutEstimate: number;
+            /** @description Todas as quests com estimativa foram concluídas: ficar abaixo do previsto não é falha. */
+            allEstimatedDone: boolean;
+            bins: components["schemas"]["ChartBinResponse"][];
+            /** @description Desvios de estimativa (os mesmos de Diagnóstico). */
+            errors: components["schemas"]["EvidenceResponse"];
+        };
+        CompletionCategoryResponse: {
+            name: string;
+            /** @description Percentual concluído; nulo sem quests. */
+            rate: number | null;
+        };
+        CompletionResponse: {
+            planned: number;
+            done: number;
+            pending: number;
+            cancelled: number;
+            deferred: number;
+            prioritiesDone: number;
+            priorities: number;
+            /** @description Conclusão geral (%); nulo sem quests no plano. */
+            rate: number | null;
+            byCategory: components["schemas"]["CompletionCategoryResponse"][];
+            quests: components["schemas"]["EvidenceItemResponse"][];
+        };
+        DeliveryCategoryResponse: {
+            name: string;
+            count: number;
+            /** @description Da mais recente para a mais antiga: data e referência. */
+            items: components["schemas"]["EvidenceItemResponse"][];
+        };
+        DeliveriesResponse: {
+            done: number;
+            previous: number;
+            /** @description Tempo de foco nas quests de entrega (segundos). */
+            seconds: number;
+            categories: components["schemas"]["DeliveryCategoryResponse"][];
+        };
+        FocusSlotResponse: {
+            /** @description Hora de início da faixa (0, 3, 6 ... 21); a faixa vai até `from + 3`. */
+            from: number;
+            count: number;
+            seconds: number;
+            /** @description Participação no tempo de sessões (%). */
+            share: number;
+        };
+        ConcentrationResponse: {
+            /** @description Sessões de cronômetro (sem o tempo manual). */
+            sessions: number;
+            /** @description Duração média (segundos); nulo sem sessões. */
+            averageSeconds: number | null;
+            /** @description Foco médio por dia do período (segundos). */
+            perDaySeconds: number;
+            interrupted: number;
+            pauses: number;
+            /** @description Tempo registrado à mão, separado das sessões (segundos). */
+            manualSeconds: number;
+            slots: components["schemas"]["FocusSlotResponse"][];
+            /** @description Sessões e registros manuais, do mais recente para o mais antigo. */
+            records: components["schemas"]["FocusSessionResponse"][];
+        };
+        TypeShareResponse: {
+            /** @description Nulo = sem tipo de atividade. */
+            typeId: number | null;
+            name: string;
+            color: string;
+            seconds: number;
+            share: number | null;
+        };
+        ExecutionResponse: {
+            chart: components["schemas"]["PlannedActualResponse"];
+            completion: components["schemas"]["CompletionResponse"];
+            deliveries: components["schemas"]["DeliveriesResponse"];
+            concentration: components["schemas"]["ConcentrationResponse"];
+            types: components["schemas"]["TypeShareResponse"][];
+        };
+        DiagnosisInsightsResponse: {
+            /** @description Todos os pontos positivos e de atenção (a visão geral mostra só 3 de cada). */
+            positive: components["schemas"]["InsightResponse"][];
+            attention: components["schemas"]["InsightResponse"][];
+            suggestion: string | null;
+        };
+        ReflectionEntryResponse: {
+            day: string;
+            rating: number | null;
+            wentWell: string;
+            hindered: string;
+            changeTomorrow: string;
+        };
+        DiagnosisResponse: {
+            obstacles: components["schemas"]["EvidenceResponse"];
+            /** @description Reagendadas, as mais adiadas primeiro. */
+            deferred: components["schemas"]["EvidenceItemResponse"][];
+            estimateErrors: components["schemas"]["EvidenceResponse"];
+            insights: components["schemas"]["DiagnosisInsightsResponse"];
+            /** @description Do dia mais recente para o mais antigo. */
+            reflections: components["schemas"]["ReflectionEntryResponse"][];
+        };
+        DayQuestResponse: {
+            id: number;
+            title: string;
+            status: string;
+        };
+        DayCategoryTimeResponse: {
+            categoryId: number | null;
+            name: string;
+            seconds: number;
         };
         DayReflectionResponse: {
             rating: number | null;
@@ -1871,6 +2040,15 @@ export interface components {
                 seconds: number;
                 minutes: number;
             };
+            items: components["schemas"]["EvidenceItemResponse"][];
+        };
+        TypeDetailResponse: {
+            /** @description Nulo = sem tipo de atividade. */
+            typeId: number | null;
+            name: string;
+            previousSeconds: number;
+            completed: number;
+            sessions: number;
             items: components["schemas"]["EvidenceItemResponse"][];
         };
     };
@@ -3240,6 +3418,78 @@ export interface operations {
             };
         };
     };
+    DashboardController_execution: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_diagnosis: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiagnosisResponse"];
+                };
+            };
+        };
+    };
     DashboardController_day: {
         parameters: {
             query?: {
@@ -3314,6 +3564,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryDetailResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_type: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TypeDetailResponse"];
                 };
             };
         };
