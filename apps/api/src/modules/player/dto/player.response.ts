@@ -1,3 +1,5 @@
+import { SoundPrefsDto } from './sound-prefs.dto.js';
+
 export class PlayerResponse {
   name: string;
   onboarded: boolean;
@@ -22,6 +24,7 @@ export class PlayerResponse {
   weekStart: number;
   soundOn: boolean;
   volume: number;
+  soundPrefs: SoundPrefsDto;
   reducedMotion: boolean;
   background: number;
   /** Dia atual no fuso do app (`YYYY-MM-DD`). */

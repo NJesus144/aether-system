@@ -81,6 +81,29 @@ describe('PlayerService', () => {
     });
   });
 
+  it('saves the visual preferences (motion and background)', async () => {
+    await service.update({ reducedMotion: true, background: 2 });
+    expect(repo.update).toHaveBeenCalledWith({ reducedMotion: true, background: 2 });
+  });
+
+  it('saves the sound preferences with defaults for the picks and the off list in order', async () => {
+    await service.update({
+      soundOn: true,
+      volume: 0,
+      soundPrefs: { off: [19, 5, 19], picks: { '1': 2 } },
+    });
+    expect(repo.update).toHaveBeenCalledWith({
+      soundOn: true,
+      volume: 0,
+      soundPrefs: { off: [5, 19], picks: { '1': 2, '3': 3 } },
+    });
+  });
+
+  it('answers the default sound preferences when none were saved', async () => {
+    repo.getOrCreate.mockResolvedValue({ lastDay: '2026-12-18', soundPrefs: {} } as never);
+    expect((await service.get()).soundPrefs).toEqual({ off: [], picks: { '1': 1, '3': 3 } });
+  });
+
   it('regra 6: changing the first weekday realigns the goals in the same transaction', async () => {
     await service.update({ weekStart: 1 });
     expect(repo.update).toHaveBeenCalledWith({ weekStart: 1 }, {});

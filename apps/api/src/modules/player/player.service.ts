@@ -3,6 +3,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { ClockService } from '../../common/clock/clock.service.js';
 import { ValidationError } from '../../common/errors/index.js';
 import type { PlayerResponse } from './dto/player.response.js';
+import type { SoundPrefsDto } from './dto/sound-prefs.dto.js';
 import type { UpdatePlayerDto } from './dto/update-player.dto.js';
 import { TransactionService } from '../../database/transaction.service.js';
 import { GoalsRealignService } from '../goals/goals-realign.service.js';
@@ -25,6 +26,22 @@ export type PlayerProgressPatch = Partial<
   >
 >;
 
+/** Guarda as escolhas padrão (XP 1, Nível 3) e os desligados em ordem. */
+export function normalizeSoundPrefs(prefs: Prisma.JsonValue | SoundPrefsDto): SoundPrefsDto {
+  const value = (prefs ?? {}) as Partial<SoundPrefsDto>;
+  const off = Array.isArray(value.off) ? value.off.filter((id) => Number.isInteger(id)) : [];
+  return {
+    off: [...new Set(off)].sort((a, b) => a - b),
+    picks: { '1': value.picks?.['1'] ?? 1, '3': value.picks?.['3'] ?? 3 },
+  };
+}
+
+type PlayerRow = Awaited<ReturnType<PlayerRepository['getOrCreate']>>;
+
+function present(player: PlayerRow, today: string, lastDay = player.lastDay): PlayerResponse {
+  return { ...player, lastDay, soundPrefs: normalizeSoundPrefs(player.soundPrefs), today };
+}
+
 @Injectable()
 export class PlayerService {
   constructor(
@@ -38,14 +55,14 @@ export class PlayerService {
   async get(): Promise<PlayerResponse> {
     const today = this.clock.today();
     const player = await this.players.getOrCreate(today);
-    if (player.lastDay === today) return { ...player, today };
+    if (player.lastDay === today) return present(player, today);
     // Recuperação: gera os dias de `lastDay` até hoje; ocorrências antigas ficam no dia delas.
     const from = player.lastDay ?? today;
     await this.transactions.run(async (tx) => {
       await this.series.materializeRange(from, today, tx);
       await this.players.setLastDay(today, tx);
     });
-    return { ...player, lastDay: today, today };
+    return present(player, today, today);
   }
 
   async update(dto: UpdatePlayerDto): Promise<PlayerResponse> {
@@ -65,6 +82,13 @@ export class PlayerService {
       ...(dto.dailyGoalMin !== undefined && { dailyGoalMin: dto.dailyGoalMin }),
       ...(dto.restDays !== undefined && { restDays: [...dto.restDays].sort((a, b) => a - b) }),
       ...(dto.weekStart !== undefined && { weekStart: dto.weekStart }),
+      ...(dto.reducedMotion !== undefined && { reducedMotion: dto.reducedMotion }),
+      ...(dto.background !== undefined && { background: dto.background }),
+      ...(dto.soundOn !== undefined && { soundOn: dto.soundOn }),
+      ...(dto.volume !== undefined && { volume: dto.volume }),
+      ...(dto.soundPrefs !== undefined && {
+        soundPrefs: normalizeSoundPrefs(dto.soundPrefs) as unknown as Prisma.InputJsonObject,
+      }),
     };
     // Regra 6 das metas: mudar o primeiro dia da semana realinha as metas na mesma transação.
     if (dto.weekStart !== undefined && dto.weekStart !== current.weekStart) {
@@ -74,10 +98,10 @@ export class PlayerService {
         await this.goalsRealign.realign(weekStart, tx);
         return saved;
       });
-      return { ...player, today };
+      return present(player, today);
     }
     const player = await this.players.update(data);
-    return { ...player, today };
+    return present(player, today);
   }
 
   /** Ciclos de foco completos do dia `today` (B11: o contador zera na virada do dia). */
@@ -109,6 +133,6 @@ export class PlayerService {
     tx?: Prisma.TransactionClient,
   ): Promise<PlayerResponse> {
     const player = await this.players.update(data, tx);
-    return { ...player, today: this.clock.today() };
+    return present(player, this.clock.today());
   }
 }

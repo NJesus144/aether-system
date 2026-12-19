@@ -5,11 +5,15 @@ import {
   IsBoolean,
   IsInt,
   IsOptional,
+  IsObject,
   IsString,
   Max,
   MaxLength,
   Min,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
+import { SoundPrefsDto } from './sound-prefs.dto.js';
 
 export class UpdatePlayerDto {
   /** Nome do jogador (1 a 38 caracteres). */
@@ -86,4 +90,35 @@ export class UpdatePlayerDto {
   @Min(0)
   @Max(6)
   weekStart?: number;
+
+  /** Movimento reduzido (classe `still`). */
+  @IsOptional()
+  @IsBoolean()
+  reducedMotion?: boolean;
+
+  /** Cenário de fundo: 0 Ondas azuis, 1 Crepúsculo, 2 Noite sem ondas. */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(2)
+  background?: number;
+
+  /** Interruptor geral dos sons. */
+  @IsOptional()
+  @IsBoolean()
+  soundOn?: boolean;
+
+  /** Volume dos sons, de 0 a 100. */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  volume?: number;
+
+  /** Eventos desligados e as escolhas de XP e Nível. */
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => SoundPrefsDto)
+  soundPrefs?: SoundPrefsDto;
 }

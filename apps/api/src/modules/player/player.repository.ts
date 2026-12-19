@@ -23,6 +23,7 @@ const playerSelect = {
   weekStart: true,
   soundOn: true,
   volume: true,
+  soundPrefs: true,
   reducedMotion: true,
   background: true,
 } satisfies Prisma.PlayerSelect;
