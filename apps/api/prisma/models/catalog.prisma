@@ -9,6 +9,7 @@ model Category {
   updatedAt DateTime @updatedAt
 
   quests Quest[]
+  series Series[]
 
   @@index([position])
   @@map("categories")
@@ -23,6 +24,7 @@ model ActivityType {
   updatedAt DateTime @updatedAt
 
   quests Quest[]
+  series Series[]
 
   @@index([position])
   @@map("activity_types")
