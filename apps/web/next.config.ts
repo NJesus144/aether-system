@@ -12,14 +12,6 @@ const nextConfig: NextConfig = {
     // (a folga deixa a própria API responder "O arquivo passa de 16 MB.").
     proxyClientMaxBodySize: '17mb',
   },
-  turbopack: {
-    rules: {
-      '*.css': {
-        loaders: ['@tailwindcss/turbopack'],
-        as: '*.css',
-      },
-    },
-  },
   // O navegador chama /api/... no mesmo domínio e o Next repassa para a API.
   // Assim o cookie de sessão httpOnly vai junto e não é preciso configurar CORS.
   async rewrites() {
