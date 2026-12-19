@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { LOCKS } from '../../database/locks.js';
 import { PrismaService } from '../../database/prisma.service.js';
 
-/** Classe da trava por dia da revisão (`pg_advisory_xact_lock(classe, hash do dia)`). */
-const REVIEW_LOCK_CLASS = 5_050;
+const REVIEW_LOCK_CLASS = LOCKS.reviewDay;
 
 const reviewSelect = {
   day: true,

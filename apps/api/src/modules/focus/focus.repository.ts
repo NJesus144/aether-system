@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { LOCKS } from '../../database/locks.js';
 import { PrismaService } from '../../database/prisma.service.js';
 
 const RUN_ID = 1;
-/** Chave da trava das operações do cronômetro (`pg_advisory_xact_lock`). */
-const RUN_LOCK_KEY = 4_041;
+const RUN_LOCK_KEY = LOCKS.run;
 
 const runSelect = {
   questId: true,

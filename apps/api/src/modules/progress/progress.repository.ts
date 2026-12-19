@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma, ProgressEventKind } from '../../generated/prisma/client.js';
+import { LOCKS } from '../../database/locks.js';
 import { PrismaService } from '../../database/prisma.service.js';
 
-/** Chave da trava da reconciliação do progresso (`pg_advisory_xact_lock`). */
-const PROGRESS_LOCK_KEY = 7_070;
+const PROGRESS_LOCK_KEY = LOCKS.progress;
 
 const achievementSelect = {
   index: true,
