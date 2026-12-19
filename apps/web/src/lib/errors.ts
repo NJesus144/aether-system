@@ -113,6 +113,16 @@ export const errorMessages: Record<string, string> = {
   TITLE_NOT_AVAILABLE: 'Esta conquista não libera título.',
   FRAME_NOT_UNLOCKED: 'Esta moldura ainda não foi liberada.',
   NAME_EFFECT_NOT_UNLOCKED: 'O brilho do nome requer Aquele que Desafiou os Céus.',
+  PAYLOAD_TOO_LARGE: 'O arquivo passa de 16 MB.',
+  // A tela de backup mostra a mensagem da API, que diz o registro com problema; estas são o reserva.
+  BACKUP_FORMAT_INVALID: 'Arquivo de backup inválido: não é um backup do Aether System.',
+  BACKUP_VERSION_UNSUPPORTED: 'Arquivo de backup inválido: versão não suportada.',
+  BACKUP_DATA_INVALID: 'Arquivo de backup inválido: dados fora do formato.',
+  BACKUP_DUPLICATE_ID: 'Arquivo de backup inválido: há registros repetidos.',
+  BACKUP_REFERENCE_INVALID:
+    'Arquivo de backup inválido: há registros ligados a itens que não estão no arquivo.',
+  BACKUP_TOO_LARGE: 'Arquivo de backup inválido: registros demais.',
+  BACKUP_PLAYER_NOT_FOUND: 'Ainda não há perfil para exportar. Abra Hoje e tente de novo.',
 };
 
 const fallbackMessage = 'Algo deu errado. Tente novamente.';

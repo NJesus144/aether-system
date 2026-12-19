@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Sem o selo do Next: ele cobre controles do Aether e não existe na referência visual.
   devIndicators: false,
+  experimental: {
+    // O repasse para a API corta o corpo em 10 MB por padrão; o backup restaurado vai até 16 MB
+    // (a folga deixa a própria API responder "O arquivo passa de 16 MB.").
+    proxyClientMaxBodySize: '17mb',
+  },
   turbopack: {
     rules: {
       '*.css': {

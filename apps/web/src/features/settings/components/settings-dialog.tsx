@@ -2,7 +2,7 @@
 
 /**
  * Diálogo de Configurações (`settings` de preferences.js da V8). Abas Foco (etapa 4), Categorias,
- * Metas e Outros (etapa 6) e Visual e Sons (etapa 11); Backup chega na etapa 12.
+ * Metas e Outros (etapa 6), Visual e Sons (etapa 11) e Backup (etapa 12).
  */
 import { WEEKDAYS } from '@aether/domain';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,6 +24,7 @@ import {
 import { MODE_NAMES } from '@/features/focus/format';
 import { getErrorMessage } from '@/lib/errors';
 import { SoundBoard } from '@/features/sound/components/sound-board';
+import { BackupTab } from './backup-tab';
 import { CategoriesTab } from './categories-tab';
 import { OthersTab } from './others-tab';
 import { VisualTab } from './visual-tab';
@@ -48,6 +49,7 @@ export const SETTINGS_TAB = {
   categories: 3,
   goals: 4,
   others: 5,
+  backup: 6,
 } as const;
 
 export interface SettingsOptions {
@@ -102,7 +104,7 @@ function SettingsBody({
       ) : tab === SETTINGS_TAB.others ? (
         <OthersTab back={backTo(SETTINGS_TAB.others)} />
       ) : (
-        <p>Disponível em breve.</p>
+        <BackupTab back={backTo(SETTINGS_TAB.backup)} />
       )}
     </>
   );
