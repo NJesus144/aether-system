@@ -149,3 +149,9 @@ export async function sessionsOf(
   expect(response.ok()).toBe(true);
   return (await response.json()) as SessionInfo[];
 }
+
+/** Apaga as revisões do dia e as decisões das pendências (cada teste começa sem dia encerrado). */
+export async function clearReviews(): Promise<void> {
+  await sql('delete from review_items');
+  await sql('delete from daily_reviews');
+}
