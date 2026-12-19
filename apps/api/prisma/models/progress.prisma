@@ -1,0 +1,40 @@
+// Conquistas obtidas (D4: as não permanentes são apagadas quando a condição deixa de valer).
+model Achievement {
+  // índice no catálogo do @aether/domain (0–35)
+  index      Int      @id
+  // dia do desbloqueio (YYYY-MM-DD)
+  unlockedOn String   @db.VarChar(10)
+  unlockedAt DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("achievements")
+}
+
+enum ProgressEventKind {
+  level_up
+  level_down
+  rank_up
+  rank_down
+  achievement
+  secret
+  revoked
+  title
+
+  @@map("progress_event_kind")
+}
+
+// Histórico de progresso: desbloqueios, revogações, nível, Rank e títulos. A web mostra os não vistos.
+model ProgressEvent {
+  id        Int               @id @default(autoincrement())
+  kind      ProgressEventKind
+  // índice, nível, Rank de/para, XP (formato em modules/progress/achievement.mapper.ts)
+  payload   Json
+  day       String            @db.VarChar(10)
+  seen      Boolean           @default(false)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([seen])
+  @@map("progress_events")
+}

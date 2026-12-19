@@ -7,6 +7,9 @@ model Player {
   lastDay        String?  @db.VarChar(10)
   highestLevel   Int      @default(1)
   highestRank    Int      @default(0)
+  // nível e Rank da última reconciliação (D5: base dos eventos de subida e queda)
+  syncedLevel    Int      @default(1)
+  syncedRank     Int      @default(0)
   equippedTitle  Int?
   frame          Int      @default(0)
   nameEffect     Boolean  @default(false)
