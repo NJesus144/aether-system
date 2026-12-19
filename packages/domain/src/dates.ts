@@ -58,3 +58,42 @@ export function todayIn(timeZone: string, now: Date): string {
     parts.find((p) => p.type === type)?.value ?? '';
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
+
+/** Diferença (ms) entre o relógio de parede no fuso `timeZone` e o UTC no instante `at`. */
+function zoneOffset(timeZone: string, at: Date): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(at);
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((p) => p.type === type)?.value ?? 0);
+  const wall = Date.UTC(
+    value('year'),
+    value('month') - 1,
+    value('day'),
+    value('hour'),
+    value('minute'),
+    value('second'),
+  );
+  return wall - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+/** Instante do horário `seconds` (segundos desde 00:00) do dia `day`, no fuso `timeZone`. */
+export function zonedTime(day: string, seconds: number, timeZone: string): Date {
+  const wall = new Date(`${day}T00:00:00Z`).getTime() + seconds * 1000;
+  const first = wall - zoneOffset(timeZone, new Date(wall));
+  // Segunda passada corrige a troca de horário de verão entre o palpite e o resultado.
+  return new Date(wall - zoneOffset(timeZone, new Date(first)));
+}
+
+/** Segundos desde 00:00 do dia local (no fuso `timeZone`) no instante `at`. */
+export function secondsOfDay(timeZone: string, at: Date): number {
+  const day = todayIn(timeZone, at);
+  return Math.floor((at.getTime() - zonedTime(day, 0, timeZone).getTime()) / 1000);
+}

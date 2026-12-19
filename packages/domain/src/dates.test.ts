@@ -1,4 +1,14 @@
-import { add, dow, isValidDate, range, span, todayIn, weekStart } from './dates.js';
+import {
+  add,
+  dow,
+  isValidDate,
+  range,
+  secondsOfDay,
+  span,
+  todayIn,
+  weekStart,
+  zonedTime,
+} from './dates.js';
 
 describe('dates', () => {
   it('adds days across months and years', () => {
@@ -43,5 +53,25 @@ describe('dates', () => {
     expect(todayIn('America/Sao_Paulo', now)).toBe('2026-12-18');
     expect(todayIn('UTC', now)).toBe('2026-12-19');
     expect(todayIn('Asia/Tokyo', new Date('2026-12-31T15:30:00Z'))).toBe('2027-01-01');
+  });
+});
+
+describe('dates in a time zone', () => {
+  it('converts a local time of day to an instant and back (São Paulo, UTC−3)', () => {
+    const at = zonedTime('2026-12-18', 9 * 3600 + 30 * 60, 'America/Sao_Paulo');
+    expect(at.toISOString()).toBe('2026-12-18T12:30:00.000Z');
+    expect(secondsOfDay('America/Sao_Paulo', at)).toBe(9 * 3600 + 30 * 60);
+  });
+
+  it('midnight of the next day closes the previous day', () => {
+    const midnight = zonedTime('2026-12-19', 0, 'America/Sao_Paulo');
+    expect(midnight.toISOString()).toBe('2026-12-19T03:00:00.000Z');
+    expect(todayIn('America/Sao_Paulo', new Date(midnight.getTime() - 1))).toBe('2026-12-18');
+  });
+
+  it('handles daylight saving time (New York, March)', () => {
+    expect(zonedTime('2026-03-09', 3600, 'America/New_York').toISOString()).toBe(
+      '2026-03-09T05:00:00.000Z',
+    );
   });
 });
