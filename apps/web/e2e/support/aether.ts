@@ -92,3 +92,60 @@ export async function clearSeries(): Promise<void> {
   await sql('delete from quests where "seriesId" is not null');
   await sql('delete from series');
 }
+
+/** Apaga a sessão de foco em curso, as sessões registradas e o ciclo (cada teste começa limpo). */
+export async function clearFocus(): Promise<void> {
+  await sql('delete from active_runs');
+  await sql('delete from focus_sessions');
+  await sql('update players set "focusCycle" = 0, "focusMode" = 0, "focusMin" = 25');
+}
+
+/** Relógio da API (só com NODE_ENV=test): fica parado em `at` até o próximo ajuste. */
+export async function setServerClock(request: APIRequestContext, at: number): Promise<void> {
+  const response = await request.put('/api/test/clock', {
+    data: { now: new Date(at).toISOString() },
+  });
+  expect(response.ok()).toBe(true);
+}
+
+export async function resetServerClock(request: APIRequestContext): Promise<void> {
+  expect((await request.delete('/api/test/clock')).ok()).toBe(true);
+}
+
+/**
+ * Relógio controlado: a API fica parada em `at` e a página (`page.clock`, instalado antes do `goto`)
+ * começa em `at`. `advance` move as duas juntas (a API primeiro: os timers da página que disparam
+ * no avanço já falam com o relógio novo). Assim o tempo registrado é exato.
+ */
+export async function controlClock(page: Page, at = Date.now()) {
+  let now = at;
+  await setServerClock(page.request, now);
+  await page.clock.install({ time: now });
+  return {
+    advance: async (ms: number) => {
+      now += ms;
+      await setServerClock(page.request, now);
+      await page.clock.fastForward(ms);
+    },
+  };
+}
+
+export interface SessionInfo {
+  id: number;
+  questId: number | null;
+  day: string;
+  effectiveSec: number;
+  pausedSec: number;
+  manual: boolean;
+  interrupted: boolean;
+  plannedSec: number;
+}
+
+export async function sessionsOf(
+  request: APIRequestContext,
+  query: string,
+): Promise<SessionInfo[]> {
+  const response = await request.get(`/api/focus/sessions?${query}`);
+  expect(response.ok()).toBe(true);
+  return (await response.json()) as SessionInfo[];
+}
