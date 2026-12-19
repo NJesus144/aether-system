@@ -648,6 +648,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/progress/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProgressController_sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/progress/events/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProgressController_markSeen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/progress/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProgressController_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/player/title": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ProgressController_equipTitle"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/player/cosmetics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ProgressController_setCosmetics"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/days/{day}/summary": {
         parameters: {
             query?: never;
@@ -1171,6 +1251,49 @@ export interface components {
             /** @description Nível em que o Rank começa. */
             level: number;
         };
+        AttributeTotalsResponse: {
+            STR: number;
+            INT: number;
+            FE: number;
+        };
+        RequirementResponse: {
+            /** @description quests, focusSeconds (segundos), consistentWeeks, deliveries, fullDays ou secret. */
+            kind: string;
+            /** @description Valor exigido. */
+            need: number;
+            /** @description Valor atual. */
+            value: number;
+        };
+        AchievementResponse: {
+            /** @description Índice no catálogo (0–35). */
+            index: number;
+            name: string;
+            /** @description Requisito em texto. */
+            requirement: string;
+            /** @description Texto narrativo. */
+            story: string;
+            rarity: string;
+            /** @description Posição da raridade (0 = Comum … 5 = Mítica). */
+            rarityIndex: number;
+            /** @description Grupo do catálogo (0 = Caçador … 5 = secretas, 6 = feitos lendários). */
+            group: number;
+            /** @description Título que a conquista libera; nulo = nenhum. */
+            title: string | null;
+            /** @description XP da conquista. */
+            xp: number;
+            secret: boolean;
+            /** @description Para sempre depois de obtida (Caminho do Cultivo, D4). */
+            permanent: boolean;
+            /** @description Libera uma moldura exclusiva (34 e 35). */
+            frame: boolean;
+            /** @description Libera o brilho do nome (35). */
+            nameEffect: boolean;
+            requirements: components["schemas"]["RequirementResponse"][];
+            /** @description Progresso de 0 a 1. */
+            ratio: number;
+            /** @description Dia do desbloqueio (`YYYY-MM-DD`); nulo = não obtida. */
+            unlockedOn: string | null;
+        };
         ProgressResponse: {
             totalXp: number;
             level: number;
@@ -1188,6 +1311,67 @@ export interface components {
             xpToday: number;
             highestLevel: number;
             highestRank: number;
+            attributes: components["schemas"]["AttributeTotalsResponse"];
+            /** @description Conquistas obtidas, com o dia do desbloqueio (na ordem do catálogo). */
+            achievements: components["schemas"]["AchievementResponse"][];
+            /** @description As 3 conquistas públicas não obtidas mais próximas. */
+            next: components["schemas"]["AchievementResponse"][];
+            /** @description As 3 últimas obtidas, da mais recente para a mais antiga. */
+            recent: components["schemas"]["AchievementResponse"][];
+        };
+        /** @enum {string} */
+        ProgressEventKind: "level_up" | "level_down" | "rank_up" | "rank_down" | "achievement" | "secret" | "revoked" | "title";
+        ProgressEventResponse: {
+            kind: components["schemas"]["ProgressEventKind"];
+            id: number;
+            /** @description Dia do evento (`YYYY-MM-DD`). */
+            day: string;
+            /** Format: date-time */
+            createdAt: string;
+            seen: boolean;
+            /** @description Conquista do evento (achievement, secret, revoked, title). */
+            achievement: components["schemas"]["AchievementResponse"] | null;
+            /** @description Nível alcançado (level_up, level_down). */
+            level: number | null;
+            fromLevel: number | null;
+            /** @description Rank alcançado (rank_up, rank_down), índice em RANKS. */
+            rank: number | null;
+            fromRank: number | null;
+            /** @description rank_up acima do maior Rank já alcançado: toca o diálogo de promoção (D5). */
+            promotion: boolean;
+            /** @description XP total no evento de nível, ou o XP da conquista. */
+            xp: number | null;
+            /** @description Evento de título: equipado (true) ou removido (false). */
+            equipped: boolean | null;
+        };
+        SyncResponse: {
+            /** @description Eventos ainda não vistos, do mais antigo ao mais novo. */
+            events: components["schemas"]["ProgressEventResponse"][];
+            totalXp: number;
+            level: number;
+        };
+        MarkSeenDto: {
+            /** @description Ids dos eventos já mostrados. */
+            ids: number[];
+        };
+        ProgressEventPageResponse: {
+            items: components["schemas"]["ProgressEventResponse"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        EquipTitleDto: {
+            /** @description Conquista cujo título será equipado; nulo remove o título. */
+            index: number | null;
+        };
+        CosmeticsDto: {
+            /**
+             * @description Moldura: 0 (padrão), 34 (O Monarca sem Coroa) ou 35 (Aquele que Desafiou os Céus).
+             * @enum {number}
+             */
+            frame: 0 | 34 | 35;
+            /** @description Brilho do nome (requer a conquista 35). */
+            nameEffect: boolean;
         };
         DaySummaryResponse: {
             /** @description Dia (`YYYY-MM-DD`); nulo = sem data. */
@@ -2360,6 +2544,114 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_markSeen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkSeenDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProgressController_events: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressEventPageResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_equipTitle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EquipTitleDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_setCosmetics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CosmeticsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerResponse"];
                 };
             };
         };

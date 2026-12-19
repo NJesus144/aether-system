@@ -1,18 +1,41 @@
 'use client';
 
-import { ACHIEVEMENTS, XP_PER_LEVEL } from '@aether/domain';
+import { XP_PER_LEVEL } from '@aether/domain';
+import { useState } from 'react';
 import { Emblem } from '@/components/aether/emblems';
 import { Mut } from '@/components/aether/primitives';
 import { usePlayer, useProgress } from '@/features/player/hooks';
 
-/** `identity` da V8: emblema do Rank, nome, título equipado, nível e barra de XP. */
+/**
+ * `identity` da V8: emblema do Rank, nome, título equipado, nível e barra de XP. Ao subir de nível,
+ * a identidade realça (classe `flash`), como no `refresh` da V8 (D5: cair não realça).
+ */
 export function Identity({ big = false }: { big?: boolean }) {
   const player = usePlayer().data;
   const progress = useProgress().data;
+  const level = progress?.level;
+  const [seen, setSeen] = useState(level);
+  const [flash, setFlash] = useState(false);
+  // Ajuste durante a renderização: compara com o último nível mostrado.
+  if (level !== seen) {
+    setSeen(level);
+    if (seen !== undefined && level !== undefined && level > seen) {
+      setFlash(true);
+      // som: nivel
+    }
+  }
   if (!player || !progress) return null;
-  const title = player.equippedTitle === null ? null : ACHIEVEMENTS[player.equippedTitle]?.title;
+  // O título equipado vem de uma conquista obtida (a lista da API nunca traz segredo não obtido).
+  const title =
+    player.equippedTitle === null
+      ? null
+      : progress.achievements.find((a) => a.index === player.equippedTitle)?.title;
   return (
-    <div className={`identityRow ${big ? 'big' : ''}`.trim()} id="status">
+    <div
+      className={['identityRow', big && 'big', flash && 'flash'].filter(Boolean).join(' ')}
+      id="status"
+      onAnimationEnd={(e) => e.target === e.currentTarget && setFlash(false)}
+    >
       <Emblem rank={progress.rank} frame={player.frame} />
       <div className="who">
         <div className="info">

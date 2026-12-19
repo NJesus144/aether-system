@@ -102,6 +102,10 @@ export const errorMessages: Record<string, string> = {
   REVIEW_ITEM_DUPLICATED: 'Uma pendência aparece mais de uma vez na revisão.',
   REVIEW_QUEST_NOT_PENDING:
     'Uma das pendências mudou. Feche este diálogo e abra Encerrar dia de novo.',
+  TITLE_NOT_UNLOCKED: 'Este título ainda não foi liberado.',
+  TITLE_NOT_AVAILABLE: 'Esta conquista não libera título.',
+  FRAME_NOT_UNLOCKED: 'Esta moldura ainda não foi liberada.',
+  NAME_EFFECT_NOT_UNLOCKED: 'O brilho do nome requer Aquele que Desafiou os Céus.',
 };
 
 const fallbackMessage = 'Algo deu errado. Tente novamente.';

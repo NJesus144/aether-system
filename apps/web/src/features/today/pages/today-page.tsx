@@ -26,6 +26,7 @@ import { useReviewActions } from '@/features/review/components/use-review-action
 import { getErrorMessage } from '@/lib/errors';
 import { CalendarMenu } from '../components/calendar-menu';
 import { Identity } from '../components/identity';
+import { UpNext } from '../components/up-next';
 import { useToday, useView } from '../hooks';
 
 function dayTitle(view: DayKey, today: string, tomorrow: string): string {
@@ -152,7 +153,7 @@ export function TodayPage() {
     <>
       <div className="hero homehero">
         <Identity />
-        {/* Etapa 7: "Próxima conquista". */}
+        <UpNext />
       </div>
       <div className="daybar">
         <Row>

@@ -6,6 +6,7 @@
  * Toda mutação mostra o erro em português e deixa repetir: dentro do diálogo (`fail`) ou no aviso.
  */
 import { add, dow, fmt, isValidDate, WEEKDAYS } from '@aether/domain';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import {
   Btn,
@@ -21,6 +22,9 @@ import { useAetherUi } from '@/components/aether/ui-provider';
 import { useCatalog, usePlayer } from '@/features/player/hooks';
 import type { FocusSession } from '@/features/focus/api';
 import { QuestSessions } from '@/features/focus/components/sessions';
+import type { SyncResult } from '@/features/progress/api';
+import { revokedText, useProgressEvents } from '@/features/progress/components/progress-events';
+import { progressKeys } from '@/features/progress/hooks';
 import { getErrorMessage } from '@/lib/errors';
 import type { Quest } from '../api';
 import { attributeLabel, seconds, STATUS_LABELS } from '../format';
@@ -75,6 +79,8 @@ export interface QuestActions {
 
 export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions {
   const ui = useAetherUi();
+  const queryClient = useQueryClient();
+  const progress = useProgressEvents();
   const player = usePlayer();
   const complete = useCompleteQuest();
   const undo = useUndoQuest();
@@ -118,15 +124,33 @@ export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions
   const openReschedule = (quest: Quest) =>
     ui.openDialog({ title: 'Reagendar', body: <RescheduleBody quest={quest} actions={api} /> });
 
+  /**
+   * XP ganho na conclusão: a diferença do XP total entre as reconciliações, sem o XP das
+   * conquistas que ela liberou (elas têm o próprio diálogo). Inclui o bônus do dia, como na V8.
+   */
+  const gainedXp = (before: SyncResult | undefined, fallback: number) => {
+    const after = queryClient.getQueryData<SyncResult>(progressKeys.sync());
+    if (!before || !after) return fallback;
+    const known = new Set(before.events.map((e) => e.id));
+    const prizes = after.events
+      .filter((e) => (e.kind === 'achievement' || e.kind === 'secret') && !known.has(e.id))
+      .reduce((n, e) => n + (e.xp ?? 0), 0);
+    const gained = after.totalXp - before.totalXp - prizes;
+    return gained > 0 ? gained : fallback;
+  };
+
   const finishDone = async (quest: Quest) => {
     const ok = await attempt(async () => {
+      const before = queryClient.getQueryData<SyncResult>(progressKeys.sync());
       const done = await complete.mutateAsync(quest.id);
+      progress.claimNotices();
       ui.closeDialog();
       ui.toast(
-        `${done.title} · +${done.xp} XP${done.attributeKey ? ` · +1 ${attributeLabel(done.attributeKey)}` : ''}` +
+        `${done.title} · +${gainedXp(before, done.xp)} XP${done.attributeKey ? ` · +1 ${attributeLabel(done.attributeKey)}` : ''}` +
           (done.priorityDropped ? ` · ${DROPPED}` : ''),
       );
       // som: concluir quest
+      // som: xp
     });
     return ok;
   };
@@ -135,9 +159,12 @@ export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions
     if (quest.status === 'done') {
       await attempt(async () => {
         const undone = await undo.mutateAsync(quest.id);
+        // A reconciliação já rodou com a invalidação: as revogações entram neste aviso (regra 4).
+        const revoked = revokedText(progress.claimNotices());
         ui.closeDialog();
         ui.toast(
           `Conclusão desfeita · XP revertido${quest.attributeKey ? ` · −1 ${attributeLabel(quest.attributeKey)}` : ''}` +
+            (revoked ? ` · ${revoked}` : '') +
             (undone.priorityDropped ? ` · ${DROPPED}` : ''),
         );
         // som: desfazer
