@@ -15,7 +15,6 @@ npm run dev
 
 - Web: http://localhost:3000
 - API: http://localhost:3333/api — documentação em http://localhost:3333/api/docs
-- Guia visual (só em desenvolvimento): http://localhost:3000/design
 
 ## Comandos
 
