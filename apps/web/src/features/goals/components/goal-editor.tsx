@@ -26,6 +26,11 @@ type Ui = ReturnType<typeof useAetherUi>;
 interface Options {
   /** Meta em edição; ausente = meta nova. */
   goal?: Goal;
+  /**
+   * Semana sugerida para uma meta nova (`goalEdit(null, w)` da V8). Só vale se for a atual ou uma
+   * futura: o editor não aceita semana passada, então cai na semana atual.
+   */
+  week?: string;
   /** Volta para a lista de metas. */
   back: () => void;
 }
@@ -34,7 +39,7 @@ export function openGoalEditor(ui: Ui, options: Options): void {
   ui.openDialog({ title: 'Meta semanal', body: <GoalEditor {...options} /> });
 }
 
-function GoalEditor({ goal, back }: Options) {
+function GoalEditor({ goal, week, back }: Options) {
   const ui = useAetherUi();
   const player = usePlayer();
   const catalog = useCatalog();
@@ -44,12 +49,20 @@ function GoalEditor({ goal, back }: Options) {
     (c) => !c.archived || c.id === goal?.categoryId,
   );
   return (
-    <GoalForm goal={goal} back={back} ui={ui} currentWeek={currentWeek} categories={categories} />
+    <GoalForm
+      goal={goal}
+      week={week}
+      back={back}
+      ui={ui}
+      currentWeek={currentWeek}
+      categories={categories}
+    />
   );
 }
 
 function GoalForm({
   goal,
+  week,
   back,
   ui,
   currentWeek,
@@ -66,7 +79,12 @@ function GoalForm({
     defaultValues: {
       categoryId: String(goal?.categoryId ?? categories[0]?.id ?? ''),
       hours: goal ? hoursLabel(goal.minutes) : '5',
-      week: goal && goal.startWeek > currentWeek ? goal.startWeek : currentWeek,
+      week:
+        goal && goal.startWeek > currentWeek
+          ? goal.startWeek
+          : !goal && week && week > currentWeek
+            ? week
+            : currentWeek,
       repeat: goal?.repeat ?? true,
     },
   });
