@@ -1,0 +1,77 @@
+
+function hit(name){
+ let m=[...content.innerHTML.matchAll(/data-action="(\d+)"[^>]*>([\s\S]*?)<\/button>/g)].find(x=>x[2].includes(name))
+ assert(m,name+' ausente');actions.get(+m[1])()
+}
+function fill(v){Object.entries(v).forEach(([k,n])=>$(k).value=String(n))}
+function ok(x){assert(x);console.log('OK')}
+for(let k of [0,1,2,3,4,5]){
+ loadDemo(k);closePop()
+ for(let profileIndex of [0,1,2,3,4]){profileTab=profileIndex;let h=profile();assert(!h.includes('undefined')&&!h.includes('NaN'));if(k===3)assert(!h.includes('Rompedor de Correntes'))}
+ for(let p=0;p<5;p++)for(let t=0;t<3;t++){filters.period=p;tab=t;let h=dashboard();assert(!h.includes('undefined')&&!h.includes('NaN'),p+' '+t)}
+ for(let i=0;i<=5;i++)settings(i)
+ for(let i of inds)badgeView(i)
+ for(let q of onDay(today))detail(q)
+ for(let d of [today,tom,'',add(today,-7)])choose(d)
+ console.log('layouts, períodos, catálogo e configurações',k)
+}
+loadDemo(1);closePop();editQuest();fill({name:'Quest + <teste>',date:today,type:5,cat:-1,est:'',freq:''});$('questform').onsubmit({preventDefault:nop});let q=tasks()[0];assert(q);complete(q);assert.equal(stats.total,45);assert(content.innerHTML.includes('O Despertar'));closePop();complete(q);assert.equal(stats.total,25);complete(q);assert.equal(stats.total,45);assert.equal(db.log.length,1);console.log('primeiro uso, XP, desfazer e refazer')
+loadDemo(2);let prev=stats.total;fill({manualQ:selected,manualD:today,mins:10,hour:''});hit('Registrar tempo');assert.equal(stats.total,prev+250);assert.equal(stats.counts[1],360000);hit('Equipar');assert(home().includes('Cultivador do Núcleo Dourado'));equip(null);assert(!home().includes('Cultivador do Núcleo Dourado'));console.log('100h e título')
+loadDemo(3);hit('Concluir');assert(content.innerHTML.includes('Rompedor de Correntes'));assert(db.won[30]);console.log('segredo')
+loadDemo(4);complete(onDay(today)[0]);assert.equal(stats.lv,30);assert.equal(stats.rank,3);assert(content.innerHTML.includes('Rank B'));prev=stats.total;hit('Rever');assert.equal(stats.total,prev);console.log('promoção e replay')
+loadDemo(5);filters.cat=1;assert(dashboard().includes('Nenhum resultado'));resetFilters();assert(dashboard().includes('Sem registros'));console.log('estados vazios')
+loadDemo(0);q=activeTask();pauseRun();let v=elapsed();assert(v>=420);pauseRun();startReview();hit('Encerrar e revisar');hit('Continuar');let early=timeOf(q);assert(early>=1920);fill({dest0:1,why0:'Cansaço',note0:'QA',dest1:0,dest2:3});hit('Continuar');fill({rating:4,good:'texto'});hit('Encerrar dia');assert(db.reviews[today]);assert.equal(q.date,tom);assert.equal(timeOf(q),early);assert.equal(analytics(today,today).ss.filter(s=>s.id===q.id).length,2);assert(analytics(today,today).blocks.some(m=>m.reason==='Cansaço'));hit('Planejar amanhã');assert(onDay(tom).some(t=>t.series&&!t.done));assert.equal(original(today).length,3);console.log('revisão, adiamento, diagnóstico, foco e recorrência')
+loadDemo(0);testMode();run.since-=10500;q=activeTask();tick();assert(!run&&!q.done);assert(content.innerHTML.includes('Tempo concluído'));assert.equal(sessions(q.id).at(-1).sec,10);console.log('fim do timer')
+settings(5);hit('Simular JSON');let len=tasks().length;make('Extra',today);restore();hit('Confirmar restauração');assert.equal(tasks().length,len);console.log('backup de memória')
+settings(1);fill({motion:1,player:'Teste',volume:20,bg:1});hit('Salvar');assert.equal(db.cfg.motion,1);assert(document.body.className.includes('still'));console.log('movimento reduzido')
+
+loadDemo(1);closePop()
+for(let [name,expected] of [['Corrida de 5 km','STR'],['Academia','STR'],['Cardio','STR'],['Jiu-jítsu','STR'],['Treino de inglês','INT'],['Estudar AWS','INT'],['Leitura bíblica','FE'],['Devocional de hoje','FE'],['Lavar a louça','']])assert.equal(recommend({name}),expected,name)
+let count6=k=>earnedTasks(k).length
+function saveForm6(name,attr='auto',freq=''){fill({name,cat:-1,type:5,est:25,freq,qAttr:attr,date:today});$('questform').onsubmit({preventDefault:nop})}
+editQuest();saveForm6('Corrida','auto','daily');let original6=tasks()[0];assert.equal(attribute(original6),'STR')
+for(let v of [1,0,1]){complete(original6);closePop();assert.equal(count6('STR'),v)}
+let xp6=stats.total;editQuest(original6);saveForm6('Corrida','INT');assert.equal(count6('STR'),0);assert.equal(count6('INT'),1);assert.equal(stats.total,xp6)
+ensure(tom);assert.equal(attribute(onDay(tom)[0]),'STR');assert(!onDay(tom)[0].done)
+editQuest(original6);saveForm6('Devocional','none');assert(!count6('INT')&&!count6('FE'));assert.equal(stats.total,xp6)
+editQuest(original6);saveForm6('Devocional');assert.equal(count6('FE'),1);assert.equal(stats.total,xp6)
+detail(original6);hit('Excluir');hit('Confirmar exclusão');assert.equal(count6('FE'),0)
+loadDemo(0);assert(home().includes('currentOn'));pauseRun();assert(home().includes('Foco pausado'));assert(home().includes('Pausada'));pauseRun();let curr=task(run.id);startReview();closePop();complete(curr);assert(!run);assert(!home().includes('currentOn'))
+console.log('Atributos por título, conclusão, reversão, nova conclusão, edições, exclusão, recorrência e foco OK')
+loadDemo(0)
+let initialRun=run,origCount=db.time.length,st0=stats.total
+assert(home().includes('Foco absoluto'))
+toggleAbsolute()
+assert(home().includes('absoluteLayout')&&home().includes('Próxima conquista')&&home().includes('Missões diárias'))
+assert.equal((home().match(/id="digits"/g)||[]).length,1)
+assert.equal((home().match(/id="dailyClock"/g)||[]).length,1)
+assert.equal((home().match(/id="status"/g)||[]).length,1)
+assert.equal(run,initialRun);assert.equal(db.time.length,origCount);assert.equal(stats.total,st0)
+pauseRun()
+let pausedAt=elapsed()
+for(let t=0;t<6;t++){toggleAbsolute();assert.equal(elapsed(),pausedAt);assert.equal(db.time.length,origCount)}
+go('Perfil');assert(absolute&&document.body.className.includes('absolute'))
+go('Dashboard');assert(absolute&&document.body.className.includes('absolute'))
+go('Hoje');assert(absolute&&home().includes('absoluteLayout'))
+pauseRun()
+let q7=activeTask()
+run.since-=1600000
+tick()
+assert(!run&&absolute&&!q7.done);assert.equal(db.time.length,origCount+1);assert.equal(sessions(q7.id).at(-1).sec,1500);assert(content.innerHTML.includes('Tempo concluído'))
+hit('Iniciar intervalo');assert(run.break&&absolute);assert(home().includes('Pular intervalo'));run.since-=301000;tick()
+assert(!run&&absolute&&!q7.done);assert.equal(db.time.length,origCount+1)
+toggleAbsolute();assert(!absolute&&home().includes('homehero'))
+loadDemo(1);closePop();toggleAbsolute();assert(home().includes('Escolher quest'));assert(!run)
+let qa7=make('Teste do modo absoluto',today);mode=2;startRun(qa7);assert.equal($('digits').textContent,'1:30:00');assert(home().includes('Teste do modo absoluto'))
+loadDemo(0);assert(!absolute);testMode();toggleAbsolute();run.since-=10600;tick();assert(!run&&absolute&&!activeTask().done);assert(content.innerHTML.includes('Tempo concluído'))
+console.log('V7 · layout único, modos, navegação, sessão preservada, ciclos, intervalo sem foco duplicado, vazio, imersão 90 min e 10 segundos OK')
+
+assert.deepEqual(fxPlan([1,15,11,3,21],()=>true),[[15,0],[1,.085],[11,.41]])
+assert.deepEqual(fxPlan([1,15,11,3,21],k=>k===3),[[3,0]])
+assert.deepEqual(fxPlan([1,15,11,3,21],()=>false),[])
+settings(6);assert(content.innerHTML.includes("fxMaster"))
+assert.equal(fxBank.length,22);assert.equal(fxGroups.flatMap(x=>x[1]).length,20)
+console.log('V8 · seleção, prioridade, silenciar, painel de som OK')
+loadDemo(0);welcome();assert(content.innerHTML.includes('3 missões pendentes'));hit('Acessar painel');assert(!dialog.open)
+loadDemo(1);welcome();assert(content.innerHTML.includes('Nenhuma missão'));closePop();make('um',today);welcome();assert(content.innerHTML.includes('1 missão pendente'))
+console.log('Abertura · 0, 1 e 3 pendências, entrada e saída OK')
