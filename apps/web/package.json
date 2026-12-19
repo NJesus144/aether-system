@@ -11,6 +11,7 @@
     "api:types": "openapi-typescript ../api/openapi.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "@aether/domain": "*",
     "@hookform/resolvers": "7.0.12",
     "@tanstack/react-query": "5.108.6",
     "class-variance-authority": "0.7.1",
