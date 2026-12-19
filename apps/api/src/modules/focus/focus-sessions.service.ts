@@ -77,6 +77,13 @@ export class FocusSessionsService {
     return rows.map((row) => this.toResponse(row));
   }
 
+  /** As sessões com os ids dados (o Dashboard lista as do período), da mais recente à mais antiga. */
+  async listByIds(ids: number[]): Promise<FocusSessionResponse[]> {
+    if (!ids.length) return [];
+    const rows = await this.focus.listSessionsByIds(ids);
+    return rows.map((row) => this.toResponse(row));
+  }
+
   /** Tempo manual: entra no tempo efetivo e fica marcado como manual. */
   async create(dto: ManualSessionDto): Promise<FocusSessionResponse> {
     const today = this.clock.today();

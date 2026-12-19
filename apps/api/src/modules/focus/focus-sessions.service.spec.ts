@@ -69,6 +69,7 @@ describe('FocusSessionsService', () => {
       findSession: vi.fn(),
       deleteSession: vi.fn(),
       listSessions: vi.fn().mockResolvedValue([]),
+      listSessionsByIds: vi.fn().mockResolvedValue([]),
     } as unknown as Mocked<FocusRepository>;
     quests = {
       find: vi.fn(async (id: number) => (id === 99 ? null : quest({ id }))),
@@ -276,6 +277,13 @@ describe('FocusSessionsService', () => {
         endTime: '09:30',
       }),
     ]);
+  });
+
+  it('lists sessions by id for the dashboard, and skips the query when there are none', async () => {
+    repo.listSessionsByIds.mockResolvedValue([session({ id: 4 })]);
+    expect(await service.listByIds([4])).toEqual([expect.objectContaining({ id: 4 })]);
+    expect(await service.listByIds([])).toEqual([]);
+    expect(repo.listSessionsByIds).toHaveBeenCalledTimes(1);
   });
 
   it('asks for a day or a quest to list', async () => {

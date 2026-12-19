@@ -132,6 +132,15 @@ export class FocusRepository {
     });
   }
 
+  /** Sessões pelos ids, da mais recente para a mais antiga. */
+  listSessionsByIds(ids: number[]) {
+    return this.prisma.focusSession.findMany({
+      where: { id: { in: ids } },
+      select: sessionSelect,
+      orderBy: [{ day: 'desc' }, { startedAt: 'desc' }, { id: 'desc' }],
+    });
+  }
+
   /** Faixas ocupadas do dia (início e fim), sem contar `exceptId`. */
   listDayBlocks(day: string, exceptId?: number, tx?: Prisma.TransactionClient) {
     return (tx ?? this.prisma).focusSession.findMany({
