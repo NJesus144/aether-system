@@ -3,11 +3,11 @@
  * helpers da V8 em `.docs/reference/aether-codex/web/src/interface.js`, para o CSS original
  * valer sem ajustes. Telas novas devem montar a interface com estes blocos.
  */
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { useSound } from '@/features/sound/sound-provider';
 import { Icon, type IconName } from './icons';
 
-type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & { children?: ReactNode };
+type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'type'> & { children?: ReactNode };
 
 /** `btn` da V8: com `tip`, vira title + aria-label. */
 export function Btn({ tip, className = '', children, ...rest }: ButtonProps & { tip?: string }) {

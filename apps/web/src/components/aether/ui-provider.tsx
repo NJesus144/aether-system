@@ -13,6 +13,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -154,7 +155,8 @@ export function AetherUiProvider({ children }: { children: ReactNode }) {
     setFlagsState((current) => ({ ...current, ...patch }));
   }, []);
 
-  useEffect(() => {
+  // Layout effect: a troca de tema precisa estar no DOM quando a transição de visualização captura.
+  useLayoutEffect(() => {
     const classes = [
       flags.absolute && 'absolute',
       flags.mini && 'mini',

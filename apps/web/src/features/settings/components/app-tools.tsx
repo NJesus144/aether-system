@@ -1,8 +1,10 @@
 'use client';
 
 /** Ferramentas do cabeçalho: relógio do foco (fora de Hoje), Sons e Configurações. */
-import { IconButton } from '@/components/aether/primitives';
+import { Icon } from '@/components/aether/icons';
+import { Btn, IconButton } from '@/components/aether/primitives';
 import { useAetherUi } from '@/components/aether/ui-provider';
+import { useAbsolute } from '@/features/absolute/absolute-provider';
 import { useFocus } from '@/features/focus/components/focus-provider';
 import { NavTime } from '@/features/focus/components/focus-panel';
 import { openSettings, SETTINGS_TAB } from './settings-dialog';
@@ -10,8 +12,15 @@ import { openSettings, SETTINGS_TAB } from './settings-dialog';
 export function AppTools() {
   const ui = useAetherUi();
   const { actions } = useFocus();
+  const absolute = useAbsolute();
   return (
     <>
+      {absolute.absolute && (
+        <Btn className="link navExit" onClick={absolute.toggle}>
+          <Icon name="leave" />
+          Sair do foco absoluto
+        </Btn>
+      )}
       <NavTime />
       <IconButton
         icon="sound"

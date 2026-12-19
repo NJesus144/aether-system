@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { AetherFrame } from '@/components/aether/shell';
 import { AetherUiProvider } from '@/components/aether/ui-provider';
+import { AbsoluteFrame, AbsoluteProvider } from '@/features/absolute/absolute-provider';
 import { FocusProvider } from '@/features/focus/components/focus-provider';
 import { ProgressEventsProvider } from '@/features/progress/components/progress-events';
 import { PlayerFlags } from '@/features/settings/components/player-flags';
@@ -20,10 +20,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <PlayerFlags />
         <ProgressEventsProvider>
           <FocusProvider>
-            <AetherFrame tools={<AppTools />}>
-              {children}
-              <WelcomeGate />
-            </AetherFrame>
+            <AbsoluteProvider>
+              <AbsoluteFrame tools={<AppTools />}>
+                {children}
+                <WelcomeGate />
+              </AbsoluteFrame>
+            </AbsoluteProvider>
           </FocusProvider>
         </ProgressEventsProvider>
       </AetherUiProvider>

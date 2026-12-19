@@ -7,6 +7,7 @@
  */
 import { clock, dur } from '@aether/domain';
 import { usePathname, useRouter } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { Icon } from '@/components/aether/icons';
 import {
   Btn,
@@ -19,6 +20,7 @@ import {
   Row,
 } from '@/components/aether/primitives';
 import { useAetherUi } from '@/components/aether/ui-provider';
+import { useAbsolute } from '@/features/absolute/absolute-provider';
 import type { Quest } from '@/features/quests/api';
 import { AttrChip } from '@/features/quests/components/attr-chip';
 import { useQuest, useQuests } from '@/features/quests/hooks';
@@ -34,11 +36,16 @@ function useElapsed(run: ActiveRun | null): number {
   return elapsedOf(run, now + skew);
 }
 
-/** Dígitos, trilho e fase (o `tick` da V8). */
-function TimerFace() {
+/**
+ * Dígitos, trilho e fase (o `tick` da V8). No Foco absoluto o relógio ganha `longClock` quando
+ * passa de 5 caracteres e a fase divide a linha com o botão de modo (`info`).
+ */
+export function TimerFace({ info }: { info?: ReactNode }) {
+  const ui = useAetherUi();
   const { run, mode, prefs } = useFocus();
   const n = useElapsed(run);
   const limit = run ? run.limitSec : idleLimit(mode, prefs);
+  const digits = clock(limit ? Math.max(0, limit - n) : n);
   const phase = run
     ? `${!run.resumedAt ? 'Pausado' : run.isBreak ? 'Descanso' : 'Em concentração'} · ${dur(n)}`
     : limit
@@ -46,19 +53,29 @@ function TimerFace() {
       : 'Tempo livre';
   return (
     <div className="timer">
-      <div className="digits" id="digits">
-        {clock(limit ? Math.max(0, limit - n) : n)}
+      <div
+        className={ui.flags.absolute && digits.length > 5 ? 'digits longClock' : 'digits'}
+        id="digits"
+      >
+        {digits}
       </div>
       <div className="track">
         <i id="fill" style={{ width: `${limit ? Math.min(100, (100 * n) / limit) : 0}%` }} />
       </div>
-      <small id="phase">{phase}</small>
+      {info ? (
+        <Row className="clockInfo">
+          <small id="phase">{phase}</small>
+          {info}
+        </Row>
+      ) : (
+        <small id="phase">{phase}</small>
+      )}
     </div>
   );
 }
 
 /** Quest do painel: a da sessão, a escolhida ou a primeira pendente de hoje. */
-function usePanelQuest(): { quest: Quest | null; title: string | null } {
+export function usePanelQuest(): { quest: Quest | null; title: string | null } {
   const { run, selectedId, today } = useFocus();
   const list = useQuests(today);
   const pending = (list.data ?? []).filter((q) => q.status !== 'done' && !q.cancelled);
@@ -75,7 +92,7 @@ function usePanelQuest(): { quest: Quest | null; title: string | null } {
   return { quest, title: quest?.title ?? null };
 }
 
-function CurrentBlock({ quest, title }: { quest: Quest | null; title: string | null }) {
+export function CurrentBlock({ quest, title }: { quest: Quest | null; title: string | null }) {
   const { run, compact, actions } = useFocus();
   if (compact || (!quest && !run) || run?.isBreak) {
     return (
@@ -110,12 +127,10 @@ function CurrentBlock({ quest, title }: { quest: Quest | null; title: string | n
   );
 }
 
-export function FocusPanel() {
-  const ui = useAetherUi();
-  const { run, mode, compact, actions } = useFocus();
-  const { quest, title } = usePanelQuest();
-
-  const controls = run ? (
+/** Controles da sessão: pausar/encerrar/opções, ou iniciar (compartilhado com o Foco absoluto). */
+export function Controls({ quest }: { quest: Quest | null }) {
+  const { run, actions } = useFocus();
+  return run ? (
     <Buttons>
       <Primary onClick={() => void actions.togglePause()}>
         <Icon name={run.resumedAt ? 'pause' : 'play'} />
@@ -145,6 +160,15 @@ export function FocusPanel() {
       </Primary>
     </Buttons>
   );
+}
+
+export function FocusPanel() {
+  const ui = useAetherUi();
+  const { run, mode, compact, actions } = useFocus();
+  const { quest, title } = usePanelQuest();
+  const { toggle: toggleAbsolute, focusButton } = useAbsolute();
+
+  const controls = <Controls quest={quest} />;
 
   return (
     <Panel
@@ -182,11 +206,11 @@ export function FocusPanel() {
             <Icon name="expand" />
             Modo reduzido
           </Btn>
-          {/* Etapa 13: o Foco absoluto passa a funcionar. */}
           <Btn
             className="absoluteButton"
             aria-pressed="false"
-            onClick={() => ui.toast('O foco absoluto chega em breve.')}
+            ref={focusButton}
+            onClick={toggleAbsolute}
           >
             <Icon name="target" />
             Foco absoluto

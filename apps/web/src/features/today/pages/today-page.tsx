@@ -25,6 +25,7 @@ import { useDayReview } from '@/features/review/hooks';
 import { useReviewActions } from '@/features/review/components/use-review-actions';
 import { getErrorMessage } from '@/lib/errors';
 import { CalendarMenu } from '../components/calendar-menu';
+import { AbsoluteHome } from '@/features/absolute/components/absolute-home';
 import { Identity } from '../components/identity';
 import { UpNext } from '../components/up-next';
 import { useToday, useView } from '../hooks';
@@ -149,6 +150,83 @@ export function TodayPage() {
       body: <CalendarMenu current={view ?? today} tomorrow={tomorrow} onChoose={choose} />,
     });
 
+  const measures = view ? (
+    <Metrics
+      items={[
+        ['Foco', <DailyClock key="clock" day={view} recorded={data.focusSeconds} />],
+        ['Quests', `${data.questsDone} / ${data.questsTotal}`],
+        ['Prioridades', `${data.prioritiesDone} / ${data.prioritiesTotal}`],
+        ['XP do dia', `+${data.xp}`],
+      ]}
+    />
+  ) : null;
+
+  const missions = (
+    <Panel
+      title={isToday ? 'Missões diárias' : 'Planejamento'}
+      icon="quest"
+      className="quest"
+      tools={
+        ui.flags.absolute ? (
+          <div className="sessionActions">
+            {view !== today && (
+              <Btn className="link" onClick={() => choose(today)}>
+                Hoje
+              </Btn>
+            )}
+            <Btn className="calendarLink" onClick={calendar}>
+              <Icon name="calendar" />
+              {view ? fmt(view) : 'Sem data'}
+            </Btn>
+            <Minor className="newMission" onClick={() => actions.openEditor(undefined, view)}>
+              <Icon name="plus" />
+              Nova quest
+            </Minor>
+          </div>
+        ) : (
+          <Mut>
+            {`${data.plannedMin ? dur(data.plannedMin * 60) : '0 min'} previstos${
+              data.availableMin ? ` / ${dur(data.availableMin * 60)}` : ''
+            }`}
+          </Mut>
+        )
+      }
+    >
+      {overload ? (
+        <p>⚠ Carga excedida em {dur((data.plannedMin - data.availableMin) * 60)}</p>
+      ) : null}
+      {list.length ? (
+        <>
+          {group('Prioridades', priorities)}
+          {group('Outras quests', others)}
+        </>
+      ) : (
+        <Empty
+          action={<Minor onClick={() => actions.openEditor(undefined, view)}>Criar quest</Minor>}
+        >
+          {view ? 'Nenhuma quest planejada.' : 'Nenhuma pendência sem data.'}
+        </Empty>
+      )}
+      <Row className="planfoot">
+        <Mut>{footer}</Mut>
+        {view && (
+          <Btn className="link" onClick={() => review.openDayDetail(view)}>
+            Resumo do dia
+          </Btn>
+        )}
+      </Row>
+    </Panel>
+  );
+
+  const reviewed = !!dayReview.data?.review;
+  const endDay = () => (reviewed ? review.openDayDetail(today) : review.startReview());
+
+  if (ui.flags.absolute) {
+    return (
+      <AbsoluteHome measures={measures} missions={missions} reviewed={reviewed} onEndDay={endDay} />
+    );
+  }
+
   return (
     <>
       <div className="hero homehero">
@@ -181,55 +259,9 @@ export function TodayPage() {
           </Primary>
         </Row>
       </div>
-      {view && (
-        <Metrics
-          items={[
-            ['Foco', <DailyClock key="clock" day={view} recorded={data.focusSeconds} />],
-            ['Quests', `${data.questsDone} / ${data.questsTotal}`],
-            ['Prioridades', `${data.prioritiesDone} / ${data.prioritiesTotal}`],
-            ['XP do dia', `+${data.xp}`],
-          ]}
-        />
-      )}
+      {measures}
       <main>
-        <Panel
-          title={isToday ? 'Missões diárias' : 'Planejamento'}
-          icon="quest"
-          className="quest"
-          tools={
-            <Mut>
-              {`${data.plannedMin ? dur(data.plannedMin * 60) : '0 min'} previstos${
-                data.availableMin ? ` / ${dur(data.availableMin * 60)}` : ''
-              }`}
-            </Mut>
-          }
-        >
-          {overload ? (
-            <p>⚠ Carga excedida em {dur((data.plannedMin - data.availableMin) * 60)}</p>
-          ) : null}
-          {list.length ? (
-            <>
-              {group('Prioridades', priorities)}
-              {group('Outras quests', others)}
-            </>
-          ) : (
-            <Empty
-              action={
-                <Minor onClick={() => actions.openEditor(undefined, view)}>Criar quest</Minor>
-              }
-            >
-              {view ? 'Nenhuma quest planejada.' : 'Nenhuma pendência sem data.'}
-            </Empty>
-          )}
-          <Row className="planfoot">
-            <Mut>{footer}</Mut>
-            {view && (
-              <Btn className="link" onClick={() => review.openDayDetail(view)}>
-                Resumo do dia
-              </Btn>
-            )}
-          </Row>
-        </Panel>
+        {missions}
         <aside>
           <FocusPanel />
           <Panel>

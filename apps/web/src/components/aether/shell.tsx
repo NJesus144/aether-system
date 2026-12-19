@@ -14,14 +14,31 @@ import { Waves } from './waves';
  * `useAetherUi`, como o cronômetro de foco). `tools` são as ferramentas do cabeçalho (relógio do
  * foco, Sons e Configurações, que dependem de features e por isso chegam de fora).
  */
-export function AetherFrame({ children, tools }: { children: ReactNode; tools?: ReactNode }) {
+export function AetherFrame({
+  children,
+  tools,
+  revealed,
+  onMenuHandle,
+}: {
+  children: ReactNode;
+  tools?: ReactNode;
+  /** Cabeçalho revelado no Foco absoluto (classe `revealed`). */
+  revealed?: boolean;
+  /** Clique na alça `#menuHandle`. */
+  onMenuHandle?: () => void;
+}) {
   const { flags, emit } = useAetherUi();
   return (
     <>
       <div id="shiftEdge" aria-hidden="true" />
       <div id="shiftVeil" aria-hidden="true" />
       <Waves absolute={flags.absolute} still={flags.still} bg={flags.bg} />
-      <Header onNavigate={() => emit('navigate')} tools={tools} />
+      <Header
+        onNavigate={() => emit('navigate')}
+        tools={tools}
+        revealed={revealed}
+        onMenuHandle={onMenuHandle}
+      />
       <div className="wrap" id="app" tabIndex={-1}>
         {children}
       </div>
