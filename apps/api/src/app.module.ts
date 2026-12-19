@@ -1,14 +1,26 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env.js';
+import { ClockModule } from './common/clock/clock.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { DaysModule } from './modules/days/days.module.js';
+import { PlayerModule } from './modules/player/player.module.js';
+import { ProgressModule } from './modules/progress/progress.module.js';
+import { QuestsModule } from './modules/quests/quests.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     DatabaseModule,
+    ClockModule,
     HealthModule,
+    PlayerModule,
+    CatalogModule,
+    DaysModule,
+    QuestsModule,
+    ProgressModule,
     // features: cada nova feature entra aqui (a skill nb:new-feature faz isso)
   ],
 })
