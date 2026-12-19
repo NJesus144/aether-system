@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "api:types": "openapi-typescript ../api/openapi.json -o src/lib/api/schema.d.ts"
+    "api:types": "openapi-typescript ../api/openapi.json -o src/lib/api/schema.d.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@aether/domain": "*",
@@ -39,6 +40,7 @@
     "eslint-config-next": "16.5.0",
     "openapi-typescript": "7.13.0",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
   }
 }
