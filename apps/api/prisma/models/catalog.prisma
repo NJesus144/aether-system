@@ -10,6 +10,7 @@ model Category {
 
   quests Quest[]
   series Series[]
+  goals  WeeklyGoal[]
 
   @@index([position])
   @@map("categories")
