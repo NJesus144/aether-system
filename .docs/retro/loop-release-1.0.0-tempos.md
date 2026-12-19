@@ -31,7 +31,7 @@ Medição do primeiro loop, antes das melhorias da retrospectiva (`loop-release-
 | 10 · Dashboard · Execução e Diagnóstico | 36 | 20 | 2 | 13,5 | 1 | 0 | 0 |
 | 11 · Configurações e sons | 83 | 45 | 5 | 33 | 2 | 0 | ~25 |
 | 12 · Backup | 117 | 55 | 4 | 58 (1 falha real) | 2 | 1 | ~50 |
-| 13 · Foco absoluto | em andamento | 33 | 4 | 80+ (3 cortes por tempo) | 2 | 3 | ~80 |
+| 13 · Foco absoluto | 217 | 45 | 6 | 160 (3 cortes por tempo, 1 falha por carga, 2 passaram) | 3 | 4 | ~170 |
 | **Total 01–07** | **396 (6h36)** | **323** | **25,5** | **64** | **13** | **2** | **~147** |
 
 Retrabalho é o tempo das rodadas além da primeira: correções pedidas pela revisão, verificações que falharam e investigação de testes instáveis. É estimativa.
@@ -91,3 +91,9 @@ Na etapa 9 entraram o checklist do implementador (autorrevisão com `nb:review`,
 Para comparar, repetir a mesma tabela "Por tarefa", com as mesmas fontes, num arquivo `loop-release-<versão>-tempos.md`.
 
 Este arquivo é completado ao fim do loop com as tarefas 08 a 13.
+
+## Total da release 1.0.0
+
+- Do `start` da etapa 1 (19/12 01:39 UTC) ao fim da etapa 13 (19/12 17:38 UTC): **~16h de parede** para 13 etapas, sem contar a verificação final.
+- Verificação final (`finish`): build e 148 testes de tela em 1093 s (~18 min), tudo passando.
+- Etapas 9 e 10, já com o checklist novo, foram as mais rápidas (44 e 36 min). O que mais custou daí em diante foi a suíte de telas: nas etapas 11 a 13 a verificação passou de 15 para mais de 20 min por rodada, e cada reprovação ou corte por tempo repetia esse custo.

@@ -20,7 +20,7 @@ Atualizado durante o loop. Os tempos são aproximados e contam implementação, 
 | 10 · Dashboard · Execução e Diagnóstico | ~36 min | 1 | 0 | — |
 | 11 · Configurações e sons | ~1h25 | 2 | 0 | som de nível não tocava (estado lido antes do render) |
 | 12 · Backup | ~2h | 2 | 1 | diálogo sumia após restaurar; achada a causa da recarga das boas-vindas (route-cache de outro build) |
-| 13 · Foco absoluto | 3h+ | 2 | 3 (todas por tempo) | suíte de telas passou do limite de 20 min do script; processos órfãos após o corte |
+| 13 · Foco absoluto | ~3h35 | 3 | 4 (3 por tempo, 1 por lentidão sob carga) | suíte de telas passou do limite de 20 min do script; processos órfãos após o corte; 2 reprovações pelo mesmo comportamento (fechar o cabeçalho ao navegar) |
 
 ## Percalços
 
