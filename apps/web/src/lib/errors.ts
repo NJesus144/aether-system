@@ -78,6 +78,11 @@ export const errorMessages: Record<string, string> = {
   FOCUS_DAY_INVALID: 'Verifique a data e a duração.',
   FOCUS_SESSION_NOT_FOUND: 'Registro de foco não encontrado.',
   FOCUS_FILTER_REQUIRED: 'Escolha um dia ou uma quest.',
+  REVIEW_DATE_FUTURE_REQUIRED: 'Escolha uma data futura.',
+  REVIEW_DAY_FUTURE: 'Não é possível encerrar um dia que ainda não chegou.',
+  REVIEW_ITEM_DUPLICATED: 'Uma pendência aparece mais de uma vez na revisão.',
+  REVIEW_QUEST_NOT_PENDING:
+    'Uma das pendências mudou. Feche este diálogo e abra Encerrar dia de novo.',
 };
 
 const fallbackMessage = 'Algo deu errado. Tente novamente.';

@@ -408,6 +408,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/days/{day}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DayReviewController_get"];
+        put: operations["DayReviewController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -841,6 +857,75 @@ export interface components {
             dailyGoalMin: number;
             /** @description Falta definir uma prioridade ou meta de foco para o dia contar. */
             needsPlan: boolean;
+        };
+        ReviewPendingResponse: {
+            id: number;
+            title: string;
+            estimateMin: number | null;
+            priority: boolean;
+        };
+        DayQuestStatusResponse: {
+            id: number;
+            title: string;
+            /** @description done | pending | cancelled | deferred (adiada) | moved (transferida) */
+            status: string;
+        };
+        ReviewItemResponse: {
+            questId: number;
+            questTitle: string;
+            /** @description keep | tomorrow | date | undated | cancel */
+            action: string;
+            targetDay: string | null;
+            reasonId: number | null;
+            reasonName: string | null;
+            note: string;
+        };
+        ReviewResponse: {
+            day: string;
+            /** @description Nulo = sem avaliação. */
+            rating: number | null;
+            wentWell: string;
+            hindered: string;
+            changeTomorrow: string;
+            /** Format: date-time */
+            closedAt: string;
+            items: components["schemas"]["ReviewItemResponse"][];
+        };
+        DayReviewResponse: {
+            day: string;
+            summary: components["schemas"]["DaySummaryResponse"];
+            /** @description Pendências ainda abertas no dia. */
+            pending: components["schemas"]["ReviewPendingResponse"][];
+            /** @description Quests concluídas do dia com Entrega. */
+            deliveries: number;
+            /** @description Quests adiadas para depois deste dia. */
+            deferred: number;
+            /** @description Situação de cada quest do dia, inclusive as que saíram dele. */
+            quests: components["schemas"]["DayQuestStatusResponse"][];
+            /** @description Nulo = o dia ainda não foi encerrado. */
+            review: components["schemas"]["ReviewResponse"] | null;
+        };
+        ReviewItemDto: {
+            questId: number;
+            /**
+             * @description Destino da pendência: manter, amanhã, escolher data, sem data ou cancelar.
+             * @enum {string}
+             */
+            action: "keep" | "tomorrow" | "date" | "undated" | "cancel";
+            /** @description Data futura (`YYYY-MM-DD`), obrigatória em `date`. */
+            targetDay?: string;
+            /** @description Motivo do impedimento (do catálogo). */
+            reasonId?: number | null;
+            note?: string;
+        };
+        SaveReviewDto: {
+            /** @description Avaliação de 1 a 5; nulo ou ausente = sem avaliação. */
+            rating?: number | null;
+            wentWell?: string;
+            hindered?: string;
+            changeTomorrow?: string;
+            /** @description Decisão sobre cada pendência do dia. */
+            items: components["schemas"]["ReviewItemDto"][];
         };
     };
     responses: never;
@@ -1553,6 +1638,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DaySummaryResponse"];
+                };
+            };
+        };
+    };
+    DayReviewController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayReviewResponse"];
+                };
+            };
+        };
+    };
+    DayReviewController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveReviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayReviewResponse"];
                 };
             };
         };

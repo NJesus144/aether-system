@@ -21,9 +21,10 @@ import type { DayKey, Quest } from '@/features/quests/api';
 import { QuestRow } from '@/features/quests/components/quest-row';
 import { useQuestActions } from '@/features/quests/components/quest-dialogs';
 import { useDaySummary, useQuests } from '@/features/quests/hooks';
+import { useDayReview } from '@/features/review/hooks';
+import { useReviewActions } from '@/features/review/components/use-review-actions';
 import { getErrorMessage } from '@/lib/errors';
 import { CalendarMenu } from '../components/calendar-menu';
-import { DaySummaryBody, daySummaryTitle } from '../components/day-summary-dialog';
 import { Identity } from '../components/identity';
 import { useToday, useView } from '../hooks';
 
@@ -44,6 +45,16 @@ export function TodayPage() {
   const actions = useQuestActions({
     onSaved: (saved) => view !== saved.date && choose(saved.date),
     focus: focus.actions,
+  });
+
+  const dayReview = useDayReview(today);
+  const review = useReviewActions({
+    today,
+    tomorrow,
+    hasRun: focus.run !== null,
+    openDay: choose,
+    openQuest: focus.actions.openQuest,
+    openSession: focus.actions.openSession,
   });
 
   // Modo reduzido: só o painel do foco (como a V8).
@@ -137,9 +148,6 @@ export function TodayPage() {
       body: <CalendarMenu current={view ?? today} tomorrow={tomorrow} onChoose={choose} />,
     });
 
-  const openSummary = (day: string) =>
-    ui.openDialog({ title: daySummaryTitle(day), wide: true, body: <DaySummaryBody day={day} /> });
-
   return (
     <>
       <div className="hero homehero">
@@ -215,7 +223,7 @@ export function TodayPage() {
           <Row className="planfoot">
             <Mut>{footer}</Mut>
             {view && (
-              <Btn className="link" onClick={() => openSummary(view)}>
+              <Btn className="link" onClick={() => review.openDayDetail(view)}>
                 Resumo do dia
               </Btn>
             )}
@@ -227,11 +235,16 @@ export function TodayPage() {
             <Row>
               <div>
                 <Heading>Revisão diária</Heading>
-                <Mut>Pendências e planejamento</Mut>
+                <Mut>
+                  {dayReview.data?.review ? 'Revisão registrada' : 'Pendências e planejamento'}
+                </Mut>
               </div>
-              {/* Etapa 5: encerramento do dia. */}
-              <Minor onClick={() => ui.toast('O encerramento do dia chega em breve.')}>
-                Encerrar dia
+              <Minor
+                onClick={() =>
+                  dayReview.data?.review ? review.openDayDetail(today) : review.startReview()
+                }
+              >
+                {dayReview.data?.review ? 'Consultar' : 'Encerrar dia'}
               </Minor>
             </Row>
           </Panel>
