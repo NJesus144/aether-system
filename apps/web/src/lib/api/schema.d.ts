@@ -824,6 +824,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/dashboard/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/day/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_day"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/category/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_category"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard/insights/{key}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DashboardController_evidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1637,6 +1701,177 @@ export interface components {
             attributes: components["schemas"]["AttributeSummaryResponse"][];
             /** @description Últimos ganhos (até 6), do mais recente ao mais antigo. */
             recent: components["schemas"]["AttributeGainResponse"][];
+        };
+        DashboardRangeResponse: {
+            start: string;
+            end: string;
+            /** @description Período de comparação. */
+            compareStart: string;
+            compareEnd: string;
+        };
+        DashboardFiltersResponse: {
+            /** @description `none` = não categorizado; nulo = todas. */
+            category: string | null;
+            type: number | null;
+            priority: boolean;
+            delivery: boolean;
+        };
+        IndicatorResponse: {
+            /** @description focus, done, completion, priorities, activeDays, deliveries ou deferred. */
+            key: string;
+            /** @description Segundos (Foco), percentual (taxas) ou contagem; nulo = sem dados ("—"). */
+            value: number | null;
+            /** @description Mesmo valor no período de comparação. */
+            previous: number | null;
+        };
+        CalendarDayResponse: {
+            day: string;
+            /** @description Tempo de foco do dia (segundos). */
+            seconds: number;
+            /** @description 0 sem atividade, 1 até 1h, 2 até 2h, 3 até 4h, 4 até 6h, 5 mais de 6h. */
+            level: number;
+            /** @description Descanso planejado. */
+            rest: boolean;
+            /** @description Depois de hoje: aparece só o número. */
+            future: boolean;
+        };
+        ConsistencyResponse: {
+            /** @description Dias com conclusão ou foco. */
+            activeDays: number;
+            /** @description Dias cumpridos (prioridade concluída ou meta diária de foco atingida). */
+            metDays: number;
+            restDays: number;
+            /** @description Dias sem atividade fora de descansos. */
+            idleDays: number;
+            /** @description Média de foco por dia ativo (segundos); nulo sem dias ativos. */
+            averageSeconds: number | null;
+            /** @description Percentual de dias planejados com atividade; nulo sem dias planejados. */
+            plannedActiveRate: number | null;
+            /** @description Foco por dia da semana (0 = domingo), em segundos. */
+            weekdaySeconds: number[];
+        };
+        CalendarResponse: {
+            days: components["schemas"]["CalendarDayResponse"][];
+            /** @description Células vazias antes do primeiro dia, conforme o início da semana. */
+            blanks: number;
+            /** @description Dias da semana (0 = domingo) na ordem das colunas. */
+            weekdays: number[];
+            consistency: components["schemas"]["ConsistencyResponse"];
+        };
+        CategoryShareResponse: {
+            /** @description Nulo = não categorizado. */
+            categoryId: number | null;
+            name: string;
+            color: string;
+            seconds: number;
+            /** @description Participação no tempo do período (%); nulo sem tempo registrado. */
+            share: number | null;
+        };
+        GoalBarResponse: {
+            id: number;
+            categoryId: number;
+            name: string;
+            color: string;
+            seconds: number;
+            /** @description Meta da semana em minutos. */
+            minutes: number;
+        };
+        GoalsViewResponse: {
+            /** @description Primeiro dia da semana mostrada (a do fim do período). */
+            week: string;
+            items: components["schemas"]["GoalBarResponse"][];
+        };
+        InsightResponse: {
+            /** @description Chave estável, usada para pedir as evidências. */
+            key: string;
+            title: string;
+        };
+        InsightsResponse: {
+            positive: components["schemas"]["InsightResponse"][];
+            attention: components["schemas"]["InsightResponse"][];
+            /** @description Sugestão do primeiro ponto de atenção. */
+            suggestion: string | null;
+        };
+        OverviewResponse: {
+            /** @enum {string} */
+            period: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+            match: boolean;
+            /** @description Hoje, no fuso do jogador. */
+            today: string;
+            weekStart: number;
+            range: components["schemas"]["DashboardRangeResponse"];
+            filters: components["schemas"]["DashboardFiltersResponse"];
+            /** @description Nada no período (nem plano, tempo, conclusão ou impedimento). */
+            empty: boolean;
+            indicators: components["schemas"]["IndicatorResponse"][];
+            calendar: components["schemas"]["CalendarResponse"];
+            categories: components["schemas"]["CategoryShareResponse"][];
+            goals: components["schemas"]["GoalsViewResponse"];
+            insights: components["schemas"]["InsightsResponse"];
+        };
+        DayQuestResponse: {
+            id: number;
+            title: string;
+            status: string;
+        };
+        DayCategoryTimeResponse: {
+            categoryId: number | null;
+            name: string;
+            seconds: number;
+        };
+        EvidenceLineResponse: {
+            label: string;
+            value: string;
+        };
+        EvidenceItemResponse: {
+            /** @description Nulo para quest removida (não abre detalhes). */
+            id: number | null;
+            title: string;
+            note: string;
+        };
+        EvidenceGroupResponse: {
+            title: string;
+            lines: components["schemas"]["EvidenceLineResponse"][];
+            items: components["schemas"]["EvidenceItemResponse"][];
+        };
+        EvidenceResponse: {
+            title: string;
+            notes: string[];
+            lines: components["schemas"]["EvidenceLineResponse"][];
+            items: components["schemas"]["EvidenceItemResponse"][];
+            groups: components["schemas"]["EvidenceGroupResponse"][];
+            hint: string | null;
+        };
+        DayReflectionResponse: {
+            rating: number | null;
+            wentWell: string;
+            hindered: string;
+            changeTomorrow: string;
+        };
+        DayDetailResponse: {
+            day: string;
+            focusSeconds: number;
+            planned: number;
+            completed: number;
+            deferred: number;
+            xp: number;
+            quests: components["schemas"]["DayQuestResponse"][];
+            focusByCategory: components["schemas"]["DayCategoryTimeResponse"][];
+            sessions: components["schemas"]["FocusSessionResponse"][];
+            obstacles: components["schemas"]["EvidenceResponse"];
+            reflection: components["schemas"]["DayReflectionResponse"] | null;
+        };
+        CategoryDetailResponse: {
+            categoryId: number | null;
+            name: string;
+            previousSeconds: number;
+            completed: number;
+            sessions: number;
+            goal: {
+                seconds: number;
+                minutes: number;
+            };
+            items: components["schemas"]["EvidenceItemResponse"][];
         };
     };
     responses: never;
@@ -2965,6 +3200,158 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttributeGainResponse"][];
+                };
+            };
+        };
+    };
+    DashboardController_overview: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_day: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+                /** @description `true` aplica `category`, `type`, `priority` e `delivery` ao dia. */
+                filtered?: boolean;
+            };
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayDetailResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_category: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDetailResponse"];
+                };
+            };
+        };
+    };
+    DashboardController_evidence: {
+        parameters: {
+            query?: {
+                /** @description Semana atual, semana anterior, mês atual, mês anterior ou personalizado. */
+                period?: "week" | "lastWeek" | "month" | "lastMonth" | "custom";
+                /** @description Início do período personalizado (`YYYY-MM-DD`). */
+                start?: string;
+                /** @description Fim do período personalizado (`YYYY-MM-DD`, até hoje). */
+                end?: string;
+                /** @description Comparar os mesmos dias decorridos (padrão: ligado). */
+                match?: boolean;
+                /** @description Filtro de categoria: o id ou `none` (não categorizado). */
+                category?: string;
+                /** @description Filtro de tipo de atividade. */
+                type?: number;
+                /** @description Só quests de prioridade. */
+                priority?: boolean;
+                /** @description Só entregas. */
+                delivery?: boolean;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceResponse"];
                 };
             };
         };

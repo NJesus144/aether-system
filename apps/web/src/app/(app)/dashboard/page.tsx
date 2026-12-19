@@ -1,7 +1,12 @@
-import { Panel } from '@/components/aether/primitives';
+import { Suspense } from 'react';
+import { DashboardPage } from '@/features/dashboard/pages/dashboard-page';
 
 export const metadata = { title: 'Dashboard' };
 
-export default function DashboardPage() {
-  return <Panel title="Dashboard" icon="dash" />;
+export default function Page() {
+  return (
+    <Suspense>
+      <DashboardPage />
+    </Suspense>
+  );
 }

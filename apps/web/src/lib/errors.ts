@@ -80,6 +80,12 @@ export const errorMessages: Record<string, string> = {
   GOAL_CATEGORY_ARCHIVED: 'A categoria escolhida está arquivada.',
   GOAL_NOT_FOUND: 'Meta não encontrada.',
   GOAL_INACTIVE: 'Esta meta já está inativa.',
+  DASHBOARD_PERIOD_LIMIT: 'O período personalizado vai de 1 a 366 dias.',
+  DASHBOARD_PERIOD_INVALID:
+    'Informe datas válidas, com o início antes do fim e terminando até hoje.',
+  DASHBOARD_DAY_INVALID: 'Dia inválido.',
+  DASHBOARD_CATEGORY_INVALID: 'Categoria inválida.',
+  DASHBOARD_INSIGHT_NOT_FOUND: 'Este insight não existe mais para o período e os filtros atuais.',
   QUEST_IN_FOCUS: 'Encerre o foco antes de transferir.',
   FOCUS_RUN_ACTIVE: 'Já existe uma sessão de foco em andamento.',
   FOCUS_RUN_NOT_FOUND: 'Nenhuma sessão de foco em andamento.',

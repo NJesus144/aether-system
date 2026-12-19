@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { playerKeys } from '@/features/player/hooks';
 import { questKeys } from '@/features/quests/hooks';
 import { reviewKeys } from '@/features/review/hooks';
+import { dashboardKeys } from '@/features/dashboard/hooks';
 import { goalKeys } from '@/features/goals/hooks';
 import { settingsApi, type CategoryInput, type DictionaryKind } from './api';
 
@@ -14,6 +15,7 @@ function useAfterCatalogChange() {
       queryClient.invalidateQueries({ queryKey: questKeys.all }),
       queryClient.invalidateQueries({ queryKey: reviewKeys.all }),
       queryClient.invalidateQueries({ queryKey: goalKeys.all }),
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all }),
     ]);
 }
 
