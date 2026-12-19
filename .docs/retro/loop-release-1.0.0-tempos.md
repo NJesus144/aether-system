@@ -1,0 +1,79 @@
+# Tempos do build-loop · release/1.0.0 (linha de base)
+
+Medição do primeiro loop, antes das melhorias da retrospectiva (`loop-release-1.0.0.md`). Serve de base para comparar com os loops seguintes.
+
+## Fontes e como ler
+
+| Medida | Fonte | Precisão |
+|---|---|---|
+| Tempo de parede da tarefa | `startedAt`/`finishedAt` em `.nb/loop/state.json`, do `start` ao `integrate` | exato |
+| Implementador | duração informada pelo agente ao terminar, somada em todas as rodadas | ±1 min |
+| Revisor | duração informada pelo agente | ±1 min |
+| Verificação | tempo das etapas do `loop.mjs verify` (tipos, migrations, lint, unitários, integração, build e testes de tela) | ±0,5 min |
+
+- As partes não somam exatamente o tempo de parede. Às vezes rodaram ao mesmo tempo (por exemplo, o implementador investigando enquanto uma verificação rodava). O resto é intervalo entre passos (orquestrador, troca de branch).
+- O planejamento antes do loop (auditoria, roteiro, 13 prompts, casca visual) não foi cronometrado.
+- Horários em UTC. O loop começou às 01:39 UTC de 19/12/2026 (22:39 de 18/12 em Brasília).
+
+## Por tarefa
+
+| Tarefa | Parede | Implementador | Revisor | Verificação | Revisões | Verif. com falha | Retrabalho (min) |
+|---|---|---|---|---|---|---|---|
+| 01 · Domínio | 9 | 7 | 1 | 0,5 | 1 | 0 | 0 |
+| 02 · Hoje e quests | 45 | 30 | 7 | 6 | 3 | 0 | ~17 |
+| 03 · Recorrência | 39 | 24 | 4,5 | 9 | 3 | 0 | ~15 |
+| 04 · Foco | 63 | 49 | 5 | 8,5 | 2 | 0 | ~15 |
+| 05 · Encerramento do dia | 82 | 73 | 3,5 | 12 | 1 | 1 | ~40 |
+| 06 · Categorias e metas | 113 | 106 | 2 | 20 | 2 | 1 | ~60 |
+| 07 · Conquistas | 45 | 34 | 2,5 | 8 | 1 | 0 | 0 |
+| 08 · Perfil | em andamento | 20+ | — | 10,5+ | — | 1 | ~25 |
+| **Total 01–07** | **396 (6h36)** | **323** | **25,5** | **64** | **13** | **2** | **~147** |
+
+Retrabalho é o tempo das rodadas além da primeira: correções pedidas pela revisão, verificações que falharam e investigação de testes instáveis. É estimativa.
+
+## Evolução da verificação (só build e testes de tela)
+
+| Tarefa | Testes de tela | Duração |
+|---|---|---|
+| 01 | 3 | 17 s |
+| 02 | 15 | 93–117 s |
+| 03 | 22 | 163–170 s |
+| 04 | 37 | 231–246 s |
+| 05 | 47 | 300 s |
+| 06 | 55 | 352–359 s |
+| 07 | ~64 | 452 s |
+| 08 | 75 | 606 s (rodada que falhou) |
+
+A suíte roda inteira, em série, a cada verificação. O custo cresce com o projeto e se repete a cada rodada de retrabalho.
+
+## Para onde foi o tempo (tarefas 01–07)
+
+| Categoria | Minutos | % da parede |
+|---|---|---|
+| Implementação na primeira rodada | ~176 | 44% |
+| Retrabalho (correções, falhas, investigação de testes instáveis) | ~147 | 37% |
+| Verificação | ~64 | 16% (parte sobreposta) |
+| Revisão | ~25 | 6% |
+
+O que mais pesou:
+- **Retrabalho, 37%.** Vem de três fontes:
+  - 7 reprovações, das quais 2 foram regressões criadas pela própria correção;
+  - cerca de 1h40 investigando testes de tela instáveis nas tarefas 05, 06 e 08;
+  - testes rodados em dobro, pelo implementador e depois pela verificação.
+- **Verificação crescente.** Cada rodada extra de retrabalho paga de novo a suíte inteira, que já passa de 10 min.
+
+## Metas para o próximo loop
+
+| Indicador | Linha de base | Meta |
+|---|---|---|
+| Parede média por tarefa | 57 min | ≤ 40 min |
+| Retrabalho / parede | 37% | ≤ 15% |
+| Reprovações por tarefa | 0,86 | ≤ 0,4 |
+| Verificações com falha por tarefa | 0,29 (todas por testes instáveis ou estado vazado) | 0 por instabilidade |
+| Verificação no fim do projeto | ~10 min | ≤ 5 min (paralelismo ou verificação seletiva) |
+
+## Registro para os próximos loops
+
+Para comparar, repetir a mesma tabela "Por tarefa", com as mesmas fontes, num arquivo `loop-release-<versão>-tempos.md`.
+
+Este arquivo é completado ao fim do loop com as tarefas 08 a 13.
