@@ -1,7 +1,12 @@
-import { Panel } from '@/components/aether/primitives';
+import { Suspense } from 'react';
+import { ProfilePage } from '@/features/profile/pages/profile-page';
 
 export const metadata = { title: 'Perfil' };
 
-export default function ProfilePage() {
-  return <Panel title="Perfil" icon="user" />;
+export default function Page() {
+  return (
+    <Suspense>
+      <ProfilePage />
+    </Suspense>
+  );
 }

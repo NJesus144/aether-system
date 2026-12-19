@@ -760,6 +760,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProfileController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProfileController_achievements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/attributes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProfileController_attributes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/attributes/{key}/quests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProfileController_attributeQuests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1469,6 +1533,110 @@ export interface components {
             changeTomorrow?: string;
             /** @description Decisão sobre cada pendência do dia. */
             items: components["schemas"]["ReviewItemDto"][];
+        };
+        ProfileTotalsResponse: {
+            /** @description Tempo de foco registrado, em segundos. */
+            focusSeconds: number;
+            /** @description Quests concluídas. */
+            quests: number;
+            /** @description Quests concluídas que são prioridade. */
+            priorities: number;
+            deliveries: number;
+            /** @description Dias com alguma conclusão ou sessão. */
+            activeDays: number;
+            consistentWeeks: number;
+            /** @description Conquistas obtidas. */
+            achievements: number;
+            /** @description Conquistas do catálogo (36). */
+            achievementsTotal: number;
+        };
+        ProfileResponse: {
+            name: string;
+            /** @description Dia em que o jogador começou (`YYYY-MM-DD`). */
+            since: string;
+            /** @description Índice da conquista do título equipado; nulo = nenhum. */
+            equippedTitle: number | null;
+            /** @description Texto do título equipado; nulo = nenhum. */
+            title: string | null;
+            frame: number;
+            nameEffect: boolean;
+            totalXp: number;
+            level: number;
+            /** @description XP dentro do nível atual. */
+            levelXp: number;
+            xpPerLevel: number;
+            /** @description XP que falta para o próximo nível. */
+            xpToNextLevel: number;
+            /** @description Índice do Rank (0 = E). */
+            rank: number;
+            rankName: string;
+            rankClass: string;
+            /** @description Nulo no Rank máximo (SSS). */
+            nextRank: components["schemas"]["NextRankResponse"] | null;
+            totals: components["schemas"]["ProfileTotalsResponse"];
+            attributes: components["schemas"]["AttributeTotalsResponse"];
+            /** @description As 3 conquistas públicas não obtidas mais próximas. */
+            next: components["schemas"]["AchievementResponse"][];
+            /** @description As 3 últimas obtidas, da mais recente para a mais antiga. */
+            recent: components["schemas"]["AchievementResponse"][];
+        };
+        CollectionItemResponse: {
+            /** @description Índice no catálogo (0–35). */
+            index: number;
+            group: number;
+            /** @description Segredo ainda não obtido: sem nome, condição nem raridade. */
+            hidden: boolean;
+            /** @description A conquista libera um título (a aba Títulos mostra "Título secreto" no lugar). */
+            hasTitle: boolean;
+            achievement: components["schemas"]["AchievementResponse"] | null;
+        };
+        CollectionGroupResponse: {
+            group: number;
+            name: string;
+            total: number;
+            won: number;
+            items: components["schemas"]["CollectionItemResponse"][];
+        };
+        AchievementCollectionResponse: {
+            won: number;
+            total: number;
+            groups: components["schemas"]["CollectionGroupResponse"][];
+        };
+        AttributeDayResponse: {
+            day: string;
+            points: number;
+            /** @description Dia depois de hoje: a barra fica apagada. */
+            future: boolean;
+        };
+        AttributeSummaryResponse: {
+            /** @description STR, INT ou FE. */
+            key: string;
+            label: string;
+            name: string;
+            description: string;
+            color: string;
+            /** @description Pontos acumulados. */
+            points: number;
+            /** @description Pontos ganhos na semana atual. */
+            weekPoints: number;
+            /** @description Os sete dias da semana atual. */
+            daily: components["schemas"]["AttributeDayResponse"][];
+        };
+        AttributeGainResponse: {
+            id: number;
+            title: string;
+            /** @description Dia da conclusão (`YYYY-MM-DD`). */
+            doneOn: string;
+            categoryName: string | null;
+            /** @description STR, INT ou FE. */
+            attributeKey: string;
+        };
+        ProfileAttributesResponse: {
+            /** @description Primeiro dia da semana atual. */
+            weekStart: string;
+            attributes: components["schemas"]["AttributeSummaryResponse"][];
+            /** @description Últimos ganhos (até 6), do mais recente ao mais antigo. */
+            recent: components["schemas"]["AttributeGainResponse"][];
         };
     };
     responses: never;
@@ -2719,6 +2887,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DayReviewResponse"];
+                };
+            };
+        };
+    };
+    ProfileController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+        };
+    };
+    ProfileController_achievements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AchievementCollectionResponse"];
+                };
+            };
+        };
+    };
+    ProfileController_attributes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileAttributesResponse"];
+                };
+            };
+        };
+    };
+    ProfileController_attributeQuests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttributeGainResponse"][];
                 };
             };
         };

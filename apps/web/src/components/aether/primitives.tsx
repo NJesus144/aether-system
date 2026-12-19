@@ -114,7 +114,15 @@ export function Empty({ children, action }: { children: ReactNode; action?: Reac
   );
 }
 
-export function Fold({ name, open, children }: { name: ReactNode; open?: boolean; children: ReactNode }) {
+export function Fold({
+  name,
+  open,
+  children,
+}: {
+  name: ReactNode;
+  open?: boolean;
+  children: ReactNode;
+}) {
   return (
     <details open={open}>
       <summary>{name}</summary>
@@ -140,15 +148,22 @@ export function Fields({ children }: { children: ReactNode }) {
 export function Tick({
   checked,
   onChange,
+  disabled,
   children,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
+  disabled?: boolean;
   children: ReactNode;
 }) {
   return (
     <label className="tick">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
       {children}
     </label>
   );
@@ -179,7 +194,11 @@ export function Tabs({
 }
 
 /** `statStrip`: faixa de indicadores (nome, valor, observação). */
-export function Metrics({ items }: { items: Array<[name: ReactNode, value: ReactNode, sub?: ReactNode]> }) {
+export function Metrics({
+  items,
+}: {
+  items: Array<[name: ReactNode, value: ReactNode, sub?: ReactNode]>;
+}) {
   return (
     <div className="metrics">
       {items.map(([name, value, sub], i) => (
