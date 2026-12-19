@@ -1,6 +1,4 @@
-import type { QuestFact } from '@aether/domain';
 import type { Mocked } from 'vitest';
-import type { ClockService } from '../../common/clock/clock.service.js';
 import type { DayPlansService } from '../days/day-plans.service.js';
 import type { FocusSessionsService } from '../focus/focus-sessions.service.js';
 import type { GoalsService } from '../goals/goals.service.js';
@@ -9,25 +7,7 @@ import type { QuestResponse } from '../quests/dto/quest.response.js';
 import type { QuestsService } from '../quests/quests.service.js';
 import type { ReviewsService } from '../reviews/reviews.service.js';
 import { ProgressService } from './progress.service.js';
-
-const TODAY = '2026-12-18';
-
-function fact(partial: Partial<QuestFact> & Pick<QuestFact, 'id'>): QuestFact {
-  return {
-    day: TODAY,
-    doneOn: null,
-    cancelled: false,
-    removed: false,
-    priority: false,
-    delivery: false,
-    base: null,
-    estimateMin: null,
-    category: null,
-    typeIndex: 5,
-    moves: [],
-    ...partial,
-  };
-}
+import { fact, progressHarness, TODAY } from './progress.testkit-spec.js';
 
 function quest(partial: Partial<QuestResponse> & Pick<QuestResponse, 'id'>): QuestResponse {
   return {
@@ -47,46 +27,11 @@ describe('ProgressService', () => {
   let sessions: Mocked<FocusSessionsService>;
   let reviews: Mocked<ReviewsService>;
   let goals: Mocked<GoalsService>;
+  let harness: ReturnType<typeof progressHarness>;
 
   beforeEach(() => {
-    quests = {
-      facts: vi.fn().mockResolvedValue([]),
-      movedFrom: vi.fn().mockResolvedValue([]),
-      listForDay: vi.fn().mockResolvedValue([]),
-    } as unknown as Mocked<QuestsService>;
-    plans = {
-      list: vi.fn().mockResolvedValue([]),
-      find: vi.fn().mockResolvedValue(null),
-    } as unknown as Mocked<DayPlansService>;
-    player = {
-      get: vi.fn().mockResolvedValue({
-        weekStart: 1,
-        restDays: [0],
-        dailyGoalMin: 0,
-        availableMin: 0,
-        highestLevel: 1,
-        highestRank: 0,
-      }),
-      raiseHighest: vi.fn(),
-    } as unknown as Mocked<PlayerService>;
-    sessions = {
-      facts: vi.fn().mockResolvedValue([]),
-      sumDay: vi.fn().mockResolvedValue(0),
-    } as unknown as Mocked<FocusSessionsService>;
-    reviews = {
-      days: vi.fn().mockResolvedValue([]),
-      find: vi.fn().mockResolvedValue(null),
-    } as unknown as Mocked<ReviewsService>;
-    goals = { facts: vi.fn().mockResolvedValue([]) } as unknown as Mocked<GoalsService>;
-    service = new ProgressService(
-      quests,
-      plans,
-      player,
-      { today: () => TODAY } as ClockService,
-      sessions,
-      reviews,
-      goals,
-    );
+    harness = progressHarness();
+    ({ service, quests, plans, player, sessions, reviews, goals } = harness);
   });
 
   describe('progress', () => {
@@ -99,6 +44,8 @@ describe('ProgressService', () => {
         rankName: 'E',
         xpToday: 0,
         nextRank: { name: 'D', level: 10 },
+        achievements: [],
+        attributes: { STR: 0, INT: 0, FE: 0 },
       });
     });
 
@@ -109,18 +56,20 @@ describe('ProgressService', () => {
         ),
       );
       const result = await service.progress();
-      expect(result.totalXp).toBeGreaterThanOrEqual(440);
-      expect(result.level).toBeGreaterThanOrEqual(2);
-      expect(result.xpToday).toBeGreaterThanOrEqual(440);
-      expect(player.raiseHighest).toHaveBeenCalledWith(result.level, result.rank);
+      // 11 × 40 + O Despertar (25) + Aprendiz da Guilda (50)
+      expect(result.totalXp).toBe(515);
+      expect(result.level).toBe(2);
+      expect(result.xpToday).toBe(515);
+      expect(harness.state).toMatchObject({ highestLevel: 2, syncedLevel: 2 });
     });
 
-    it('B3/D6: the 30 XP day bonus appears when the only priority is done (60 XP for 20 base)', async () => {
+    it('B3/D6: the 30 XP day bonus appears when the only priority is done (110 XP with the two achievements)', async () => {
+      // Antes da etapa 7 eram 60 XP; agora O Despertar e Precisão Absoluta pagam +25 cada.
       quests.facts.mockResolvedValue([fact({ id: 1, doneOn: TODAY, priority: true })]);
       plans.list.mockResolvedValue([
         { day: TODAY, priorityIds: [1], rest: false, dailyGoalMin: 0, availableMin: 0 },
       ]);
-      expect((await service.progress()).xpToday).toBe(60);
+      expect((await service.progress()).xpToday).toBe(110);
     });
 
     it('focus sessions enter the ledger (a daily goal met makes the day count)', async () => {
@@ -143,13 +92,133 @@ describe('ProgressService', () => {
         { day: TODAY, seconds: 1800, category: 3 },
       ]);
       const stats = await service.stats();
-      expect(stats.xpByDay[TODAY]).toBe(50);
+      // +50 da meta e +25 de Primeiro Cultivo (30 min de foco), já reconciliada no cálculo.
+      expect(stats.xpByDay[TODAY]).toBe(75);
       expect(stats.goalsMet).toEqual(['2026-12-14|3']);
     });
 
     it('a removed quest stops counting (it is not part of the facts)', async () => {
       quests.facts.mockResolvedValue([]);
       expect((await service.progress()).totalXp).toBe(0);
+    });
+
+    it('regra 10: returns the STR, INT and FÉ totals', async () => {
+      quests.attributeTotals.mockResolvedValue({ STR: 2, INT: 5, FE: 1 });
+      expect((await service.progress()).attributes).toEqual({ STR: 2, INT: 5, FE: 1 });
+    });
+
+    it('lists the won achievements with the day, the next three and the latest', async () => {
+      quests.facts.mockResolvedValue([fact({ id: 1, doneOn: TODAY })]);
+      const result = await service.progress();
+      expect(result.achievements).toEqual([
+        expect.objectContaining({ index: 0, name: 'O Despertar', unlockedOn: TODAY }),
+      ]);
+      expect(result.recent.map((a) => a.index)).toEqual([0]);
+      expect(result.next).toHaveLength(3);
+      expect(result.next.every((a) => !a.secret && a.unlockedOn === null)).toBe(true);
+    });
+
+    it('regra 7: a secret not obtained never shows up in the response', async () => {
+      quests.facts.mockResolvedValue([fact({ id: 1, doneOn: TODAY, delivery: true })]);
+      const text = JSON.stringify(await service.progress());
+      expect(text).not.toContain('Rompedor de Correntes');
+      expect(text).not.toContain('adiá-la em 3 datas');
+    });
+  });
+
+  describe('events', () => {
+    it('sync returns the unseen events with the achievement ready for the dialog', async () => {
+      quests.facts.mockResolvedValue([fact({ id: 1, doneOn: TODAY })]);
+      const result = await service.sync();
+      expect(result.totalXp).toBe(45);
+      expect(result.events).toEqual([
+        expect.objectContaining({
+          kind: 'achievement',
+          achievement: expect.objectContaining({
+            name: 'O Despertar',
+            rarity: 'Comum',
+            xp: 25,
+            title: 'O Desperto',
+            requirements: [{ kind: 'quests', need: 1, value: 1 }],
+          }),
+        }),
+      ]);
+    });
+
+    it('events marked as seen do not come back', async () => {
+      quests.facts.mockResolvedValue([fact({ id: 1, doneOn: TODAY })]);
+      const { events } = await service.sync();
+      await service.markSeen(events.map((e) => e.id));
+      expect((await service.sync()).events).toEqual([]);
+    });
+  });
+
+  describe('regra 8: títulos', () => {
+    beforeEach(async () => {
+      quests.facts.mockResolvedValue([fact({ id: 1, doneOn: TODAY })]);
+      await service.sync();
+    });
+
+    it('equips the title of an obtained achievement and records it as seen', async () => {
+      await service.equipTitle(0);
+      expect(harness.state.equippedTitle).toBe(0);
+      expect(harness.events.at(-1)).toMatchObject({
+        kind: 'title',
+        seen: true,
+        payload: { index: 0, equipped: true },
+      });
+    });
+
+    it('removes the title with null', async () => {
+      await service.equipTitle(0);
+      await service.equipTitle(null);
+      expect(harness.state.equippedTitle).toBeNull();
+      expect(harness.events.at(-1)?.payload).toMatchObject({ index: 0, equipped: false });
+    });
+
+    it('rejects the title of an achievement not obtained (TITLE_NOT_UNLOCKED)', async () => {
+      await expect(service.equipTitle(3)).rejects.toMatchObject({ code: 'TITLE_NOT_UNLOCKED' });
+      expect(player.saveProgress).not.toHaveBeenCalledWith({ equippedTitle: 3 }, expect.anything());
+    });
+
+    it('answers the same for a secret not obtained (nothing is revealed)', async () => {
+      await expect(service.equipTitle(30)).rejects.toMatchObject({ code: 'TITLE_NOT_UNLOCKED' });
+    });
+
+    it('rejects an obtained achievement without a title', async () => {
+      harness.achievements.push({ index: 1, unlockedOn: TODAY, unlockedAt: new Date() });
+      await expect(service.equipTitle(1)).rejects.toMatchObject({ code: 'TITLE_NOT_AVAILABLE' });
+    });
+
+    it('checks the title under the progress lock', async () => {
+      await service.equipTitle(0);
+      expect(harness.repo.lock).toHaveBeenCalled();
+      expect(harness.repo.isUnlocked).toHaveBeenCalledWith(0, {});
+    });
+  });
+
+  describe('cosméticos', () => {
+    it('rejects a frame or name effect not unlocked', async () => {
+      await expect(service.setCosmetics({ frame: 34, nameEffect: false })).rejects.toMatchObject({
+        code: 'FRAME_NOT_UNLOCKED',
+      });
+      await expect(service.setCosmetics({ frame: 0, nameEffect: true })).rejects.toMatchObject({
+        code: 'NAME_EFFECT_NOT_UNLOCKED',
+      });
+    });
+
+    it('applies the frame and the effect of an obtained feat', async () => {
+      harness.achievements.push({ index: 35, unlockedOn: TODAY, unlockedAt: new Date() });
+      await service.setCosmetics({ frame: 35, nameEffect: true });
+      expect(harness.state).toMatchObject({ frame: 35, nameEffect: true });
+    });
+  });
+
+  describe('stats', () => {
+    it('counts the achievements the reconciliation will write (reads stay consistent with sync)', async () => {
+      quests.facts.mockResolvedValue([fact({ id: 1, doneOn: TODAY })]);
+      expect((await service.stats()).totalXp).toBe(45);
+      expect(harness.repo.createAchievements).not.toHaveBeenCalled();
     });
   });
 

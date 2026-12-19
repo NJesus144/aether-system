@@ -7,11 +7,14 @@ import { QuestsModule } from '../quests/quests.module.js';
 import { ReviewsModule } from '../reviews/reviews.module.js';
 import { DayReviewController } from './day-review.controller.js';
 import { ProgressController } from './progress.controller.js';
+import { ProgressFactsService } from './progress-facts.service.js';
+import { ProgressRepository } from './progress.repository.js';
 import { ProgressService } from './progress.service.js';
+import { SyncProgressUseCase } from './use-cases/sync-progress.use-case.js';
 
 @Module({
   imports: [QuestsModule, DaysModule, PlayerModule, FocusModule, ReviewsModule, GoalsModule],
   controllers: [ProgressController, DayReviewController],
-  providers: [ProgressService],
+  providers: [ProgressService, ProgressFactsService, ProgressRepository, SyncProgressUseCase],
 })
 export class ProgressModule {}

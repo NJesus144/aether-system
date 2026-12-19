@@ -1,28 +1,43 @@
 import {
-  ledger,
-  rankOf,
+  ACHIEVEMENTS,
+  nextAchievements,
   RANK_CLASSES,
   RANK_LEVELS,
   RANKS,
   XP_PER_LEVEL,
   dow,
   isValidDate,
-  type DayPlanFact,
   type LedgerStats,
 } from '@aether/domain';
 import { Injectable } from '@nestjs/common';
 import { ClockService } from '../../common/clock/clock.service.js';
-import { ValidationError } from '../../common/errors/index.js';
+import { BusinessRuleError, ValidationError } from '../../common/errors/index.js';
+import type { PaginationQuery } from '../../common/pagination/index.js';
+import { TransactionService } from '../../database/transaction.service.js';
 import { DayPlansService } from '../days/day-plans.service.js';
 import { FocusSessionsService } from '../focus/focus-sessions.service.js';
-import { GoalsService } from '../goals/goals.service.js';
-import { PlayerService } from '../player/player.service.js';
+import type { PlayerResponse } from '../player/dto/player.response.js';
 import type { ProgressResponse } from '../player/dto/progress.response.js';
+import { PlayerService } from '../player/player.service.js';
 import { QuestsService } from '../quests/quests.service.js';
 import type { SaveReviewDto } from '../reviews/dto/save-review.dto.js';
 import { ReviewsService } from '../reviews/reviews.service.js';
+import {
+  achievementView,
+  FRAME_ACHIEVEMENTS,
+  NAME_EFFECT_ACHIEVEMENT,
+  toEventResponse,
+} from './achievement.mapper.js';
+import type { CosmeticsDto } from './dto/cosmetics.dto.js';
 import type { DayReviewResponse } from './dto/day-review.response.js';
 import type { DaySummaryResponse } from './dto/day-summary.response.js';
+import type { ProgressEventPageResponse, SyncResponse } from './dto/progress-event.response.js';
+import { ProgressFactsService } from './progress-facts.service.js';
+import { ProgressRepository, type AchievementRow } from './progress.repository.js';
+import { SyncProgressUseCase } from './use-cases/sync-progress.use-case.js';
+
+const wonMap = (rows: readonly AchievementRow[]) =>
+  new Map(rows.map((a) => [a.index, a.unlockedOn] as const));
 
 @Injectable()
 export class ProgressService {
@@ -33,36 +48,29 @@ export class ProgressService {
     private readonly clock: ClockService,
     private readonly sessions: FocusSessionsService,
     private readonly reviews: ReviewsService,
-    private readonly goals: GoalsService,
+    private readonly facts: ProgressFactsService,
+    private readonly syncer: SyncProgressUseCase,
+    private readonly progressRepo: ProgressRepository,
+    private readonly transactions: TransactionService,
   ) {}
 
-  /** Calcula XP, nível e Rank a partir dos fatos (o progresso é derivado, nunca gravado). */
-  async stats(): Promise<LedgerStats> {
-    const [facts, plans, player, sessions, reviewDays, goals] = await Promise.all([
-      this.quests.facts(),
-      this.plans.list(),
-      this.player.get(),
-      this.sessions.facts(),
-      this.reviews.days(),
-      this.goals.facts(),
-    ]);
-    const dayPlans: DayPlanFact[] = plans.map((p) => ({
-      day: p.day,
-      priorityIds: p.priorityIds,
-      rest: p.rest,
-      dailyGoalMin: p.dailyGoalMin,
-    }));
-    return ledger(
-      { quests: facts, sessions, dayPlans, reviews: reviewDays, goals, achievements: [] },
-      { today: this.clock.today(), weekStart: player.weekStart },
-    );
+  /** XP, nível, Rank e contadores a partir dos fatos e das conquistas gravadas. */
+  stats(): Promise<LedgerStats> {
+    return this.facts.stats();
   }
 
+  /** Reconcilia (regra 1) e devolve XP, nível, Rank, atributos e conquistas. */
   async progress(): Promise<ProgressResponse> {
-    const stats = await this.stats();
-    await this.player.raiseHighest(stats.level, stats.rank);
-    const player = await this.player.get();
+    const { stats, achievements } = await this.syncer.execute();
+    const [player, attributes] = await Promise.all([
+      this.player.progressState(),
+      this.quests.attributeTotals(),
+    ]);
+    const won = wonMap(achievements);
     const next = RANKS[stats.rank + 1];
+    const recent = [...achievements]
+      .sort((a, b) => b.unlockedAt.getTime() - a.unlockedAt.getTime() || b.index - a.index)
+      .slice(0, 3);
     return {
       totalXp: stats.totalXp,
       level: stats.level,
@@ -75,8 +83,90 @@ export class ProgressService {
       nextRank: next ? { name: next, level: RANK_LEVELS[stats.rank + 1] } : null,
       xpToday: stats.xpByDay[this.clock.today()] ?? 0,
       highestLevel: player.highestLevel,
-      highestRank: Math.max(player.highestRank, rankOf(stats.level)),
+      highestRank: player.highestRank,
+      attributes,
+      achievements: achievements.map((a) => achievementView(a.index, stats, a.unlockedOn)),
+      next: nextAchievements(stats, [...won.keys()], 3).map((i) => achievementView(i, stats, null)),
+      recent: recent.map((a) => achievementView(a.index, stats, a.unlockedOn)),
     };
+  }
+
+  /** Reconcilia e devolve os eventos ainda não vistos (a web monta a fila com eles). */
+  async sync(): Promise<SyncResponse> {
+    const { stats, achievements } = await this.syncer.execute();
+    const won = wonMap(achievements);
+    const rows = await this.progressRepo.listUnseen();
+    return {
+      events: rows.map((row) => toEventResponse(row, stats, won)),
+      totalXp: stats.totalXp,
+      level: stats.level,
+    };
+  }
+
+  /** Eventos já mostrados não voltam para a fila. */
+  markSeen(ids: number[]): Promise<void> {
+    return this.progressRepo.markSeen(ids);
+  }
+
+  /** Histórico de evolução, do mais recente ao mais antigo. */
+  async events({ page, pageSize }: PaginationQuery): Promise<ProgressEventPageResponse> {
+    const [stats, achievements, list] = await Promise.all([
+      this.facts.stats(),
+      this.progressRepo.listAchievements(),
+      this.progressRepo.listEvents(page, pageSize),
+    ]);
+    const won = wonMap(achievements);
+    return { ...list, items: list.items.map((row) => toEventResponse(row, stats, won)) };
+  }
+
+  /**
+   * Regra 8: um título por vez, só de conquista obtida; `null` remove. Roda com a trava da
+   * reconciliação: uma revogação ao mesmo tempo não deixa equipado o título de uma conquista apagada.
+   */
+  equipTitle(index: number | null): Promise<PlayerResponse> {
+    return this.transactions.run(async (tx) => {
+      await this.progressRepo.lock(tx);
+      if (index !== null) {
+        // Segredo não obtido responde igual a qualquer conquista não obtida (não revela nada).
+        if (!(await this.progressRepo.isUnlocked(index, tx))) {
+          throw new BusinessRuleError('TITLE_NOT_UNLOCKED');
+        }
+        if (ACHIEVEMENTS[index].title === null) throw new ValidationError('TITLE_NOT_AVAILABLE');
+      }
+      const current = await this.player.progressState(tx);
+      const saved = await this.player.saveProgress({ equippedTitle: index }, tx);
+      const previous = current.equippedTitle;
+      if (previous !== index) {
+        // som: titulo
+        await this.progressRepo.createEvents(
+          [
+            {
+              kind: 'title',
+              payload: { index: index ?? previous, equipped: index !== null },
+              day: this.clock.today(),
+              seen: true,
+            },
+          ],
+          tx,
+        );
+      }
+      return saved;
+    });
+  }
+
+  /** Moldura exclusiva (34, 35) e brilho do nome (35): só os liberados. */
+  setCosmetics(dto: CosmeticsDto): Promise<PlayerResponse> {
+    return this.transactions.run(async (tx) => {
+      await this.progressRepo.lock(tx);
+      const frameLocked =
+        (FRAME_ACHIEVEMENTS as readonly number[]).includes(dto.frame) &&
+        !(await this.progressRepo.isUnlocked(dto.frame, tx));
+      if (frameLocked) throw new BusinessRuleError('FRAME_NOT_UNLOCKED');
+      if (dto.nameEffect && !(await this.progressRepo.isUnlocked(NAME_EFFECT_ACHIEVEMENT, tx))) {
+        throw new BusinessRuleError('NAME_EFFECT_NOT_UNLOCKED');
+      }
+      return this.player.saveProgress({ frame: dto.frame, nameEffect: dto.nameEffect }, tx);
+    });
   }
 
   /** Resumo de um dia (`YYYY-MM-DD`) ou das quests sem data (`undated`). */

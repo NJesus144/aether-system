@@ -22,7 +22,6 @@ describe('PlayerService', () => {
       }),
       setLastDay: vi.fn(),
       update: vi.fn().mockResolvedValue({ name: 'Ana', onboarded: true }),
-      raiseHighest: vi.fn(),
       getCycle: vi.fn(),
     } as unknown as Mocked<PlayerRepository>;
     series = { materializeRange: vi.fn() } as unknown as Mocked<SeriesService>;

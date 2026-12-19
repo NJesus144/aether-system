@@ -27,6 +27,19 @@ const playerSelect = {
   background: true,
 } satisfies Prisma.PlayerSelect;
 
+const progressSelect = {
+  weekStart: true,
+  highestLevel: true,
+  highestRank: true,
+  syncedLevel: true,
+  syncedRank: true,
+  equippedTitle: true,
+  frame: true,
+  nameEffect: true,
+} satisfies Prisma.PlayerSelect;
+
+export type PlayerProgressState = Prisma.PlayerGetPayload<{ select: typeof progressSelect }>;
+
 /** O jogador é uma linha única, com id 1. */
 const PLAYER_ID = 1;
 
@@ -77,15 +90,13 @@ export class PlayerRepository {
     });
   }
 
-  /** Sobe o maior nível e o maior Rank já vistos (nunca desce). */
-  async raiseHighest(level: number, rank: number): Promise<void> {
-    await this.prisma.player.updateMany({
-      where: { id: PLAYER_ID, highestLevel: { lt: level } },
-      data: { highestLevel: level },
-    });
-    await this.prisma.player.updateMany({
-      where: { id: PLAYER_ID, highestRank: { lt: rank } },
-      data: { highestRank: rank },
+  /** Estado do progresso guardado no jogador (cria a linha no primeiro uso). */
+  progressState(since: string, tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).player.upsert({
+      where: { id: PLAYER_ID },
+      update: {},
+      create: { id: PLAYER_ID, since },
+      select: progressSelect,
     });
   }
 }

@@ -7,7 +7,23 @@ import type { UpdatePlayerDto } from './dto/update-player.dto.js';
 import { TransactionService } from '../../database/transaction.service.js';
 import { GoalsRealignService } from '../goals/goals-realign.service.js';
 import { SeriesService } from '../series/series.service.js';
-import { PlayerRepository } from './player.repository.js';
+import { PlayerRepository, type PlayerProgressState } from './player.repository.js';
+
+export type { PlayerProgressState };
+
+/** Campos do jogador que o progresso altera. */
+export type PlayerProgressPatch = Partial<
+  Pick<
+    PlayerProgressState,
+    | 'highestLevel'
+    | 'highestRank'
+    | 'syncedLevel'
+    | 'syncedRank'
+    | 'equippedTitle'
+    | 'frame'
+    | 'nameEffect'
+  >
+>;
 
 @Injectable()
 export class PlayerService {
@@ -79,8 +95,20 @@ export class PlayerService {
     await this.players.setFocusMode(mode, tx);
   }
 
-  /** Registra o maior nível e Rank já alcançados (D5). */
-  raiseHighest(level: number, rank: number): Promise<void> {
-    return this.players.raiseHighest(level, rank);
+  /** Nível, Rank e cosméticos guardados, para a reconciliação do progresso. */
+  progressState(tx?: Prisma.TransactionClient): Promise<PlayerProgressState> {
+    return this.players.progressState(this.clock.today(), tx);
+  }
+
+  /**
+   * Grava o resultado da reconciliação ou uma troca de título/cosmético. As regras (só o que foi
+   * obtido, D4) ficam no módulo de progresso, dono das conquistas.
+   */
+  async saveProgress(
+    data: PlayerProgressPatch,
+    tx?: Prisma.TransactionClient,
+  ): Promise<PlayerResponse> {
+    const player = await this.players.update(data, tx);
+    return { ...player, today: this.clock.today() };
   }
 }
