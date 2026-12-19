@@ -20,6 +20,214 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/player": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlayerController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["PlayerController_update"];
+        trace?: never;
+    };
+    "/api/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuestsController_list"];
+        put?: never;
+        post: operations["QuestsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuestsController_findOne"];
+        put?: never;
+        post?: never;
+        delete: operations["QuestsController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["QuestsController_update"];
+        trace?: never;
+    };
+    "/api/quests/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_undo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_move"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_duplicate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_reorder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/player/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProgressController_getProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/days/{day}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProgressController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -29,6 +237,259 @@ export interface components {
             status: "ok" | "degraded";
             /** @enum {string} */
             database: "up" | "down";
+        };
+        PlayerResponse: {
+            name: string;
+            onboarded: boolean;
+            /** @description Dia em que o jogador começou (`YYYY-MM-DD`). */
+            since: string;
+            lastDay: string | null;
+            highestLevel: number;
+            highestRank: number;
+            equippedTitle: number | null;
+            frame: number;
+            nameEffect: boolean;
+            focusMode: number;
+            focusMin: number;
+            shortBreakMin: number;
+            longBreakMin: number;
+            longBreakEvery: number;
+            /** @description Tempo disponível por dia, em minutos (0 = não informado). */
+            availableMin: number;
+            dailyGoalMin: number;
+            /** @description Dias de descanso (0 = domingo). */
+            restDays: number[];
+            weekStart: number;
+            soundOn: boolean;
+            volume: number;
+            reducedMotion: boolean;
+            background: number;
+            /** @description Dia atual no fuso do app (`YYYY-MM-DD`). */
+            today: string;
+        };
+        UpdatePlayerDto: {
+            /** @description Nome do jogador (1 a 38 caracteres). */
+            name?: string;
+            /** @description Marca o primeiro acesso como concluído. */
+            onboarded?: boolean;
+        };
+        CategoryResponse: {
+            id: number;
+            name: string;
+            /** @description Cor `#rrggbb`. */
+            color: string;
+            /** @description Nome de um ícone do Aether. */
+            icon: string;
+            archived: boolean;
+            position: number;
+        };
+        ActivityTypeResponse: {
+            id: number;
+            name: string;
+            archived: boolean;
+            position: number;
+        };
+        ImpedimentReasonResponse: {
+            id: number;
+            name: string;
+            archived: boolean;
+            position: number;
+        };
+        CatalogResponse: {
+            categories: components["schemas"]["CategoryResponse"][];
+            types: components["schemas"]["ActivityTypeResponse"][];
+            reasons: components["schemas"]["ImpedimentReasonResponse"][];
+        };
+        QuestResponse: {
+            id: number;
+            title: string;
+            description: string;
+            reference: string;
+            /** @description Dia (`YYYY-MM-DD`); nulo = sem data. */
+            date: string | null;
+            estimateMin: number | null;
+            categoryId: number | null;
+            categoryName: string | null;
+            categoryColor: string | null;
+            typeId: number | null;
+            typeName: string | null;
+            priority: boolean;
+            delivery: boolean;
+            /** @description Escolha do jogador: auto, STR, INT, FE ou none. */
+            attribute: string;
+            /** @description Atributo que a quest rende (STR, INT ou FE); nulo = só XP. */
+            attributeKey: string | null;
+            doneOn: string | null;
+            /** Format: date-time */
+            doneAt: string | null;
+            cancelled: boolean;
+            /** @description pending, in_progress, done ou cancelled. */
+            status: string;
+            /** @description XP recebido (concluída) ou previsto. */
+            xp: number;
+            /** @description XP base congelada pela primeira atividade; nulo = ainda calculada pela estimativa. */
+            xpBase: number | null;
+            position: number;
+            createdOn: string;
+            recurring: boolean;
+            /** @description Adiamentos de verdade (reagendamentos para data posterior). */
+            deferrals: number;
+            /** @description Tempo de foco registrado, em segundos (a etapa de foco preenche). */
+            focusSeconds: number;
+            /** @description Verdadeiro quando a prioridade foi retirada por esta operação (dia cheio ou sem data). */
+            priorityDropped: boolean;
+        };
+        CreateQuestDto: {
+            /** @description Título (1 a 200 caracteres). */
+            title: string;
+            description?: string;
+            /** @description Link ou referência. */
+            reference?: string;
+            /** @description Dia (`YYYY-MM-DD`); nulo ou ausente = sem data. */
+            date?: string | null;
+            /** @description Estimativa em minutos (1 a 1.440). */
+            estimateMin?: number | null;
+            categoryId?: number | null;
+            typeId?: number | null;
+            priority?: boolean;
+            delivery?: boolean;
+            /** @enum {string} */
+            attribute?: "auto" | "STR" | "INT" | "FE" | "none";
+        };
+        QuestMoveResponse: {
+            id: number;
+            from: string | null;
+            to: string | null;
+            /** @description Dia em que a operação aconteceu. */
+            on: string;
+            estimateMin: number | null;
+            priority: boolean;
+            reasonName: string | null;
+            note: string;
+            /** @description reschedule ou completion. */
+            kind: string;
+        };
+        QuestDetailResponse: {
+            id: number;
+            title: string;
+            description: string;
+            reference: string;
+            /** @description Dia (`YYYY-MM-DD`); nulo = sem data. */
+            date: string | null;
+            estimateMin: number | null;
+            categoryId: number | null;
+            categoryName: string | null;
+            categoryColor: string | null;
+            typeId: number | null;
+            typeName: string | null;
+            priority: boolean;
+            delivery: boolean;
+            /** @description Escolha do jogador: auto, STR, INT, FE ou none. */
+            attribute: string;
+            /** @description Atributo que a quest rende (STR, INT ou FE); nulo = só XP. */
+            attributeKey: string | null;
+            doneOn: string | null;
+            /** Format: date-time */
+            doneAt: string | null;
+            cancelled: boolean;
+            /** @description pending, in_progress, done ou cancelled. */
+            status: string;
+            /** @description XP recebido (concluída) ou previsto. */
+            xp: number;
+            /** @description XP base congelada pela primeira atividade; nulo = ainda calculada pela estimativa. */
+            xpBase: number | null;
+            position: number;
+            createdOn: string;
+            recurring: boolean;
+            /** @description Adiamentos de verdade (reagendamentos para data posterior). */
+            deferrals: number;
+            /** @description Tempo de foco registrado, em segundos (a etapa de foco preenche). */
+            focusSeconds: number;
+            /** @description Verdadeiro quando a prioridade foi retirada por esta operação (dia cheio ou sem data). */
+            priorityDropped: boolean;
+            moves: components["schemas"]["QuestMoveResponse"][];
+            /** @description Há tempo registrado ou movimentos: a exclusão pede confirmação. */
+            hasHistory: boolean;
+        };
+        UpdateQuestDto: {
+            /** @description Título (1 a 200 caracteres). */
+            title?: string;
+            description?: string;
+            /** @description Link ou referência. */
+            reference?: string;
+            /** @description Dia (`YYYY-MM-DD`); nulo ou ausente = sem data. */
+            date?: string | null;
+            /** @description Estimativa em minutos (1 a 1.440). */
+            estimateMin?: number | null;
+            categoryId?: number | null;
+            typeId?: number | null;
+            priority?: boolean;
+            delivery?: boolean;
+            /** @enum {string} */
+            attribute?: "auto" | "STR" | "INT" | "FE" | "none";
+        };
+        MoveQuestDto: {
+            /** @description Novo dia (`YYYY-MM-DD`) ou nulo para "sem data". */
+            date: string | null;
+            /** @description Motivo do impedimento (do catálogo). */
+            reasonId?: number | null;
+            note?: string;
+        };
+        ReorderQuestDto: {
+            /** @enum {string} */
+            direction: "up" | "down";
+        };
+        NextRankResponse: {
+            /** @description Letra do próximo Rank. */
+            name: string;
+            /** @description Nível em que o Rank começa. */
+            level: number;
+        };
+        ProgressResponse: {
+            totalXp: number;
+            level: number;
+            /** @description XP dentro do nível atual. */
+            levelXp: number;
+            xpPerLevel: number;
+            /** @description XP que falta para o próximo nível. */
+            xpToNextLevel: number;
+            /** @description Índice do Rank (0 = E). */
+            rank: number;
+            /** @description Letra do Rank. */
+            rankName: string;
+            rankClass: string;
+            nextRank: components["schemas"]["NextRankResponse"] | null;
+            xpToday: number;
+            highestLevel: number;
+            highestRank: number;
+        };
+        DaySummaryResponse: {
+            /** @description Dia (`YYYY-MM-DD`); nulo = sem data. */
+            day: string | null;
+            /** @description Segundos de foco do dia (a etapa de foco preenche). */
+            focusSeconds: number;
+            /** @description Quests do dia, sem contar as canceladas. */
+            questsTotal: number;
+            questsDone: number;
+            /** @description Prioridades: as originais do plano fixado, ou as vigentes se o plano ainda não existe. */
+            prioritiesTotal: number;
+            prioritiesDone: number;
+            /** @description Prioridades do plano fixado (0 se o plano não existe ou foi fixado sem prioridades). */
+            originalPriorities: number;
+            /** @description O plano do dia já foi fixado (houve atividade). */
+            planLocked: boolean;
+            /** @description XP do dia. */
+            xp: number;
+            /** @description Soma das estimativas, em minutos. */
+            plannedMin: number;
+            /** @description Tempo disponível, em minutos (0 = não informado). */
+            availableMin: number;
+            /** @description Quests sem estimativa. */
+            missingEstimate: number;
+            rest: boolean;
+            dailyGoalMin: number;
+            /** @description Falta definir uma prioridade ou meta de foco para o dia contar. */
+            needsPlan: boolean;
         };
     };
     responses: never;
@@ -54,6 +515,374 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    PlayerController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerResponse"];
+                };
+            };
+        };
+    };
+    PlayerController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePlayerDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerResponse"];
+                };
+            };
+        };
+    };
+    CatalogController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_list: {
+        parameters: {
+            query?: {
+                /** @description Dia (`YYYY-MM-DD`). */
+                day?: string;
+                /** @description `true` lista as quests sem data. */
+                undated?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"][];
+                };
+            };
+        };
+    };
+    QuestsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateQuestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestDetailResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuestsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateQuestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_undo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_reopen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_move: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveQuestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_duplicate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    QuestsController_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderQuestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_getProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressResponse"];
+                };
+            };
+        };
+    };
+    ProgressController_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DaySummaryResponse"];
                 };
             };
         };

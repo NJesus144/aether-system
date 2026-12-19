@@ -39,7 +39,24 @@ export const errorMessages: Record<string, string> = {
   CONFLICT: 'Este registro já existe.',
   TOO_MANY_REQUESTS: 'Muitas tentativas. Aguarde um pouco.',
   INTERNAL_ERROR: 'Algo deu errado do nosso lado. Tente novamente.',
-  NETWORK_ERROR: 'Sem conexão com o servidor.',
+  NETWORK_ERROR: 'Não foi possível falar com o servidor local. Verifique se o Aether está rodando.',
+  PLAYER_NAME_REQUIRED: 'Informe um nome.',
+  QUEST_TITLE_REQUIRED: 'Informe um título.',
+  QUEST_PRIORITY_LIMIT: 'No máximo 3 prioridades por dia',
+  QUEST_PRIORITY_NEEDS_DATE: 'Defina uma data para priorizar',
+  QUEST_DONE_LOCKED: 'Desfaça a conclusão para alterar',
+  QUEST_NOT_FOUND: 'Quest não encontrada. Ela pode ter sido removida.',
+  QUEST_DATE_INVALID: 'Escolha uma data entre os anos 2000 e 2099.',
+  QUEST_DAY_REQUIRED: 'Escolha um dia ou as quests sem data.',
+  QUEST_ALREADY_DONE: 'Esta quest já está concluída.',
+  QUEST_NOT_DONE: 'Esta quest não está concluída.',
+  QUEST_CANCELLED: 'Esta quest está cancelada. Reabra para alterar.',
+  QUEST_NOT_CANCELLED: 'Esta quest não está cancelada.',
+  QUEST_ALREADY_CANCELLED: 'Esta quest já está cancelada.',
+  QUEST_SAME_DATE: 'Escolha uma data diferente.',
+  QUEST_CATEGORY_NOT_FOUND: 'A categoria escolhida não existe mais.',
+  QUEST_TYPE_NOT_FOUND: 'O tipo de atividade escolhido não existe mais.',
+  QUEST_REASON_NOT_FOUND: 'O motivo escolhido não existe mais.',
 };
 
 const fallbackMessage = 'Algo deu errado. Tente novamente.';
@@ -59,9 +76,13 @@ export function getErrorMessage(error: unknown): string {
  * Aplica um erro da API num formulário: VALIDATION_ERROR vira erro em cada campo;
  * os demais aparecem num toast.
  */
-export function applyApiErrors<T extends FieldValues>(error: unknown, setError: UseFormSetError<T>): void {
+export function applyApiErrors<T extends FieldValues>(
+  error: unknown,
+  setError: UseFormSetError<T>,
+): void {
   if (error instanceof ApiError && error.code === 'VALIDATION_ERROR') {
-    const fields = (error.details as { fields?: Record<string, string[]> } | undefined)?.fields ?? {};
+    const fields =
+      (error.details as { fields?: Record<string, string[]> } | undefined)?.fields ?? {};
     const entries = Object.entries(fields);
     for (const [field, messages] of entries) {
       setError(field as Path<T>, { type: 'server', message: messages[0] });
