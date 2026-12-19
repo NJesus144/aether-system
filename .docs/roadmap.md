@@ -93,46 +93,46 @@ Não há login, contas nem papéis nesta versão (decisão do usuário). A API e
 ### 0. Base e casca visual — [x] concluída
 - **Entrega:** projeto nb, banco, referência do original, prints da V8 e a casca do Aether (CSS, fontes, sons, cabeçalho, fundo, diálogo, boas-vindas).
 
-### 1. Domínio de progressão — [ ] pendente
+### 1. Domínio de progressão — [x] concluída
 - **Entrega:** `packages/domain` com datas no fuso, formatação, XP, nível, Rank, catálogo das 36 conquistas e 15 títulos, requisitos, `ledger`, atributos e recorrência, com testes.
 - **Por que agora:** todas as etapas calculam algo com essas regras.
 - **Caminho:** manual · prompt `.docs/prompts/01-dominio.md`.
 
-### 2. Hoje e quests — [ ] pendente
+### 2. Hoje e quests — [x] concluída
 - **Entrega:** jogador, categorias/tipos/motivos iniciais, quests (criar, editar, detalhes, concluir, desfazer, prioridades, datas, sem data, reagendar, duplicar, cancelar, remover, ordenar), tela Hoje com identidade, resumo do dia e lista; primeiro acesso; contagem das boas-vindas.
 - **Depende de:** 1 · prompt `.docs/prompts/02-hoje-e-quests.md`.
 
-### 3. Recorrência — [ ] pendente
+### 3. Recorrência — [x] concluída
 - **Depende de:** 2 · prompt `.docs/prompts/03-recorrencia.md`.
 
-### 4. Foco — [ ] pendente
+### 4. Foco — [x] concluída
 - **Depende de:** 2 · prompt `.docs/prompts/04-foco.md`.
 
-### 5. Encerramento do dia — [ ] pendente
+### 5. Encerramento do dia — [x] concluída
 - **Depende de:** 2, 4 · prompt `.docs/prompts/05-encerramento-do-dia.md`.
 
-### 6. Categorias, tipos, motivos e metas semanais — [ ] pendente
+### 6. Categorias, tipos, motivos e metas semanais — [x] concluída
 - **Depende de:** 2 · prompt `.docs/prompts/06-categorias-e-metas.md`.
 
-### 7. Conquistas e eventos de progresso — [ ] pendente
+### 7. Conquistas e eventos de progresso — [x] concluída
 - **Depende de:** 3, 4, 5, 6 · prompt `.docs/prompts/07-conquistas.md`.
 
-### 8. Perfil — [ ] pendente
+### 8. Perfil — [x] concluída
 - **Depende de:** 7 · prompt `.docs/prompts/08-perfil.md`.
 
-### 9. Dashboard · Visão geral — [ ] pendente
+### 9. Dashboard · Visão geral — [x] concluída
 - **Depende de:** 5, 6 · prompt `.docs/prompts/09-dashboard-visao-geral.md`.
 
-### 10. Dashboard · Execução e Diagnóstico — [ ] pendente
+### 10. Dashboard · Execução e Diagnóstico — [x] concluída
 - **Depende de:** 9 · prompt `.docs/prompts/10-dashboard-execucao-diagnostico.md`.
 
-### 11. Configurações e sons — [ ] pendente
+### 11. Configurações e sons — [x] concluída
 - **Depende de:** 7 · prompt `.docs/prompts/11-configuracoes-e-sons.md`.
 
-### 12. Backup e exportação — [ ] pendente
+### 12. Backup e exportação — [x] concluída
 - **Depende de:** 7 · prompt `.docs/prompts/12-backup.md`.
 
-### 13. Foco absoluto — [ ] pendente
+### 13. Foco absoluto — [x] concluída
 - **Depende de:** 4, 7 · prompt `.docs/prompts/13-foco-absoluto.md`.
 
 ## Fora da primeira versão
