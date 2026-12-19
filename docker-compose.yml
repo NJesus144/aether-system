@@ -1,0 +1,23 @@
+name: aether-system
+
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: aether-system-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aether_system
+      POSTGRES_PASSWORD: aether_system
+      POSTGRES_DB: aether_system
+    ports:
+      - '5432:5432'
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U aether_system -d aether_system']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db_data:

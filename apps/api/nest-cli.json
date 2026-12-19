@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "plugins": [
+      {
+        "name": "../tools/swagger-plugin.cjs",
+        "options": {
+          "dtoFileNameSuffix": [
+            ".dto.ts",
+            ".query.ts",
+            ".response.ts"
+          ],
+          "classValidatorShim": true,
+          "introspectComments": true
+        }
+      }
+    ]
+  }
+}

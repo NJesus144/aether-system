@@ -1,0 +1,33 @@
+# dependências
+node_modules/
+
+# builds
+dist/
+.next/
+out/
+.turbo/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+
+# ambiente (os .env.example são versionados)
+.env
+.env.*
+!.env.example
+
+# gerados
+apps/api/src/generated/
+apps/api/openapi.json
+
+# sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+
+# logs das skills nb
+.nb/
