@@ -249,3 +249,20 @@ export function titles(): TitleEntry[] {
     a.title === null ? [] : [{ title: a.title, achievement }],
   );
 }
+
+/** Ícones que uma categoria pode usar (editor de categoria da V8), com o nome mostrado. */
+export const CATEGORY_ICONS = [
+  ['skill', 'Cristal'],
+  ['book', 'Livro'],
+  ['cloud', 'Nuvem'],
+  ['heart', 'Coração'],
+  ['flag', 'Bandeira'],
+  ['code', 'Código'],
+  ['star', 'Estrela'],
+  ['bag', 'Pasta'],
+  ['home', 'Casa'],
+  ['FE', 'Cruz'],
+] as const;
+
+/** Cor inicial de uma categoria nova (a V8 usa o seletor nativo de cor). */
+export const DEFAULT_CATEGORY_COLOR = '#6cefff';

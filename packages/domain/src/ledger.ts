@@ -1,5 +1,6 @@
 import { ACHIEVEMENTS } from './catalog.js';
 import { add, range, span, weekStart as weekOf } from './dates.js';
+import { goalActiveIn } from './goals.js';
 import { RARITIES, RARITY_PRIZES } from './tables.js';
 import { levelExcess, levelOf, rankOf, xpQuest } from './xp.js';
 
@@ -53,7 +54,8 @@ export interface DayPlanFact {
 
 export interface GoalFact {
   category: Id;
-  hours: number;
+  /** Meta semanal em minutos (inteiro: evita erro de arredondamento ao comparar com segundos). */
+  minutes: number;
   /** Semana (primeiro dia) em que a meta começa. */
   startWeek: string;
   repeat: boolean;
@@ -174,13 +176,7 @@ export function ledger(facts: LedgerFacts, { today, weekStart }: LedgerOptions):
     !!daily(day) && sumSeconds(ss) >= daily(day) * 60;
   const fulfilled = (day: string, ss: readonly SessionFact[]) =>
     !rest(day) && (original(day).some((id) => doneOnDay(id, day)) || goalHit(day, ss));
-  const activeGoals = (week: string) =>
-    facts.goals.filter(
-      (g) =>
-        g.startWeek <= week &&
-        (!g.endWeek || g.endWeek > week) &&
-        (g.repeat || g.startWeek === week),
-    );
+  const activeGoals = (week: string) => facts.goals.filter((g) => goalActiveIn(g, week));
 
   const xpByDay: Record<string, number> = {};
   const plus = (day: string, xp: number) => {
@@ -218,7 +214,7 @@ export function ledger(facts: LedgerFacts, { today, weekStart }: LedgerOptions):
         .sort((a, b) => a.day.localeCompare(b.day));
       for (const s of list) {
         seconds += s.seconds;
-        if (seconds >= goal.hours * 3600) {
+        if (seconds >= goal.minutes * 60) {
           hit = s.day;
           break;
         }

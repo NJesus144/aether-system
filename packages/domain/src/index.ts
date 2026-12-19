@@ -8,3 +8,4 @@ export * from './achievements.js';
 export * from './attributes.js';
 export * from './recurrence.js';
 export * from './focus.js';
+export * from './goals.js';

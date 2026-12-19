@@ -84,7 +84,7 @@ describe('ledger', () => {
           { day: add(week, 1), seconds: 1, category: 'a' },
           { day: add(week, 2), seconds: 3600, category: 'a' },
         ],
-        goals: [{ category: 'a', hours: 1, startWeek: week, repeat: true, endWeek: null }],
+        goals: [{ category: 'a', minutes: 60, startWeek: week, repeat: true, endWeek: null }],
       }),
       options,
     );
