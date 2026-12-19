@@ -114,17 +114,21 @@ export async function resetServerClock(request: APIRequestContext): Promise<void
 
 /**
  * Relógio controlado: a API fica parada em `at` e a página (`page.clock`, instalado antes do `goto`)
- * começa em `at`. `advance` move as duas juntas (a API primeiro: os timers da página que disparam
- * no avanço já falam com o relógio novo). Assim o tempo registrado é exato.
+ * também: `Date` fica fixo em `at` (os timers da página continuam rodando de verdade). Assim o
+ * tempo mostrado e registrado só muda quando o teste manda, por mais lenta que a máquina esteja.
+ * `advance` move as duas juntas (a API primeiro; depois a data da página e os timers que
+ * vencem, que já enxergam o instante novo).
  */
 export async function controlClock(page: Page, at = Date.now()) {
   let now = at;
   await setServerClock(page.request, now);
   await page.clock.install({ time: now });
+  await page.clock.setFixedTime(now);
   return {
     advance: async (ms: number) => {
       now += ms;
       await setServerClock(page.request, now);
+      await page.clock.setFixedTime(now);
       await page.clock.fastForward(ms);
     },
   };
