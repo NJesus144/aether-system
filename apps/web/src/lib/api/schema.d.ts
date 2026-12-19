@@ -946,6 +946,17 @@ export interface components {
             /** @enum {string} */
             database: "up" | "down";
         };
+        SoundPicksDto: {
+            /** @enum {number} */
+            1?: 1 | 2;
+            /** @enum {number} */
+            3?: 3 | 4;
+        };
+        SoundPrefsDto: {
+            /** @description Eventos desligados (1 a 22, o id do evento na identidade sonora). */
+            off: number[];
+            picks: components["schemas"]["SoundPicksDto"];
+        };
         PlayerResponse: {
             name: string;
             onboarded: boolean;
@@ -970,6 +981,7 @@ export interface components {
             weekStart: number;
             soundOn: boolean;
             volume: number;
+            soundPrefs: components["schemas"]["SoundPrefsDto"];
             reducedMotion: boolean;
             background: number;
             /** @description Dia atual no fuso do app (`YYYY-MM-DD`). */
@@ -996,6 +1008,16 @@ export interface components {
             restDays?: number[];
             /** @description Primeiro dia da semana (0 = domingo … 6 = sábado). */
             weekStart?: number;
+            /** @description Movimento reduzido (classe `still`). */
+            reducedMotion?: boolean;
+            /** @description Cenário de fundo: 0 Ondas azuis, 1 Crepúsculo, 2 Noite sem ondas. */
+            background?: number;
+            /** @description Interruptor geral dos sons. */
+            soundOn?: boolean;
+            /** @description Volume dos sons, de 0 a 100. */
+            volume?: number;
+            /** @description Eventos desligados e as escolhas de XP e Nível. */
+            soundPrefs?: components["schemas"]["SoundPrefsDto"];
         };
         CatalogCategoryResponse: {
             focusSeconds: number;
