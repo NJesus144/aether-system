@@ -374,31 +374,76 @@ export class QuestsService {
       throw new NotFoundError('QUEST_REASON_NOT_FOUND');
     }
     const today = this.clock.today();
-    let priorityDropped = false;
+    const moved = await this.transactions.run((tx) =>
+      this.reschedule(quest, dto.date, { on: today, reasonId: dto.reasonId, note: dto.note }, tx),
+    );
+    return toResponse(moved.row, moved.priorityDropped);
+  }
 
-    const row = await this.transactions.run(async (tx) => {
-      await this.quests.addMove(
-        {
-          questId: quest.id,
-          from: quest.date,
-          to: dto.date,
-          on: today,
-          estimateMin: quest.estimateMin,
-          priority: quest.priority,
-          reasonId: dto.reasonId,
-          note: dto.note ?? '',
-          kind: 'reschedule',
-        },
-        tx,
-      );
-      const data: Prisma.QuestUncheckedUpdateInput = { date: dto.date };
-      if (quest.priority && (await this.isPriorityBlocked(dto.date, quest.id, tx))) {
-        data.priority = false;
-        priorityDropped = true;
-      }
-      return this.quests.update(id, data, tx);
-    });
-    return toResponse(row, priorityDropped);
+  /**
+   * Muda a data de uma quest pendente e grava o movimento (`reschedule`) com motivo e nota.
+   * Se o destino já tem 3 prioridades (ou não tem data), a prioridade sai e `priorityDropped` avisa.
+   */
+  async reschedule(
+    quest: QuestRow,
+    date: string | null,
+    meta: { on: string; reasonId?: number | null; note?: string },
+    tx: Prisma.TransactionClient,
+  ): Promise<{ row: QuestRow; priorityDropped: boolean }> {
+    let priorityDropped = false;
+    await this.quests.addMove(
+      {
+        questId: quest.id,
+        from: quest.date,
+        to: date,
+        on: meta.on,
+        estimateMin: quest.estimateMin,
+        priority: quest.priority,
+        reasonId: meta.reasonId,
+        note: meta.note ?? '',
+        kind: 'reschedule',
+      },
+      tx,
+    );
+    const data: Prisma.QuestUncheckedUpdateInput = { date };
+    if (quest.priority && (await this.isPriorityBlocked(date, quest.id, tx))) {
+      data.priority = false;
+      priorityDropped = true;
+    }
+    return { row: await this.quests.update(quest.id, data, tx), priorityDropped };
+  }
+
+  /** Cancela uma quest pendente dentro de uma transação (a revisão do dia). */
+  cancelIn(id: number, tx: Prisma.TransactionClient): Promise<QuestRow> {
+    return this.quests.update(id, { cancelled: true }, tx);
+  }
+
+  /** Quests pendentes (não concluídas nem canceladas) de um dia, lidas dentro da transação. */
+  pendingOn(day: string, tx?: Prisma.TransactionClient): Promise<QuestRow[]> {
+    return this.quests.listPendingOn(day, tx);
+  }
+
+  /** Quests que saíram do dia por um movimento (adiadas ou transferidas), para o resumo. */
+  movedFrom(day: string): Promise<{ id: number; title: string; deferred: boolean }[]> {
+    return this.quests.listMovedFrom(day).then((rows) =>
+      rows.map((r) => ({
+        id: r.id,
+        title: r.title,
+        deferred: r.moves.some(
+          (m) => m.kind === 'reschedule' && m.from === day && m.to !== null && m.to > day,
+        ),
+      })),
+    );
+  }
+
+  /** Antes de a quest sair do plano (move: recusa se estiver em foco; close: salva o tempo). */
+  beforeLeaving(id: number, reason: QuestClosing): Promise<void> {
+    return this.closing(id, reason);
+  }
+
+  /** Fixa o plano do dia (D6) com as prioridades vigentes, dentro de uma transação. */
+  async lockPlan(day: string, tx: Prisma.TransactionClient): Promise<void> {
+    await this.plans.lock(day, await this.quests.priorityIds(day, tx), tx);
   }
 
   /** Cria uma quest independente (sem histórico, sem prioridade), na mesma data. */

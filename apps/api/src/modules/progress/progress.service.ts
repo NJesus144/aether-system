@@ -18,6 +18,9 @@ import { FocusSessionsService } from '../focus/focus-sessions.service.js';
 import { PlayerService } from '../player/player.service.js';
 import type { ProgressResponse } from '../player/dto/progress.response.js';
 import { QuestsService } from '../quests/quests.service.js';
+import type { SaveReviewDto } from '../reviews/dto/save-review.dto.js';
+import { ReviewsService } from '../reviews/reviews.service.js';
+import type { DayReviewResponse } from './dto/day-review.response.js';
 import type { DaySummaryResponse } from './dto/day-summary.response.js';
 
 @Injectable()
@@ -28,15 +31,17 @@ export class ProgressService {
     private readonly player: PlayerService,
     private readonly clock: ClockService,
     private readonly sessions: FocusSessionsService,
+    private readonly reviews: ReviewsService,
   ) {}
 
   /** Calcula XP, nível e Rank a partir dos fatos (o progresso é derivado, nunca gravado). */
   async stats(): Promise<LedgerStats> {
-    const [facts, plans, player, sessions] = await Promise.all([
+    const [facts, plans, player, sessions, reviewDays] = await Promise.all([
       this.quests.facts(),
       this.plans.list(),
       this.player.get(),
       this.sessions.facts(),
+      this.reviews.days(),
     ]);
     const dayPlans: DayPlanFact[] = plans.map((p) => ({
       day: p.day,
@@ -45,7 +50,7 @@ export class ProgressService {
       dailyGoalMin: p.dailyGoalMin,
     }));
     return ledger(
-      { quests: facts, sessions, dayPlans, reviews: [], goals: [], achievements: [] },
+      { quests: facts, sessions, dayPlans, reviews: reviewDays, goals: [], achievements: [] },
       { today: this.clock.today(), weekStart: player.weekStart },
     );
   }
@@ -109,6 +114,48 @@ export class ProgressService {
       dailyGoalMin,
       needsPlan: day !== null && !rest && dailyGoalMin === 0 && originalIds.length === 0,
     };
+  }
+
+  /** Resumo do passo 1 do encerramento, pendências e a revisão registrada. */
+  async dayReview(day: string): Promise<DayReviewResponse> {
+    if (!isValidDate(day)) throw new ValidationError('QUEST_DATE_INVALID');
+    const [summary, list, moved, review] = await Promise.all([
+      this.summary(day),
+      this.quests.listForDay(day),
+      this.quests.movedFrom(day),
+      this.reviews.find(day),
+    ]);
+    const statusOf = (q: (typeof list)[number]) =>
+      q.cancelled ? 'cancelled' : q.doneOn ? 'done' : 'pending';
+    return {
+      day,
+      summary,
+      pending: list
+        .filter((q) => statusOf(q) === 'pending')
+        .map((q) => ({
+          id: q.id,
+          title: q.title,
+          estimateMin: q.estimateMin,
+          priority: q.priority,
+        })),
+      deliveries: list.filter((q) => q.delivery && !q.cancelled && q.doneOn).length,
+      deferred: moved.filter((m) => m.deferred).length,
+      quests: [
+        ...list.map((q) => ({ id: q.id, title: q.title, status: statusOf(q) })),
+        ...moved.map((m) => ({
+          id: m.id,
+          title: m.title,
+          status: m.deferred ? 'deferred' : 'moved',
+        })),
+      ],
+      review,
+    };
+  }
+
+  /** Encerra o dia (transação única) e devolve o resumo atualizado. */
+  async saveReview(day: string, dto: SaveReviewDto): Promise<DayReviewResponse> {
+    await this.reviews.save(day, dto);
+    return this.dayReview(day);
   }
 
   private async countOriginalDone(ids: readonly number[], day: string | null): Promise<number> {

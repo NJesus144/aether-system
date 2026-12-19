@@ -9,6 +9,7 @@ import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { DaysModule } from './modules/days/days.module.js';
 import { FocusModule } from './modules/focus/focus.module.js';
 import { PlayerModule } from './modules/player/player.module.js';
+import { ReviewsModule } from './modules/reviews/reviews.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
 import { SeriesModule } from './modules/series/series.module.js';
 import { QuestsModule } from './modules/quests/quests.module.js';
@@ -25,6 +26,7 @@ import { QuestsModule } from './modules/quests/quests.module.js';
     SeriesModule,
     QuestsModule,
     FocusModule,
+    ReviewsModule,
     ProgressModule,
     // Relógio controlado dos testes de tela: nunca fora de NODE_ENV=test.
     ...(process.env.NODE_ENV === 'test' ? [TestClockModule] : []),

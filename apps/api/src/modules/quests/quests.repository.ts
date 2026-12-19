@@ -115,6 +115,28 @@ export class QuestsRepository {
     });
   }
 
+  /** Pendentes do dia: não concluídas, não canceladas, não removidas. */
+  listPendingOn(day: string, tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).quest.findMany({
+      where: { date: day, doneOn: null, cancelled: false, ...live },
+      select: questSelect,
+      orderBy: [...order],
+    });
+  }
+
+  /** Quests que hoje estão em outra data mas já tiveram um movimento saindo de `day`. */
+  listMovedFrom(day: string) {
+    return this.prisma.quest.findMany({
+      where: {
+        ...live,
+        OR: [{ date: null }, { date: { not: day } }],
+        moves: { some: { from: day, kind: 'reschedule' } },
+      },
+      select: questSelect,
+      orderBy: [...order],
+    });
+  }
+
   /** Todas as quests não removidas (para calcular o progresso). */
   listAll() {
     return this.prisma.quest.findMany({ where: live, select: questSelect });

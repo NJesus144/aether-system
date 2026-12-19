@@ -6,6 +6,7 @@ import type { FocusSessionsService } from '../focus/focus-sessions.service.js';
 import type { PlayerService } from '../player/player.service.js';
 import type { QuestResponse } from '../quests/dto/quest.response.js';
 import type { QuestsService } from '../quests/quests.service.js';
+import type { ReviewsService } from '../reviews/reviews.service.js';
 import { ProgressService } from './progress.service.js';
 
 const TODAY = '2026-12-18';
@@ -43,10 +44,12 @@ describe('ProgressService', () => {
   let plans: Mocked<DayPlansService>;
   let player: Mocked<PlayerService>;
   let sessions: Mocked<FocusSessionsService>;
+  let reviews: Mocked<ReviewsService>;
 
   beforeEach(() => {
     quests = {
       facts: vi.fn().mockResolvedValue([]),
+      movedFrom: vi.fn().mockResolvedValue([]),
       listForDay: vi.fn().mockResolvedValue([]),
     } as unknown as Mocked<QuestsService>;
     plans = {
@@ -68,12 +71,17 @@ describe('ProgressService', () => {
       facts: vi.fn().mockResolvedValue([]),
       sumDay: vi.fn().mockResolvedValue(0),
     } as unknown as Mocked<FocusSessionsService>;
+    reviews = {
+      days: vi.fn().mockResolvedValue([]),
+      find: vi.fn().mockResolvedValue(null),
+    } as unknown as Mocked<ReviewsService>;
     service = new ProgressService(
       quests,
       plans,
       player,
       { today: () => TODAY } as ClockService,
       sessions,
+      reviews,
     );
   });
 
@@ -221,6 +229,41 @@ describe('ProgressService', () => {
       await expect(service.summary('2026-13-45')).rejects.toMatchObject({
         code: 'QUEST_DATE_INVALID',
       });
+    });
+  });
+
+  describe('review', () => {
+    it('regra 6: a day with a review earns the 10 XP bonus once', async () => {
+      reviews.days.mockResolvedValue([TODAY]);
+      expect((await service.progress()).xpToday).toBe(10);
+    });
+
+    it('regra 2: lists pending quests, deliveries and what left the day', async () => {
+      quests.listForDay.mockResolvedValue([
+        quest({ id: 1, title: 'A', doneOn: TODAY, delivery: true }),
+        quest({ id: 2, title: 'B' }),
+        quest({ id: 3, title: 'C', cancelled: true }),
+      ]);
+      quests.movedFrom.mockResolvedValue([
+        { id: 4, title: 'D', deferred: true },
+        { id: 5, title: 'E', deferred: false },
+      ]);
+      const result = await service.dayReview(TODAY);
+      expect(result.pending.map((p) => p.id)).toEqual([2]);
+      expect(result.deliveries).toBe(1);
+      expect(result.deferred).toBe(1);
+      expect(result.quests.map((q) => q.status)).toEqual([
+        'done',
+        'pending',
+        'cancelled',
+        'deferred',
+        'moved',
+      ]);
+      expect(result.review).toBeNull();
+    });
+
+    it('rejects a bad day', async () => {
+      await expect(service.dayReview('x')).rejects.toMatchObject({ code: 'QUEST_DATE_INVALID' });
     });
   });
 });
