@@ -6,6 +6,7 @@ export interface QuestBody {
   priority?: boolean;
   delivery?: boolean;
   estimateMin?: number;
+  recurrence?: { frequency: 'daily' | 'workdays' | 'weekly' | 'days'; weekdays?: number[] };
 }
 
 /** Soma dias a um `YYYY-MM-DD` sem depender do fuso da máquina. */
@@ -41,6 +42,7 @@ export async function completeQuest(request: APIRequestContext, id: number): Pro
 
 /** Remove as quests dos dias usados nos testes e das pendências sem data. */
 export async function clearQuests(request: APIRequestContext): Promise<void> {
+  await clearSeries();
   const base = await today(request);
   const queries = [-2, -1, 0, 1, 2].map((n) => `day=${shift(base, n)}`).concat('undated=true');
   for (const query of queries) {
@@ -68,4 +70,25 @@ export async function clearPlans(): Promise<void> {
   } finally {
     await client.end();
   }
+}
+
+/** Roda um comando SQL no banco de teste (cenários que a API não permite, como voltar o relógio). */
+export async function sql(
+  query: string,
+  values: unknown[] = [],
+): Promise<Array<Record<string, unknown>>> {
+  const { default: pg } = await import('pg');
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    return (await client.query(query, values)).rows;
+  } finally {
+    await client.end();
+  }
+}
+
+/** Apaga as séries e todas as suas ocorrências (inclusive de dias fora da janela de `clearQuests`). */
+export async function clearSeries(): Promise<void> {
+  await sql('delete from quests where "seriesId" is not null');
+  await sql('delete from series');
 }
