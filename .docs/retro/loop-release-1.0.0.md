@@ -115,6 +115,22 @@ Atualizado durante o loop. Os tempos são aproximados e contam implementação, 
 - **`gh` não instalado no WSL.** O PR é aberto manualmente pelo usuário.
 - **Estatística de linguagens no GitHub.** Os HTML da V8 em `.docs/reference` dominavam a contagem. Resolvido com `.docs/** linguist-documentation` no `.gitattributes`. Para a skill: incluir isso quando houver pasta de referência.
 
+### 12. Template das skills acoplado a um visual (shadcn + Tailwind) que o projeto não usa
+- **O que aconteceu.** A `nb:new-project` cria a base já com o visual padrão do nb: 20 componentes shadcn em `components/ui`, 4 em `components/shared` (`empty-state`, `error-state`, `page-header`, `theme-toggle`), a página `/design` (`features/design-system`, guia visual do tema shadcn), o bloco `nb:theme` no `globals.css`, `app/theme.ts`, `next-themes`, `class-variance-authority`, `radix-ui`, `tw-animate-css` e `shadcn/tailwind.css`. Neste projeto a decisão foi fidelidade total à V8 (CSS próprio em `styles/aether`, blocos em `components/aether`), e quase nada disso é usado.
+- **Inventário no fim da release 1.0.0.**
+  - `components/ui`: só `sonner` (Toaster) e `tooltip` (TooltipProvider) são usados, ambos em `app/providers.tsx`; `button` só é usado por outros componentes shadcn. Os outros 17 não têm uso.
+  - `components/shared`: nenhum dos 4 é usado pelo app.
+  - `/design` e `features/design-system`: só mostram o tema shadcn neutro, que não é o visual do app.
+  - `next-themes` (`ThemeProvider` com tema fixo), `app/theme.ts` e o bloco `nb:theme` existem só para alimentar o tema shadcn; `lucide-react` só nos arquivos acima; `sonner` também em `lib/errors.ts` (`toast.error`), enquanto as telas usam `ui.toast` do Aether.
+  - O `CLAUDE.md` gerado ainda diz "não edite o bloco `nb:theme` nem `app/theme.ts`", protegendo arquivos sem função.
+- **Custo.** Confusão sobre o que é do app (o usuário perguntou se `/design` fazia parte), dependências e CSS a mais no bundle, regras do `CLAUDE.md` sobre arquivos mortos, e o risco de agentes usarem shadcn/Tailwind por estarem disponíveis (o utilitário `absolute` do Tailwind chegou a quebrar o layout na etapa 13).
+- **Melhoria (skills `nb:new-project` e `nb:design-brief`).** As skills devem servir a qualquer projeto, não a um estilo:
+  - Separar a base em núcleo (API, banco, cliente HTTP, TanStack Query, erros, testes) e camada visual opcional.
+  - A `nb:new-project` pergunta (ou a `nb:design-brief` decide) qual camada visual instalar: shadcn + Tailwind (padrão atual), CSS próprio / design existente a portar, ou outra biblioteca. Só a escolhida é instalada.
+  - Página `/design`, `components/shared`, `next-themes` e bloco `nb:theme` só vêm com a camada shadcn; em projeto com visual próprio, a `nb:design-brief` gera o guia a partir do design real (ou não gera).
+  - O `CLAUDE.md` gerado lista só as regras dos arquivos que existem.
+  - Um passo de limpeza (`--remove-ui-kit` ou equivalente) para projetos que mudam de visual depois de criados.
+
 ## Prioridade das melhorias para o próximo loop
 
 1. `resetDb()` total e helper de relógio no template de testes de tela (itens 4 e 5).
@@ -122,3 +138,4 @@ Atualizado durante o loop. Os tempos são aproximados e contam implementação, 
 3. `feature-brief` gerando critérios de concorrência e de "onde a lista aparece" (itens 2 e 9).
 4. Trava contra testes de tela simultâneos no script do loop (item 5).
 5. **Paralelismo ou verificação seletiva da suíte de telas, e corte por tempo que mate a árvore de processos (item 7). Subiu para prioridade 1 depois da etapa 13: sem isso, projetos maiores não fecham o loop.**
+6. Camada visual opcional no template da `nb:new-project` / `nb:design-brief`, para não instalar shadcn, Tailwind, `/design` e tema quando o projeto tem visual próprio (item 12).
