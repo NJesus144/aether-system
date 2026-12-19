@@ -9,6 +9,11 @@ export class CategoryResponse {
   position: number;
 }
 
+/** Categoria da listagem, com o tempo de foco já registrado nela (em segundos). */
+export class CatalogCategoryResponse extends CategoryResponse {
+  focusSeconds: number;
+}
+
 export class ActivityTypeResponse {
   id: number;
   name: string;
@@ -24,7 +29,7 @@ export class ImpedimentReasonResponse {
 }
 
 export class CatalogResponse {
-  categories: CategoryResponse[];
+  categories: CatalogCategoryResponse[];
   types: ActivityTypeResponse[];
   reasons: ImpedimentReasonResponse[];
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CatalogRepository } from './catalog.repository.js';
+import { CatalogRepository, type CatalogStatus } from './catalog.repository.js';
 import type { CatalogResponse } from './dto/catalog.response.js';
 
 @Injectable()
@@ -16,15 +16,16 @@ export class CatalogService {
     return { categories, types, reasons };
   }
 
-  categoryExists(id: number): Promise<boolean> {
-    return this.catalog.categoryExists(id);
+  /** `missing`, `archived` (existe mas não aceita novos usos) ou `active`. */
+  categoryStatus(id: number): Promise<CatalogStatus> {
+    return this.catalog.categoryStatus(id);
   }
 
-  typeExists(id: number): Promise<boolean> {
-    return this.catalog.typeExists(id);
+  typeStatus(id: number): Promise<CatalogStatus> {
+    return this.catalog.typeStatus(id);
   }
 
-  reasonExists(id: number): Promise<boolean> {
-    return this.catalog.reasonExists(id);
+  reasonStatus(id: number): Promise<CatalogStatus> {
+    return this.catalog.reasonStatus(id);
   }
 }
