@@ -209,8 +209,11 @@ const ROWS: Row[] = [
   ],
 ];
 
-/** As 36 conquistas, na ordem da V8. */
-export const ACHIEVEMENTS: readonly Achievement[] = ROWS.map(
+/**
+ * As 36 conquistas, na ordem da V8. A chamada é marcada como pura: quem só usa outros nomes deste
+ * módulo (a web) não leva o catálogo, com os segredos, para o navegador.
+ */
+export const ACHIEVEMENTS: readonly Achievement[] = /* @__PURE__ */ ROWS.map(
   ([name, requirement, story, rarity, title]) => ({
     name,
     requirement,
