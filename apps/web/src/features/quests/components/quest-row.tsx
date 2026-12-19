@@ -12,10 +12,22 @@ interface QuestRowProps {
   onReopen: (quest: Quest) => void;
   onPrioritize: (quest: Quest) => void;
   onOpen: (quest: Quest) => void;
+  /** Sessão de foco nesta quest: "Em foco" ou "Pausada". */
+  live?: 'focus' | 'paused' | null;
+  /** Ícone de foco (só nas quests de hoje). */
+  onFocus?: (quest: Quest) => void;
 }
 
 /** `questRow` da V8: uma linha da lista de quests. */
-export function QuestRow({ quest, onToggleDone, onReopen, onPrioritize, onOpen }: QuestRowProps) {
+export function QuestRow({
+  quest,
+  onToggleDone,
+  onReopen,
+  onPrioritize,
+  onOpen,
+  live = null,
+  onFocus,
+}: QuestRowProps) {
   const done = quest.status === 'done';
   const cancelled = quest.cancelled;
   const details = [
@@ -23,10 +35,14 @@ export function QuestRow({ quest, onToggleDone, onReopen, onPrioritize, onOpen }
     quest.delivery ? 'Entrega' : '',
     quest.recurring ? 'Recorrente' : '',
     quest.deferrals ? `${quest.deferrals} adiamentos` : '',
-    cancelled ? 'Cancelada' : quest.focusSeconds ? `${dur(quest.focusSeconds)} de foco` : '',
+    cancelled
+      ? 'Cancelada'
+      : !live && quest.focusSeconds
+        ? `${dur(quest.focusSeconds)} de foco`
+        : '',
   ].filter(Boolean);
   return (
-    <div className={`qrow ${done || cancelled ? 'done' : ''}`}>
+    <div className={`qrow ${done || cancelled ? 'done' : ''} ${live ? 'live' : ''}`}>
       {cancelled ? (
         <IconButton icon="back" tip={`Reabrir ${quest.title}`} onClick={() => onReopen(quest)} />
       ) : (
@@ -46,15 +62,30 @@ export function QuestRow({ quest, onToggleDone, onReopen, onPrioritize, onOpen }
           {details.map((part) => ` · ${part}`).join('')}
         </small>
       </Btn>
+      {live && (
+        <span className="liveTag">
+          <i />
+          {live === 'paused' ? 'Pausada' : 'Em foco'}
+        </span>
+      )}
       <AttrChip attribute={quest.attributeKey} />
-      {/* O botão de foco (play) desta linha entra na etapa 4. */}
       {!done && !cancelled && (
-        <IconButton
-          icon="star"
-          tip={`${quest.priority ? 'Desmarcar prioridade de ' : 'Priorizar '}${quest.title}`}
-          className={quest.priority ? 'gold filled' : 'dim'}
-          onClick={() => onPrioritize(quest)}
-        />
+        <>
+          <IconButton
+            icon="star"
+            tip={`${quest.priority ? 'Desmarcar prioridade de ' : 'Priorizar '}${quest.title}`}
+            className={quest.priority ? 'gold filled' : 'dim'}
+            onClick={() => onPrioritize(quest)}
+          />
+          {onFocus && (
+            <IconButton
+              icon={live ? 'timer' : 'play'}
+              tip={`Focar em ${quest.title}`}
+              className="cyan"
+              onClick={() => onFocus(quest)}
+            />
+          )}
+        </>
       )}
       <IconButton
         icon="more"

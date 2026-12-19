@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { focusKeys } from '@/features/focus/hooks';
 import { playerKeys } from '@/features/player/hooks';
 import {
   questsApi,
@@ -11,6 +12,7 @@ import {
 export const questKeys = {
   all: ['quests'] as const,
   day: (day: DayKey) => [...questKeys.all, 'day', day ?? 'undated'] as const,
+  open: () => [...questKeys.all, 'open'] as const,
   detail: (id: number) => [...questKeys.all, 'detail', id] as const,
   summary: (day: DayKey) => [...questKeys.all, 'summary', day ?? 'undated'] as const,
 };
@@ -23,6 +25,10 @@ export function useQuests(day: DayKey | undefined) {
   });
 }
 
+export function useOpenQuests() {
+  return useQuery({ queryKey: questKeys.open(), queryFn: questsApi.listOpen });
+}
+
 export function useDaySummary(day: DayKey | undefined) {
   return useQuery({
     queryKey: questKeys.summary(day ?? null),
@@ -31,17 +37,25 @@ export function useDaySummary(day: DayKey | undefined) {
   });
 }
 
-export function useQuest(id: number) {
-  return useQuery({ queryKey: questKeys.detail(id), queryFn: () => questsApi.detail(id) });
+export function useQuest(id: number, enabled = true) {
+  return useQuery({
+    queryKey: questKeys.detail(id),
+    queryFn: () => questsApi.detail(id),
+    enabled,
+  });
 }
 
-/** Toda mudança numa quest pode mexer em listas, resumos e no XP: atualiza as duas famílias de consultas. */
+/**
+ * Toda mudança numa quest pode mexer em listas, resumos e no XP; concluir, cancelar ou excluir a
+ * quest em foco também fecha a sessão em curso: atualiza as três famílias de consultas.
+ */
 function useAfterQuestChange() {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: questKeys.all }),
       queryClient.invalidateQueries({ queryKey: playerKeys.progress() }),
+      queryClient.invalidateQueries({ queryKey: focusKeys.all }),
     ]);
 }
 

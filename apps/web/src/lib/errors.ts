@@ -61,6 +61,23 @@ export const errorMessages: Record<string, string> = {
   SERIES_DAYS_REQUIRED: 'Selecione ao menos um dia da semana.',
   SERIES_FIRST_MISMATCH: 'A primeira data precisa coincidir com a frequência.',
   QUEST_REASON_NOT_FOUND: 'O motivo escolhido não existe mais.',
+  QUEST_IN_FOCUS: 'Encerre o foco antes de transferir.',
+  FOCUS_RUN_ACTIVE: 'Já existe uma sessão de foco em andamento.',
+  FOCUS_RUN_NOT_FOUND: 'Nenhuma sessão de foco em andamento.',
+  FOCUS_RUN_PAUSED: 'A sessão já está pausada.',
+  FOCUS_RUN_RUNNING: 'A sessão já está em andamento.',
+  FOCUS_RUN_OLD_DAY: 'Salve a sessão anterior antes de começar a de hoje.',
+  FOCUS_RUN_NOT_DUE: 'O tempo desta sessão ainda não acabou.',
+  FOCUS_RUN_NO_LIMIT: 'O cronômetro livre não tem limite para estender.',
+  FOCUS_QUEST_NOT_AVAILABLE: 'Escolha uma quest pendente de hoje.',
+  FOCUS_QUEST_NOT_ELIGIBLE: 'Escolha uma quest pendente até hoje.',
+  FOCUS_NO_FREE_SLOT:
+    'O dia não tem um intervalo livre para esta sessão. Ajuste o registro antes de continuar.',
+  FOCUS_TIME_CONFLICT:
+    'O horário coincide com outra sessão ou excede o dia. Ajuste o início em Horário e observação.',
+  FOCUS_DAY_INVALID: 'Verifique a data e a duração.',
+  FOCUS_SESSION_NOT_FOUND: 'Registro de foco não encontrado.',
+  FOCUS_FILTER_REQUIRED: 'Escolha um dia ou uma quest.',
 };
 
 const fallbackMessage = 'Algo deu errado. Tente novamente.';

@@ -17,6 +17,8 @@ const path = (id: number) => ({ params: { path: { id } } });
 export const questsApi = {
   list: (day: DayKey) =>
     unwrap(api.GET('/api/quests', { params: { query: day ? { day } : { undated: true } } })),
+  /** Abertas com data até hoje ou sem data (para o tempo manual). */
+  listOpen: () => unwrap(api.GET('/api/quests', { params: { query: { open: true } } })),
   detail: (id: number) => unwrap(api.GET('/api/quests/{id}', path(id))),
   summary: (day: DayKey) =>
     unwrap(api.GET('/api/days/{day}/summary', { params: { path: { day: day ?? 'undated' } } })),

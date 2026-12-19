@@ -228,6 +228,154 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/focus/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FocusController_state"];
+        put?: never;
+        post: operations["FocusController_start"];
+        /** Descartar a sessão em curso, sem registrar tempo. */
+        delete: operations["FocusController_discard"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FocusController_pause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FocusController_resume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FocusController_extend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FocusController_switchQuest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["FocusController_finish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/run/checkpoint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Checkpoint do cronômetro. Aceita `navigator.sendBeacon` (corpo vazio). */
+        post: operations["FocusController_checkpoint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FocusController_listSessions"];
+        put?: never;
+        /** Tempo manual. */
+        post: operations["FocusController_createSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/focus/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["FocusController_removeSession"];
+        options?: never;
+        head?: never;
+        /** Corrigir registro. */
+        patch: operations["FocusController_updateSession"];
+        trace?: never;
+    };
     "/api/player/progress": {
         parameters: {
             query?: never;
@@ -304,6 +452,22 @@ export interface components {
             name?: string;
             /** @description Marca o primeiro acesso como concluído. */
             onboarded?: boolean;
+            /** @description Modo de foco padrão: 0 Clássico, 1 Deep Work, 2 Imersão, 3 Personalizado, 4 Cronômetro livre. */
+            focusMode?: number;
+            /** @description Minutos do modo Personalizado. */
+            focusMin?: number;
+            shortBreakMin?: number;
+            longBreakMin?: number;
+            /** @description Sessões completas até a pausa longa. */
+            longBreakEvery?: number;
+            /** @description Tempo disponível por dia, em minutos (0 = não informado). */
+            availableMin?: number;
+            /** @description Meta diária de foco, em minutos (0 = sem meta). */
+            dailyGoalMin?: number;
+            /** @description Dias de descanso planejados (0 = domingo … 6 = sábado). */
+            restDays?: number[];
+            /** @description Primeiro dia da semana (0 = domingo … 6 = sábado). */
+            weekStart?: number;
         };
         CategoryResponse: {
             id: number;
@@ -509,6 +673,123 @@ export interface components {
             /** @enum {string} */
             direction: "up" | "down";
         };
+        ActiveRunResponse: {
+            questId: number;
+            /** @description Nulo se a quest não existe mais (a tela mostra "Quest removida"). */
+            questTitle: string | null;
+            /** @description Dia da parte atual da sessão. */
+            day: string;
+            mode: number;
+            isBreak: boolean;
+            /** @description 0 = sem limite. */
+            limitSec: number;
+            /** Format: date-time */
+            startedAt: string;
+            /**
+             * Format: date-time
+             * @description Nulo = pausada.
+             */
+            resumedAt: string | null;
+            spentMs: number;
+            pausedMs: number;
+            pauses: number;
+            /** Format: date-time */
+            pausedAt: string | null;
+            /** @description Tempo já gravado em partes anteriores (troca de quest, virada do dia). */
+            offsetSec: number;
+            /** Format: date-time */
+            checkpointAt: string;
+            /** @description Tempo contado até `serverTime`, em segundos (com as partes anteriores). */
+            elapsedSec: number;
+        };
+        FinishedRunResponse: {
+            questId: number;
+            questTitle: string | null;
+            isBreak: boolean;
+            /** @description Tempo salvo nesta parte, em segundos. */
+            effectiveSec: number;
+            /** @description Encerrada pelo relógio, no limite (não interrompida). */
+            completed: boolean;
+        };
+        FocusStateResponse: {
+            run: components["schemas"]["ActiveRunResponse"] | null;
+            /** @description Ciclos completos desde a última pausa longa (hoje). */
+            cycle: number;
+            /** @description Modo padrão (o último escolhido). */
+            mode: number;
+            /** Format: date-time */
+            serverTime: string;
+            /** @description Preenchido quando a operação encerrou a sessão. */
+            finished: components["schemas"]["FinishedRunResponse"] | null;
+        };
+        StartRunDto: {
+            /** @description Quest da sessão (pendente de hoje). */
+            questId: number;
+            /** @description 0 Clássico, 1 Deep Work, 2 Imersão, 3 Personalizado, 4 Cronômetro livre. */
+            mode: number;
+            /** @description Intervalo (não gera tempo produtivo). */
+            isBreak?: boolean;
+        };
+        PauseRunDto: {
+            /**
+             * @description Recuperação ao abrir o app: pausa contando só até o último checkpoint confirmado
+             *     (o tempo fora do app não entra). Se o limite já foi atingido, encerra como concluída (B8).
+             */
+            recover?: boolean;
+        };
+        SwitchRunDto: {
+            /** @description Nova quest (pendente de hoje). */
+            questId: number;
+        };
+        FinishRunDto: {
+            /** @description O relógio atingiu o limite (fim do ciclo). */
+            auto?: boolean;
+        };
+        FocusSessionResponse: {
+            id: number;
+            /** @description Nulo se a quest não existe mais (a tela mostra "Quest removida"). */
+            questId: number | null;
+            questTitle: string | null;
+            day: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** @description Início e fim no fuso do jogador (`HH:MM`). */
+            startTime: string;
+            endTime: string;
+            plannedSec: number;
+            effectiveSec: number;
+            pausedSec: number;
+            pauses: number;
+            manual: boolean;
+            interrupted: boolean;
+            note: string;
+            categoryId: number | null;
+            typeId: number | null;
+        };
+        ManualSessionDto: {
+            questId: number;
+            /** @description Dia do registro (`YYYY-MM-DD`, até hoje). */
+            day: string;
+            /** @description Duração em minutos (1 a 1.440). */
+            minutes: number;
+            /** @description Início `HH:MM`; sem início, encaixa no primeiro horário livre a partir das 07:00. */
+            start?: string | null;
+            note?: string;
+            /** @description Correção da sessão recuperada: o registro manual substitui o cronômetro em curso. */
+            replaceRun?: boolean;
+        };
+        UpdateSessionDto: {
+            questId?: number;
+            /** @description Dia do registro (`YYYY-MM-DD`, até hoje). */
+            day?: string;
+            /** @description Duração em minutos (1 a 1.440). */
+            minutes?: number;
+            /** @description Início `HH:MM`; sem início, encaixa no primeiro horário livre a partir das 07:00. */
+            start?: string | null;
+            note?: string;
+        };
         NextRankResponse: {
             /** @description Letra do próximo Rank. */
             name: string;
@@ -657,6 +938,11 @@ export interface operations {
                 day?: string;
                 /** @description `true` lista as quests sem data. */
                 undated?: boolean;
+                /**
+                 * @description `true` lista as quests abertas (não concluídas nem canceladas) com data até hoje ou sem data,
+                 *     da mais recente para a mais antiga (para registrar tempo manual).
+                 */
+                open?: boolean;
             };
             header?: never;
             path?: never;
@@ -952,6 +1238,282 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    FocusController_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartRunDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FocusController_pause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PauseRunDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_extend: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_switchQuest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwitchRunDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishRunDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_checkpoint: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusStateResponse"];
+                };
+            };
+        };
+    };
+    FocusController_listSessions: {
+        parameters: {
+            query?: {
+                /** @description Sessões de um dia (`YYYY-MM-DD`). */
+                day?: string;
+                /** @description Sessões de uma quest. */
+                questId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"][];
+                };
+            };
+        };
+    };
+    FocusController_createSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualSessionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+        };
+    };
+    FocusController_removeSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FocusController_updateSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSessionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusSessionResponse"];
+                };
             };
         };
     };

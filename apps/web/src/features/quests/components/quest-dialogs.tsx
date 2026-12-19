@@ -19,6 +19,8 @@ import {
 } from '@/components/aether/primitives';
 import { useAetherUi } from '@/components/aether/ui-provider';
 import { useCatalog, usePlayer } from '@/features/player/hooks';
+import type { FocusSession } from '@/features/focus/api';
+import { QuestSessions } from '@/features/focus/components/sessions';
 import { getErrorMessage } from '@/lib/errors';
 import type { Quest } from '../api';
 import { attributeLabel, seconds, STATUS_LABELS } from '../format';
@@ -40,9 +42,16 @@ import {
 import { AttrChip } from './attr-chip';
 import { QuestEditor } from './quest-editor';
 
+/** Ações do foco usadas pelos detalhes da quest (tempo manual e registros de foco). */
+export interface QuestFocusActions {
+  openManual: (options: { questId?: number }) => void;
+  openSession: (session: FocusSession) => void;
+}
+
 export interface QuestDialogsOptions {
   /** Depois de salvar uma quest, a tela vai para o dia dela. */
   onSaved?: (quest: Quest) => void;
+  focus?: QuestFocusActions;
 }
 
 const DROPPED = 'o dia já tinha 3 prioridades, esta ficou sem prioridade';
@@ -60,6 +69,8 @@ export interface QuestActions {
   toggleDone: (quest: Quest) => Promise<void>;
   reopenQuest: (quest: Quest) => Promise<boolean>;
   prioritize: (quest: Quest) => Promise<boolean>;
+  openManual: (quest: Quest) => void;
+  openSession: (session: FocusSession) => void;
 }
 
 export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions {
@@ -177,6 +188,8 @@ export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions
     toggleDone,
     reopenQuest,
     prioritize,
+    openManual: (quest) => latest.current.focus?.openManual({ questId: quest.id }),
+    openSession: (session) => latest.current.focus?.openSession(session),
   };
   return api;
 }
@@ -254,7 +267,7 @@ function QuestDetailBody({ id, actions }: { id: number; actions: QuestActions })
           </Primary>
         )}
         <Minor onClick={() => actions.openEditor(quest)}>Editar</Minor>
-        {/* Etapa 4: botão "Tempo manual". */}
+        <Minor onClick={() => actions.openManual(quest)}>Tempo manual</Minor>
       </Buttons>
       <Buttons>
         {!done && !quest.cancelled && (
@@ -362,6 +375,7 @@ function QuestDetailBody({ id, actions }: { id: number; actions: QuestActions })
         )}
         {quest.doneOn && <Line label="Concluída" value={fmt(quest.doneOn, true)} />}
       </Fold>
+      <QuestSessions questId={quest.id} onOpen={actions.openSession} />
     </>
   );
 }

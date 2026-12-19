@@ -1,13 +1,15 @@
 'use client';
 
 /**
- * Boas-vindas com a contagem real de missões de hoje e, depois delas, o "Primeiro acesso".
+ * Boas-vindas com a contagem real de missões de hoje e, depois delas, o "Primeiro acesso" ou a
+ * "Sessão recuperada" do foco.
  * Fica no layout: o aviso aparece a cada abertura da página e não reaparece ao trocar de tela.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Welcome } from '@/components/aether/welcome';
 import { Buttons, Field, Minor, Primary } from '@/components/aether/primitives';
 import { useAetherUi } from '@/components/aether/ui-provider';
+import { useFocus } from '@/features/focus/components/focus-provider';
 import { usePlayer, useUpdatePlayer } from '@/features/player/hooks';
 import { useQuests } from '@/features/quests/hooks';
 import { getErrorMessage } from '@/lib/errors';
@@ -46,6 +48,7 @@ function FirstAccessBody({
 
 export function WelcomeGate() {
   const ui = useAetherUi();
+  const focus = useFocus();
   const player = usePlayer();
   const update = useUpdatePlayer();
   const today = player.data?.today;
@@ -87,11 +90,14 @@ export function WelcomeGate() {
   }, [ui, update]);
 
   // `onClose` roda dentro da troca de estado do diálogo: abre o próximo só depois.
+  // Primeiro acesso, ou então a sessão de foco recuperada.
+  const { afterWelcome: focusAfterWelcome } = focus.actions;
   const afterWelcome = useCallback(() => {
     setTimeout(() => {
       if (!onboarded.current) openFirstAccess();
+      else focusAfterWelcome();
     }, 0);
-  }, [openFirstAccess]);
+  }, [openFirstAccess, focusAfterWelcome]);
 
   return <Welcome pending={pending} onDismiss={afterWelcome} />;
 }

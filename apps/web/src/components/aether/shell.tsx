@@ -10,7 +10,11 @@ import { IconButton } from './primitives';
 import { AetherUiProvider, useAetherUi } from './ui-provider';
 import { Waves } from './waves';
 
-function ShellFrame({ children }: { children: ReactNode }) {
+/**
+ * Casca sem o provider de interface (para quem precisa envolver a casca com outro provider que usa
+ * `useAetherUi`, como o cronômetro de foco). `tools` substitui as ferramentas do cabeçalho.
+ */
+export function AetherFrame({ children, tools }: { children: ReactNode; tools?: ReactNode }) {
   const { flags, emit, openDialog } = useAetherUi();
   // Ferramentas provisórias: as etapas de Configurações e Sons trocam estes diálogos pelos painéis reais.
   const settings = (title: string) => openDialog({ title, body: <p>Disponível em breve.</p> });
@@ -22,10 +26,16 @@ function ShellFrame({ children }: { children: ReactNode }) {
       <Header
         onNavigate={() => emit('navigate')}
         tools={
-          <>
-            <IconButton icon="sound" tip="Sons" onClick={() => settings('Sons')} />
-            <IconButton icon="cog" tip="Configurações" onClick={() => settings('Configurações')} />
-          </>
+          tools ?? (
+            <>
+              <IconButton icon="sound" tip="Sons" onClick={() => settings('Sons')} />
+              <IconButton
+                icon="cog"
+                tip="Configurações"
+                onClick={() => settings('Configurações')}
+              />
+            </>
+          )
         }
       />
       <div className="wrap" id="app" tabIndex={-1}>
@@ -38,7 +48,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
 export function AetherShell({ children }: { children: ReactNode }) {
   return (
     <AetherUiProvider>
-      <ShellFrame>{children}</ShellFrame>
+      <AetherFrame>{children}</AetherFrame>
     </AetherUiProvider>
   );
 }

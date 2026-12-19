@@ -2,6 +2,8 @@
 
 import { add, dow, dur, fmt, WEEKDAYS } from '@aether/domain';
 import { Icon } from '@/components/aether/icons';
+import { DailyClock, FocusPanel, useLiveQuest } from '@/features/focus/components/focus-panel';
+import { useFocus } from '@/features/focus/components/focus-provider';
 import {
   Btn,
   Empty,
@@ -18,7 +20,6 @@ import { useAetherUi } from '@/components/aether/ui-provider';
 import type { DayKey, Quest } from '@/features/quests/api';
 import { QuestRow } from '@/features/quests/components/quest-row';
 import { useQuestActions } from '@/features/quests/components/quest-dialogs';
-import { seconds } from '@/features/quests/format';
 import { useDaySummary, useQuests } from '@/features/quests/hooks';
 import { getErrorMessage } from '@/lib/errors';
 import { CalendarMenu } from '../components/calendar-menu';
@@ -34,13 +35,19 @@ function dayTitle(view: DayKey, today: string, tomorrow: string): string {
 
 export function TodayPage() {
   const ui = useAetherUi();
+  const focus = useFocus();
+  const live = useLiveQuest();
   const today = useToday();
   const { view, choose, tomorrow } = useView(today);
   const quests = useQuests(view);
   const summary = useDaySummary(view);
   const actions = useQuestActions({
     onSaved: (saved) => view !== saved.date && choose(saved.date),
+    focus: focus.actions,
   });
+
+  // Modo reduzido: só o painel do foco (como a V8).
+  if (focus.compact) return <FocusPanel />;
 
   if (!today || !tomorrow || view === undefined || quests.isPending || summary.isPending) {
     return (
@@ -100,6 +107,12 @@ export function TodayPage() {
             onReopen={(q) => void actions.reopenQuest(q)}
             onPrioritize={(q) => void actions.prioritize(q)}
             onOpen={(q) => actions.openDetail(q.id)}
+            live={live.questId === quest.id ? (live.paused ? 'paused' : 'focus') : null}
+            onFocus={
+              quest.date === today
+                ? (q) => focus.actions.selectTask({ id: q.id, title: q.title }, true)
+                : undefined
+            }
           />
         ))}
       </>
@@ -162,12 +175,7 @@ export function TodayPage() {
       {view && (
         <Metrics
           items={[
-            [
-              'Foco',
-              <span key="clock" id="dailyClock">
-                {seconds(data.focusSeconds)}
-              </span>,
-            ],
+            ['Foco', <DailyClock key="clock" day={view} recorded={data.focusSeconds} />],
             ['Quests', `${data.questsDone} / ${data.questsTotal}`],
             ['Prioridades', `${data.prioritiesDone} / ${data.prioritiesTotal}`],
             ['XP do dia', `+${data.xp}`],
@@ -214,7 +222,7 @@ export function TodayPage() {
           </Row>
         </Panel>
         <aside>
-          {/* Etapa 4: painel "Modo foco". */}
+          <FocusPanel />
           <Panel>
             <Row>
               <div>
