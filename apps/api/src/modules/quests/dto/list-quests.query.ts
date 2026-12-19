@@ -13,4 +13,13 @@ export class ListQuestsQuery {
   @Transform(({ value }) => value === true || value === 'true')
   @IsBoolean()
   undated?: boolean;
+
+  /**
+   * `true` lista as quests abertas (não concluídas nem canceladas) com data até hoje ou sem data,
+   * da mais recente para a mais antiga (para registrar tempo manual).
+   */
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  open?: boolean;
 }

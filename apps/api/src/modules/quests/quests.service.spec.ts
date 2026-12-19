@@ -38,6 +38,7 @@ function row(partial: Partial<QuestRow> = {}): QuestRow {
     category: null,
     type: null,
     moves: [],
+    sessions: [],
     ...partial,
   };
 }
@@ -454,6 +455,16 @@ describe('QuestsService', () => {
   });
 
   describe('list', () => {
+    it('lists the open quests until today (manual time)', async () => {
+      (repo as unknown as { listOpenUntil: ReturnType<typeof vi.fn> }).listOpenUntil = vi
+        .fn()
+        .mockResolvedValue([row({ id: 3 })]);
+      expect(await service.list({ open: true })).toEqual([expect.objectContaining({ id: 3 })]);
+      await expect(service.list({ open: true, undated: true })).rejects.toMatchObject({
+        code: 'QUEST_DAY_REQUIRED',
+      });
+    });
+
     it('requires a day or the undated flag, but not both', async () => {
       await expect(service.list({})).rejects.toMatchObject({ code: 'QUEST_DAY_REQUIRED' });
       await expect(service.list({ day: TODAY, undated: true })).rejects.toMatchObject({
@@ -630,5 +641,40 @@ describe('QuestsService', () => {
       await service.list({ day: TOMORROW });
       expect(series.materializeDay).toHaveBeenCalledWith(TOMORROW);
     });
+  });
+
+  describe('focus in progress (rule 9)', () => {
+    it('closes the session time before completing, cancelling or removing the quest', async () => {
+      const calls: string[] = [];
+      service.onClosing(async (id, reason) => {
+        calls.push(`${reason}:${id}`);
+      });
+      repo.findById.mockResolvedValue(row());
+      await service.complete(1);
+      await service.cancel(1);
+      await service.remove(1);
+      expect(calls).toEqual(['close:1', 'close:1', 'close:1']);
+    });
+
+    it('a refusal while moving keeps the quest where it was', async () => {
+      service.onClosing(async (_id, reason) => {
+        if (reason === 'move') throw new Error('QUEST_IN_FOCUS');
+      });
+      repo.findById.mockResolvedValue(row());
+      await expect(service.move(1, { date: TOMORROW })).rejects.toThrow('QUEST_IN_FOCUS');
+      await expect(service.update(1, { date: TOMORROW })).rejects.toThrow('QUEST_IN_FOCUS');
+      expect(repo.update).not.toHaveBeenCalled();
+    });
+  });
+
+  it('the first activity freezes the XP base and fixes the day plan', async () => {
+    repo.findById.mockResolvedValue(row({ estimateMin: 60 }));
+    (repo as unknown as { freezeXpBase: ReturnType<typeof vi.fn> }).freezeXpBase = vi.fn();
+    repo.priorityIds.mockResolvedValue([4]);
+    await service.markActivity(1, TODAY);
+    expect(
+      (repo as unknown as { freezeXpBase: ReturnType<typeof vi.fn> }).freezeXpBase,
+    ).toHaveBeenCalledWith(1, expect.any(Number), undefined);
+    expect(plans.lock).toHaveBeenCalledWith(TODAY, [4], undefined);
   });
 });

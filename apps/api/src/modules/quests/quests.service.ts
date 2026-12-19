@@ -28,6 +28,16 @@ import { QuestsRepository, type QuestRow } from './quests.repository.js';
 
 export { MAX_PRIORITIES };
 
+/**
+ * Por que a quest está saindo do plano:
+ * - `close`: concluir, cancelar ou excluir (o foco em curso nela é encerrado e o tempo salvo antes);
+ * - `move`: mudar a data ou pular a ocorrência (recusado enquanto ela estiver em foco).
+ */
+export type QuestClosing = 'close' | 'move';
+
+/** Registrado por outro módulo (o foco) para agir antes de a quest sair do plano. */
+export type QuestClosingHandler = (questId: number, reason: QuestClosing) => Promise<void>;
+
 /** Modelo da série a partir do estado final da quest. */
 function modelOf(row: QuestRow): SeriesModel {
   return {
@@ -45,6 +55,8 @@ function modelOf(row: QuestRow): SeriesModel {
 
 @Injectable()
 export class QuestsService {
+  private readonly closingHandlers: QuestClosingHandler[] = [];
+
   constructor(
     private readonly quests: QuestsRepository,
     private readonly catalog: CatalogService,
@@ -54,8 +66,21 @@ export class QuestsService {
     private readonly series: SeriesService,
   ) {}
 
+  /**
+   * O módulo de foco depende deste; para não criar dependência circular, ele se registra aqui
+   * (ex.: fechar a sessão em curso antes de concluir a quest).
+   */
+  onClosing(handler: QuestClosingHandler): void {
+    this.closingHandlers.push(handler);
+  }
+
   async list(query: ListQuestsQuery): Promise<QuestResponse[]> {
-    if (query.day && query.undated) throw new ValidationError('QUEST_DAY_REQUIRED');
+    if ([query.day, query.undated, query.open].filter(Boolean).length > 1) {
+      throw new ValidationError('QUEST_DAY_REQUIRED');
+    }
+    if (query.open) {
+      return (await this.quests.listOpenUntil(this.clock.today())).map((row) => toResponse(row));
+    }
     if (query.day) {
       this.ensureValidDate(query.day);
       await this.series.materializeDay(query.day);
@@ -159,6 +184,7 @@ export class QuestsService {
     }
     if (deliveryChanges) data.delivery = dto.delivery;
     if (newDate) this.ensureValidDate(newDate);
+    if (dateChanges) await this.closing(quest.id, 'move');
 
     // Recorrência: numa ocorrência só vale "esta e as futuras" (ou tornar avulsa em recorrente).
     const scope = dto.scope ?? 'single';
@@ -254,6 +280,8 @@ export class QuestsService {
     const quest = await this.findExisting(id);
     if (quest.doneOn) throw new ConflictError('QUEST_ALREADY_DONE');
     if (quest.cancelled) throw new BusinessRuleError('QUEST_CANCELLED');
+    // Concluir durante o foco fecha antes o tempo da sessão.
+    await this.closing(quest.id, 'close');
     const today = this.clock.today();
     let priorityDropped = false;
 
@@ -320,6 +348,7 @@ export class QuestsService {
     const quest = await this.findExisting(id);
     if (quest.doneOn) throw new BusinessRuleError('QUEST_DONE_LOCKED');
     if (quest.cancelled) throw new ConflictError('QUEST_ALREADY_CANCELLED');
+    await this.closing(quest.id, 'close');
     return toResponse(await this.quests.update(id, { cancelled: true }));
   }
 
@@ -340,6 +369,7 @@ export class QuestsService {
     if (quest.cancelled) throw new BusinessRuleError('QUEST_CANCELLED');
     if (dto.date) this.ensureValidDate(dto.date);
     if (dto.date === quest.date) throw new BusinessRuleError('QUEST_SAME_DATE');
+    await this.closing(quest.id, 'move');
     if (dto.reasonId != null && !(await this.catalog.reasonExists(dto.reasonId))) {
       throw new NotFoundError('QUEST_REASON_NOT_FOUND');
     }
@@ -408,6 +438,7 @@ export class QuestsService {
     if (quest.seriesId === null || !quest.occasion)
       throw new BusinessRuleError('QUEST_NOT_RECURRING');
     if (quest.doneOn) throw new BusinessRuleError('QUEST_DONE_LOCKED');
+    await this.closing(quest.id, 'move');
     const { seriesId, occasion } = { seriesId: quest.seriesId, occasion: quest.occasion };
     await this.transactions.run(async (tx) => {
       await this.series.skipDay(seriesId, occasion, tx);
@@ -429,6 +460,7 @@ export class QuestsService {
   /** Exclusão lógica: a quest some das listas, mas continua no banco. */
   async remove(id: number): Promise<void> {
     await this.findExisting(id);
+    await this.closing(id, 'close');
     await this.quests.update(id, { removedAt: this.clock.now() });
   }
 
@@ -443,7 +475,29 @@ export class QuestsService {
     return rows.map((row) => toResponse(row));
   }
 
+  /** A quest (não removida) ou nulo. */
+  async find(id: number): Promise<QuestResponse | null> {
+    const row = await this.quests.findById(id);
+    return row ? toResponse(row) : null;
+  }
+
+  /**
+   * Primeira atividade numa quest (foco ou tempo registrado): fixa o plano do dia `day` e congela
+   * a XP base da quest.
+   */
+  async markActivity(id: number, day: string, tx?: Prisma.TransactionClient): Promise<void> {
+    const quest = await this.quests.findById(id, tx);
+    if (quest && quest.xpBase === null) {
+      await this.quests.freezeXpBase(id, xpBase(quest.estimateMin), tx);
+    }
+    await this.plans.lock(day, await this.quests.priorityIds(day, tx), tx);
+  }
+
   // --- regras internas ---
+
+  private async closing(questId: number, reason: QuestClosing): Promise<void> {
+    for (const handler of this.closingHandlers) await handler(questId, reason);
+  }
 
   /** Atributo congelado na conclusão: só no modo automático. */
   private earnedFor(

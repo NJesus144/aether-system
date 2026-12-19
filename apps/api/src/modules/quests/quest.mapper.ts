@@ -87,7 +87,7 @@ export function toResponse(row: QuestRow, priorityDropped = false): QuestRespons
       ? { frequency: row.series.frequency, weekdays: row.series.weekdays }
       : null,
     deferrals: deferrals(fact).length,
-    focusSeconds: 0,
+    focusSeconds: row.sessions.reduce((n, s) => n + s.effectiveSec, 0),
     priorityDropped,
   };
 }

@@ -141,7 +141,10 @@ export class SeriesRepository {
         seriesId,
         occasion,
         doneOn: null,
-        xpBase: null, // sem tempo registrado (a primeira atividade congela o XP base)
+        // sem atividade: a primeira (foco ou tempo) congela o XP base; e sem tempo registrado
+        xpBase: null,
+        sessions: { none: {} },
+        runs: { none: {} },
         removedAt: null,
         ...(exceptQuestId !== undefined && { id: { not: exceptQuestId } }),
       },

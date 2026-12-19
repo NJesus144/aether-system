@@ -14,6 +14,7 @@ import { Injectable } from '@nestjs/common';
 import { ClockService } from '../../common/clock/clock.service.js';
 import { ValidationError } from '../../common/errors/index.js';
 import { DayPlansService } from '../days/day-plans.service.js';
+import { FocusSessionsService } from '../focus/focus-sessions.service.js';
 import { PlayerService } from '../player/player.service.js';
 import type { ProgressResponse } from '../player/dto/progress.response.js';
 import { QuestsService } from '../quests/quests.service.js';
@@ -26,14 +27,16 @@ export class ProgressService {
     private readonly plans: DayPlansService,
     private readonly player: PlayerService,
     private readonly clock: ClockService,
+    private readonly sessions: FocusSessionsService,
   ) {}
 
   /** Calcula XP, nível e Rank a partir dos fatos (o progresso é derivado, nunca gravado). */
   async stats(): Promise<LedgerStats> {
-    const [facts, plans, player] = await Promise.all([
+    const [facts, plans, player, sessions] = await Promise.all([
       this.quests.facts(),
       this.plans.list(),
       this.player.get(),
+      this.sessions.facts(),
     ]);
     const dayPlans: DayPlanFact[] = plans.map((p) => ({
       day: p.day,
@@ -42,7 +45,7 @@ export class ProgressService {
       dailyGoalMin: p.dailyGoalMin,
     }));
     return ledger(
-      { quests: facts, sessions: [], dayPlans, reviews: [], goals: [], achievements: [] },
+      { quests: facts, sessions, dayPlans, reviews: [], goals: [], achievements: [] },
       { today: this.clock.today(), weekStart: player.weekStart },
     );
   }
@@ -72,11 +75,12 @@ export class ProgressService {
   async summary(dayParam: string): Promise<DaySummaryResponse> {
     const day = dayParam === 'undated' ? null : dayParam;
     if (day !== null && !isValidDate(day)) throw new ValidationError('QUEST_DATE_INVALID');
-    const [quests, plan, player, stats] = await Promise.all([
+    const [quests, plan, player, stats, focusSeconds] = await Promise.all([
       this.quests.listForDay(day),
       day ? this.plans.find(day) : Promise.resolve(null),
       this.player.get(),
       this.stats(),
+      day ? this.sessions.sumDay(day) : Promise.resolve(0),
     ]);
     const valid = quests.filter((q) => !q.cancelled);
     const current = valid.filter((q) => q.priority);
@@ -86,7 +90,8 @@ export class ProgressService {
     const dailyGoalMin = plan?.dailyGoalMin ?? player.dailyGoalMin;
     return {
       day,
-      focusSeconds: 0,
+      // sessões do cronômetro e tempo manual do dia
+      focusSeconds,
       questsTotal: valid.length,
       questsDone: valid.filter((q) => q.doneOn).length,
       prioritiesTotal: useOriginal ? originalIds.length : current.length,

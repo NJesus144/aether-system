@@ -2,6 +2,7 @@ import type { QuestFact } from '@aether/domain';
 import type { Mocked } from 'vitest';
 import type { ClockService } from '../../common/clock/clock.service.js';
 import type { DayPlansService } from '../days/day-plans.service.js';
+import type { FocusSessionsService } from '../focus/focus-sessions.service.js';
 import type { PlayerService } from '../player/player.service.js';
 import type { QuestResponse } from '../quests/dto/quest.response.js';
 import type { QuestsService } from '../quests/quests.service.js';
@@ -41,6 +42,7 @@ describe('ProgressService', () => {
   let quests: Mocked<QuestsService>;
   let plans: Mocked<DayPlansService>;
   let player: Mocked<PlayerService>;
+  let sessions: Mocked<FocusSessionsService>;
 
   beforeEach(() => {
     quests = {
@@ -62,7 +64,17 @@ describe('ProgressService', () => {
       }),
       raiseHighest: vi.fn(),
     } as unknown as Mocked<PlayerService>;
-    service = new ProgressService(quests, plans, player, { today: () => TODAY } as ClockService);
+    sessions = {
+      facts: vi.fn().mockResolvedValue([]),
+      sumDay: vi.fn().mockResolvedValue(0),
+    } as unknown as Mocked<FocusSessionsService>;
+    service = new ProgressService(
+      quests,
+      plans,
+      player,
+      { today: () => TODAY } as ClockService,
+      sessions,
+    );
   });
 
   describe('progress', () => {
@@ -97,6 +109,16 @@ describe('ProgressService', () => {
         { day: TODAY, priorityIds: [1], rest: false, dailyGoalMin: 0, availableMin: 0 },
       ]);
       expect((await service.progress()).xpToday).toBe(60);
+    });
+
+    it('focus sessions enter the ledger (a daily goal met makes the day count)', async () => {
+      sessions.facts.mockResolvedValue([{ day: TODAY, seconds: 3600, category: null }]);
+      plans.list.mockResolvedValue([
+        { day: TODAY, priorityIds: [], rest: false, dailyGoalMin: 30, availableMin: 0 },
+      ]);
+      const stats = await service.stats();
+      expect(stats.counts.focusSeconds).toBe(3600);
+      expect(stats.activeDays).toContain(TODAY);
     });
 
     it('a removed quest stops counting (it is not part of the facts)', async () => {
@@ -178,6 +200,12 @@ describe('ProgressService', () => {
         planLocked: true,
         originalPriorities: 0,
       });
+    });
+
+    it('sums the recorded focus time of the day (timer and manual)', async () => {
+      sessions.sumDay.mockResolvedValue(1800);
+      expect(await service.summary(TODAY)).toMatchObject({ focusSeconds: 1800 });
+      expect(sessions.sumDay).toHaveBeenCalledWith(TODAY);
     });
 
     it('asks for a priority or focus goal when the day has none', async () => {

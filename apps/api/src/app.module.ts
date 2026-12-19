@@ -2,10 +2,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env.js';
 import { ClockModule } from './common/clock/clock.module.js';
+import { TestClockModule } from './common/clock/test-clock.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { DaysModule } from './modules/days/days.module.js';
+import { FocusModule } from './modules/focus/focus.module.js';
 import { PlayerModule } from './modules/player/player.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
 import { SeriesModule } from './modules/series/series.module.js';
@@ -22,7 +24,10 @@ import { QuestsModule } from './modules/quests/quests.module.js';
     DaysModule,
     SeriesModule,
     QuestsModule,
+    FocusModule,
     ProgressModule,
+    // Relógio controlado dos testes de tela: nunca fora de NODE_ENV=test.
+    ...(process.env.NODE_ENV === 'test' ? [TestClockModule] : []),
     // features: cada nova feature entra aqui (a skill nb:new-feature faz isso)
   ],
 })

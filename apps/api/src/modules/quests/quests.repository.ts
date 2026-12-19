@@ -27,6 +27,8 @@ const questSelect = {
   category: { select: { name: true, color: true } },
   type: { select: { name: true, position: true } },
   moves: { select: { from: true, to: true, kind: true } },
+  // tempo registrado (sessões de foco e tempo manual)
+  sessions: { select: { effectiveSec: true } },
 } satisfies Prisma.QuestSelect;
 
 export type QuestRow = Prisma.QuestGetPayload<{ select: typeof questSelect }>;
@@ -96,6 +98,20 @@ export class QuestsRepository {
       where: { date: null, ...live },
       select: questSelect,
       orderBy: [...order],
+    });
+  }
+
+  /** Abertas (não concluídas nem canceladas) com data até `today` ou sem data. */
+  listOpenUntil(today: string) {
+    return this.prisma.quest.findMany({
+      where: {
+        ...live,
+        doneOn: null,
+        cancelled: false,
+        OR: [{ date: null }, { date: { lte: today } }],
+      },
+      select: questSelect,
+      orderBy: [{ date: { sort: 'desc', nulls: 'last' } }, ...order],
     });
   }
 
@@ -170,6 +186,14 @@ export class QuestsRepository {
         note: move.note ?? '',
         kind: move.kind,
       },
+    });
+  }
+
+  /** Congela a XP base na primeira atividade (início do foco ou tempo registrado). */
+  async freezeXpBase(id: number, base: number, tx?: Prisma.TransactionClient): Promise<void> {
+    await (tx ?? this.prisma).quest.updateMany({
+      where: { id, xpBase: null },
+      data: { xpBase: base },
     });
   }
 
