@@ -9,13 +9,11 @@ import { Header } from './header';
 import { IconButton } from './primitives';
 import { AetherUiProvider, useAetherUi } from './ui-provider';
 import { Waves } from './waves';
-import { Welcome } from './welcome';
 
 function ShellFrame({ children }: { children: ReactNode }) {
   const { flags, emit, openDialog } = useAetherUi();
   // Ferramentas provisórias: as etapas de Configurações e Sons trocam estes diálogos pelos painéis reais.
-  const settings = (title: string) =>
-    openDialog({ title, body: <p>Disponível em breve.</p> });
+  const settings = (title: string) => openDialog({ title, body: <p>Disponível em breve.</p> });
   return (
     <>
       <div id="shiftEdge" aria-hidden="true" />
@@ -33,8 +31,6 @@ function ShellFrame({ children }: { children: ReactNode }) {
       <div className="wrap" id="app" tabIndex={-1}>
         {children}
       </div>
-      {/* A etapa Hoje passa a contagem real de pendências. */}
-      <Welcome pending={0} />
     </>
   );
 }

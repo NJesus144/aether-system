@@ -1,5 +1,10 @@
-import { Panel } from '@/components/aether/primitives';
+import { Suspense } from 'react';
+import { TodayPage } from '@/features/today/pages/today-page';
 
-export default function TodayPage() {
-  return <Panel title="Missões diárias" icon="quest" />;
+export default function Page() {
+  return (
+    <Suspense>
+      <TodayPage />
+    </Suspense>
+  );
 }
