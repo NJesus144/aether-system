@@ -1,0 +1,11 @@
+// Cópia do estado anterior a cada restauração de backup (B12: só as 3 mais recentes ficam).
+// `data` tem o mesmo formato do arquivo exportado (`{ app, version, exportedAt, data }`).
+model BackupSnapshot {
+  id        Int      @id @default(autoincrement())
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+  @@map("backup_snapshots")
+}

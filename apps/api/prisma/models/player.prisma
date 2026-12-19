@@ -33,6 +33,8 @@ model Player {
   soundPrefs     Json     @default("{}")
   reducedMotion  Boolean  @default(false)
   background     Int      @default(0)
+  // última exportação do backup em JSON (nulo = nunca)
+  lastBackupAt   DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
