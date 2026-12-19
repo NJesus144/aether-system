@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { goalKeys } from '@/features/goals/hooks';
 import { playerKeys } from '@/features/player/hooks';
 import { questKeys } from '@/features/quests/hooks';
 import {
@@ -36,6 +37,7 @@ function useAfterTimeChange() {
       queryClient.invalidateQueries({ queryKey: questKeys.all }),
       queryClient.invalidateQueries({ queryKey: playerKeys.progress() }),
       queryClient.invalidateQueries({ queryKey: focusKeys.all }),
+      queryClient.invalidateQueries({ queryKey: goalKeys.all }),
     ]);
 }
 

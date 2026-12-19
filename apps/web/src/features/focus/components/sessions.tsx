@@ -15,6 +15,26 @@ function kindOf(session: FocusSession): string {
   return session.interrupted ? 'Interrompida' : 'Foco';
 }
 
+/** Linha de um registro (`sessionRow` da V8): quest, dia e tipo de registro, e o tempo. */
+export function SessionRow({
+  session,
+  onOpen,
+}: {
+  session: FocusSession;
+  onOpen: (session: FocusSession) => void;
+}) {
+  return (
+    <Btn className="list" onClick={() => onOpen(session)}>
+      <span>
+        {questName(session.questTitle)}
+        <br />
+        <Mut>{`${fmt(session.day)} · ${kindOf(session)}`}</Mut>
+      </span>
+      <b>{dur(session.effectiveSec)}</b>
+    </Btn>
+  );
+}
+
 /** Dobra "Registros de foco · N" dos detalhes da quest. */
 export function QuestSessions({
   questId,
@@ -29,16 +49,7 @@ export function QuestSessions({
   return (
     <Fold name={`Registros de foco · ${list.length}`}>
       {list.length ? (
-        list.map((session) => (
-          <Btn key={session.id} className="list" onClick={() => onOpen(session)}>
-            <span>
-              {questName(session.questTitle)}
-              <br />
-              <Mut>{`${fmt(session.day)} · ${kindOf(session)}`}</Mut>
-            </span>
-            <b>{dur(session.effectiveSec)}</b>
-          </Btn>
-        ))
+        list.map((session) => <SessionRow key={session.id} session={session} onOpen={onOpen} />)
       ) : (
         <p>{sessions.isPending ? 'Carregando…' : 'Sem sessões.'}</p>
       )}

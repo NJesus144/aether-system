@@ -1,17 +1,21 @@
 'use client';
 
 /**
- * Diálogo de Configurações (`settings` de preferences.js da V8). Nasce na etapa 4 com a aba Foco;
- * Visual, Sons, Categorias, Metas, Outros e Backup chegam nas etapas 6, 11 e 12.
+ * Diálogo de Configurações (`settings` de preferences.js da V8). Abas Foco (etapa 4) e Categorias,
+ * Metas e Outros (etapa 6); Visual, Sons e Backup chegam nas etapas 11 e 12.
  */
 import { WEEKDAYS } from '@aether/domain';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Buttons, Field, Fields, Tabs } from '@/components/aether/primitives';
 import { useAetherUi } from '@/components/aether/ui-provider';
+import { GoalsTab } from '@/features/goals/components/goals-tab';
+import { goalKeys } from '@/features/goals/hooks';
+import { type FocusSession } from '@/features/focus/api';
 import { type Player } from '@/features/player/api';
-import { usePlayer, useUpdatePlayer } from '@/features/player/hooks';
+import { playerKeys, usePlayer, useUpdatePlayer } from '@/features/player/hooks';
 import {
   focusSettingsSchema,
   SETTINGS_INVALID,
@@ -19,6 +23,8 @@ import {
 } from '@/features/focus/schema';
 import { MODE_NAMES } from '@/features/focus/format';
 import { getErrorMessage } from '@/lib/errors';
+import { CategoriesTab } from './categories-tab';
+import { OthersTab } from './others-tab';
 
 /** Abas na ordem da V8 (Sons fica entre Visual e Categorias). */
 const TABS = ['Foco', 'Visual', 'Sons', 'Categorias', 'Metas', 'Outros', 'Backup'] as const;
@@ -32,22 +38,54 @@ const NUMBER_FIELDS = [
   ['dailyGoalMin', 'Meta de foco diária · min', 0],
 ] as const;
 
-export function openSettings(ui: ReturnType<typeof useAetherUi>, tab = 0): void {
-  ui.openDialog({ title: 'Configurações', wide: true, body: <SettingsBody initialTab={tab} /> });
+/** Índices das abas (a ordem de exibição de `TABS`). */
+export const SETTINGS_TAB = { focus: 0, categories: 3, goals: 4, others: 5 } as const;
+
+export interface SettingsOptions {
+  /** Abre o registro de foco (só existe dentro do FocusProvider): histórico das categorias. */
+  openSession?: (session: FocusSession) => void;
 }
 
-function SettingsBody({ initialTab }: { initialTab: number }) {
+type Ui = ReturnType<typeof useAetherUi>;
+
+export function openSettings(ui: Ui, tab = 0, options: SettingsOptions = {}): void {
+  ui.openDialog({
+    title: 'Configurações',
+    wide: true,
+    body: <SettingsBody ui={ui} initialTab={tab} options={options} />,
+  });
+}
+
+function SettingsBody({
+  ui,
+  initialTab,
+  options,
+}: {
+  ui: Ui;
+  initialTab: number;
+  options: SettingsOptions;
+}) {
   const [tab, setTab] = useState(initialTab);
   const player = usePlayer();
+  // Os diálogos de edição voltam para a aba de onde saíram.
+  const backTo = (index: number) => () => openSettings(ui, index, options);
   return (
     <>
       <Tabs labels={TABS} current={tab} onChange={setTab} />
-      {tab === 0 ? (
+      {tab === SETTINGS_TAB.focus ? (
         player.data ? (
           <FocusSettings player={player.data} />
         ) : (
           <p>{player.isError ? getErrorMessage(player.error) : 'Carregando…'}</p>
         )
+      ) : tab === SETTINGS_TAB.categories ? (
+        <CategoriesTab
+          nav={{ back: backTo(SETTINGS_TAB.categories), openSession: options.openSession }}
+        />
+      ) : tab === SETTINGS_TAB.goals ? (
+        <GoalsTab back={backTo(SETTINGS_TAB.goals)} />
+      ) : tab === SETTINGS_TAB.others ? (
+        <OthersTab back={backTo(SETTINGS_TAB.others)} />
       ) : (
         <p>Disponível em breve.</p>
       )}
@@ -58,6 +96,7 @@ function SettingsBody({ initialTab }: { initialTab: number }) {
 function FocusSettings({ player }: { player: Player }) {
   const ui = useAetherUi();
   const update = useUpdatePlayer();
+  const queryClient = useQueryClient();
   const { register, handleSubmit } = useForm<FocusSettingsValues>({
     resolver: zodResolver(focusSettingsSchema),
     defaultValues: {
@@ -87,6 +126,11 @@ function FocusSettings({ player }: { player: Player }) {
         weekStart: Number(form.weekStart),
         restDays: form.restDays.map(Number),
       });
+      // Mudar o início da semana realinha as metas (e o bônus delas no XP).
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: goalKeys.all }),
+        queryClient.invalidateQueries({ queryKey: playerKeys.progress() }),
+      ]);
       ui.closeDialog();
       ui.toast('Preferências salvas');
     } catch (error) {

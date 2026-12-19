@@ -52,6 +52,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CategoriesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["CategoriesController_update"];
+        trace?: never;
+    };
+    "/api/categories/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CategoriesController_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/categories/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CategoriesController_unarchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/activity-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivityTypesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/activity-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ActivityTypesController_update"];
+        trace?: never;
+    };
+    "/api/activity-types/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivityTypesController_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/activity-types/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivityTypesController_unarchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/impediment-reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ImpedimentReasonsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/impediment-reasons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ImpedimentReasonsController_update"];
+        trace?: never;
+    };
+    "/api/impediment-reasons/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ImpedimentReasonsController_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/impediment-reasons/{id}/unarchive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ImpedimentReasonsController_unarchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/quests": {
         parameters: {
             query?: never;
@@ -376,6 +568,70 @@ export interface paths {
         patch: operations["FocusController_updateSession"];
         trace?: never;
     };
+    "/api/goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GoalsController_list"];
+        put?: never;
+        post: operations["GoalsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GoalsController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/goals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["GoalsController_update"];
+        trace?: never;
+    };
+    "/api/goals/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GoalsController_deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/player/progress": {
         parameters: {
             query?: never;
@@ -485,7 +741,8 @@ export interface components {
             /** @description Primeiro dia da semana (0 = domingo … 6 = sábado). */
             weekStart?: number;
         };
-        CategoryResponse: {
+        CatalogCategoryResponse: {
+            focusSeconds: number;
             id: number;
             name: string;
             /** @description Cor `#rrggbb`. */
@@ -508,9 +765,45 @@ export interface components {
             position: number;
         };
         CatalogResponse: {
-            categories: components["schemas"]["CategoryResponse"][];
+            categories: components["schemas"]["CatalogCategoryResponse"][];
             types: components["schemas"]["ActivityTypeResponse"][];
             reasons: components["schemas"]["ImpedimentReasonResponse"][];
+        };
+        CreateCategoryDto: {
+            /** @description Nome (1 a 40 caracteres), único entre as categorias ativas. */
+            name: string;
+            /** @description Cor `#rrggbb`. */
+            color: string;
+            /**
+             * @description Ícone do Aether: skill, book, cloud, heart, flag, code, star, bag, home ou FE.
+             * @enum {string}
+             */
+            icon: "skill" | "book" | "cloud" | "heart" | "flag" | "code" | "star" | "bag" | "home" | "FE";
+        };
+        CategoryResponse: {
+            id: number;
+            name: string;
+            /** @description Cor `#rrggbb`. */
+            color: string;
+            /** @description Nome de um ícone do Aether. */
+            icon: string;
+            archived: boolean;
+            position: number;
+        };
+        UpdateCategoryDto: {
+            /** @description Nome (1 a 40 caracteres), único entre as categorias ativas. */
+            name: string;
+            /** @description Cor `#rrggbb`. */
+            color: string;
+            /**
+             * @description Ícone do Aether: skill, book, cloud, heart, flag, code, star, bag, home ou FE.
+             * @enum {string}
+             */
+            icon: "skill" | "book" | "cloud" | "heart" | "flag" | "code" | "star" | "bag" | "home" | "FE";
+        };
+        DictionaryItemDto: {
+            /** @description Nome (1 a 40 caracteres), único entre os ativos. */
+            name: string;
         };
         RecurrenceResponse: {
             frequency: string;
@@ -806,6 +1099,72 @@ export interface components {
             start?: string | null;
             note?: string;
         };
+        GoalResponse: {
+            id: number;
+            categoryId: number;
+            categoryName: string;
+            /** @description Meta por semana, em minutos. */
+            minutes: number;
+            /** @description Primeiro dia da semana em que a meta começa. */
+            startWeek: string;
+            repeat: boolean;
+            /** @description Semana a partir da qual a meta deixa de valer; nulo = sem fim. */
+            endWeek: string | null;
+            /**
+             * @description `active` vale na semana atual, `scheduled` começa depois, `inactive` já terminou.
+             * @enum {string}
+             */
+            status: "active" | "scheduled" | "inactive";
+            /** @description Semana (primeiro dia) a que `seconds` e `percent` se referem. */
+            week: string;
+            /** @description A meta vale nessa semana. */
+            activeInWeek: boolean;
+            /** @description Tempo de foco da categoria na semana, em segundos. */
+            seconds: number;
+            percent: number;
+            met: boolean;
+        };
+        CreateGoalDto: {
+            categoryId: number;
+            /** @description Meta em minutos por semana (30 a 10.080). */
+            minutes: number;
+            /** @description Qualquer dia da semana de início (hoje ou depois). */
+            week: string;
+            /** @description Vale toda semana a partir do início; falso = só aquela semana. */
+            repeat: boolean;
+        };
+        GoalWeekResponse: {
+            week: string;
+            seconds: number;
+            percent: number;
+            met: boolean;
+        };
+        GoalVersionResponse: {
+            id: number;
+            minutes: number;
+            startWeek: string;
+            endWeek: string | null;
+            repeat: boolean;
+            /** @enum {string} */
+            status: "active" | "scheduled" | "inactive";
+            /** @description É a meta cujo histórico está aberto. */
+            current: boolean;
+        };
+        GoalHistoryResponse: {
+            goal: components["schemas"]["GoalResponse"];
+            /** @description Semanas em que a meta foi atingida. */
+            hits: number;
+            /** @description Semana a semana, da mais recente para a mais antiga, avaliadas pela meta que valia. */
+            weeks: components["schemas"]["GoalWeekResponse"][];
+            /** @description Todas as versões da meta desta categoria (editar encerra uma e cria outra). */
+            versions: components["schemas"]["GoalVersionResponse"][];
+        };
+        UpdateGoalDto: {
+            minutes: number;
+            repeat: boolean;
+            /** @description Semana em que a nova versão começa (padrão: a semana atual). */
+            week?: string;
+        };
         NextRankResponse: {
             /** @description Letra do próximo Rank. */
             name: string;
@@ -1012,6 +1371,276 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CatalogResponse"];
+                };
+            };
+        };
+    };
+    CategoriesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCategoryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+        };
+    };
+    CategoriesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+        };
+    };
+    CategoriesController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+        };
+    };
+    CategoriesController_unarchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryResponse"];
+                };
+            };
+        };
+    };
+    ActivityTypesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DictionaryItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityTypeResponse"];
+                };
+            };
+        };
+    };
+    ActivityTypesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DictionaryItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityTypeResponse"];
+                };
+            };
+        };
+    };
+    ActivityTypesController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityTypeResponse"];
+                };
+            };
+        };
+    };
+    ActivityTypesController_unarchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityTypeResponse"];
+                };
+            };
+        };
+    };
+    ImpedimentReasonsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DictionaryItemDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpedimentReasonResponse"];
+                };
+            };
+        };
+    };
+    ImpedimentReasonsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DictionaryItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpedimentReasonResponse"];
+                };
+            };
+        };
+    };
+    ImpedimentReasonsController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpedimentReasonResponse"];
+                };
+            };
+        };
+    };
+    ImpedimentReasonsController_unarchive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpedimentReasonResponse"];
                 };
             };
         };
@@ -1518,6 +2147,8 @@ export interface operations {
                 day?: string;
                 /** @description Sessões de uma quest. */
                 questId?: number;
+                /** @description Sessões de uma categoria (o histórico dela em Configurações). */
+                categoryId?: number;
             };
             header?: never;
             path?: never;
@@ -1598,6 +2229,118 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FocusSessionResponse"];
+                };
+            };
+        };
+    };
+    GoalsController_list: {
+        parameters: {
+            query?: {
+                /** @description Qualquer dia da semana para o tempo acumulado (padrão: a semana atual). */
+                week?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"][];
+                };
+            };
+        };
+    };
+    GoalsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGoalDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"];
+                };
+            };
+        };
+    };
+    GoalsController_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalHistoryResponse"];
+                };
+            };
+        };
+    };
+    GoalsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateGoalDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"];
+                };
+            };
+        };
+    };
+    GoalsController_deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalResponse"];
                 };
             };
         };

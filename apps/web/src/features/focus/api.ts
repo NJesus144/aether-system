@@ -8,8 +8,8 @@ export type FocusSession = components['schemas']['FocusSessionResponse'];
 export type ManualSessionInput = components['schemas']['ManualSessionDto'];
 export type UpdateSessionInput = components['schemas']['UpdateSessionDto'];
 
-/** Sessões de um dia ou de uma quest. */
-export type SessionFilter = { day: string } | { questId: number };
+/** Sessões de um dia, de uma quest ou de uma categoria. */
+export type SessionFilter = { day: string } | { questId: number } | { categoryId: number };
 
 const CHECKPOINT_URL = '/api/focus/run/checkpoint';
 

@@ -55,8 +55,9 @@ function QuestForm({
   const player = usePlayer();
   const inSeries = !!quest?.seriesId;
 
-  const othersType =
-    catalog.types.find((t) => t.position === OTHERS_POSITION) ?? catalog.types.at(-1);
+  // Padrão de uma quest nova: "Outros" se estiver ativo; senão o último tipo ativo (arquivado não vale).
+  const activeTypes = catalog.types.filter((t) => !t.archived);
+  const othersType = activeTypes.find((t) => t.position === OTHERS_POSITION) ?? activeTypes.at(-1);
   const { register, handleSubmit, control } = useForm<QuestFormValues>({
     resolver: zodResolver(questFormSchema),
     defaultValues: {
@@ -215,11 +216,13 @@ function QuestForm({
           <Field name="Tipo de atividade">
             <select id="type" {...register('typeId')}>
               {quest && !quest.typeId && <option value="">Sem tipo</option>}
-              {catalog.types.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
+              {catalog.types
+                .filter((t) => !t.archived || t.id === quest?.typeId)
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
             </select>
           </Field>
         </Fields>

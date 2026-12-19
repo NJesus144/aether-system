@@ -372,7 +372,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
             <ModesBody
               prefs={latest.current.prefs}
               onChoose={() => ui.closeDialog()}
-              onCustomize={() => openSettings(ui)}
+              onCustomize={() => openSettings(ui, 0, { openSession: api.openSession })}
             />
           ),
         }),
