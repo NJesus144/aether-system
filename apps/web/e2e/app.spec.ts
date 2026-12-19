@@ -1,4 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { resetDb } from './support/aether';
+
+// O primeiro teste parte de um app recém-criado (primeiro acesso pendente); o segundo liga o onboarding.
+test.beforeEach(async () => {
+  await resetDb({ onboarded: false });
+});
 
 test('a casca abre com o aviso de boas-vindas, que fecha com Esc', async ({ page }) => {
   await page.goto('/');

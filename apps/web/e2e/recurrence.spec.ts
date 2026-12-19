@@ -1,24 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import {
-  clearPlans,
-  clearQuests,
-  clearSeries,
-  createQuest,
-  enter,
-  shift,
-  sql,
-  today as apiToday,
-} from './support/aether';
+import { createQuest, enter, resetDb, shift, sql, today as apiToday } from './support/aether';
 
-test.beforeEach(async ({ request }) => {
-  await clearQuests(request);
-  await clearPlans();
-  await request.patch('/api/player', { data: { onboarded: true } });
-});
-
-test.afterEach(async ({ request }) => {
-  await clearQuests(request);
-  await clearSeries();
+test.beforeEach(async () => {
+  await resetDb();
 });
 
 const weekdayOf = (day: string) => new Date(`${day}T12:00:00Z`).getUTCDay();

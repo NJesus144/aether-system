@@ -1,23 +1,16 @@
 import { expect, test } from '@playwright/test';
 import {
-  clearPlans,
-  clearQuests,
   completeQuest,
   createQuest,
   enter,
-  resetProgress,
-  short,
+  resetDb,
   shift,
+  short,
   today as apiToday,
 } from './support/aether';
 
-test.beforeEach(async ({ request }) => {
-  await clearQuests(request);
-  await clearPlans();
-});
-
-test.afterEach(async ({ request }) => {
-  await clearQuests(request);
+test.beforeEach(async () => {
+  await resetDb();
 });
 
 /** Faixa de resumo: o valor que acompanha o rótulo (ex.: "XP do dia"). */
@@ -53,7 +46,6 @@ test('concluir a única prioridade rende +60 XP (+50 das conquistas) e desfazer 
   page,
 }) => {
   // Etapa 7: a primeira conclusão libera O Despertar e Precisão Absoluta (+25 cada), revogadas ao desfazer.
-  await resetProgress();
   await enter(page);
   await page.getByRole('button', { name: 'Nova quest' }).click();
   const dialog = page.getByRole('dialog', { name: 'Nova quest' });

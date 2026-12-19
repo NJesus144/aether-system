@@ -1,33 +1,26 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
-  clearFocus,
   controlClock,
-  clearPlans,
-  clearQuests,
   createQuest,
   enter,
+  resetDb,
+  today as apiToday,
   resetServerClock,
   sessionsOf,
   setServerClock,
   shift,
   short,
-  today as apiToday,
 } from './support/aether';
 
 const MIN = 60_000;
 
 test.beforeEach(async ({ request }) => {
   await resetServerClock(request);
-  await clearQuests(request);
-  await clearPlans();
-  await clearFocus();
-  await request.patch('/api/player', { data: { onboarded: true } });
+  await resetDb();
 });
 
 test.afterEach(async ({ request }) => {
   await resetServerClock(request);
-  await clearFocus();
-  await clearQuests(request);
 });
 
 /** Linha da quest na lista (o botão de foco fica dentro dela). */

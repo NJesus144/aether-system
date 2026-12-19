@@ -1,15 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import {
-  clearFocus,
-  clearPlans,
-  clearQuests,
-  clearReviews,
-  createQuest,
-  enter,
-  shift,
-  sql,
-  today as apiToday,
-} from './support/aether';
+import { createQuest, enter, resetDb, shift, sql, today as apiToday } from './support/aether';
 
 interface Catalog {
   categories: Array<{ id: number; name: string; archived: boolean }>;
@@ -46,20 +36,8 @@ async function openTab(page: Page, tab: 'Categorias' | 'Metas' | 'Outros') {
   await dialog(page).getByRole('button', { name: tab, exact: true }).click();
 }
 
-test.beforeEach(async ({ request }) => {
-  await clearQuests(request);
-  await clearPlans();
-  await clearFocus();
-  await clearReviews();
-  await sql('delete from weekly_goals');
-  await request.patch('/api/player', { data: { onboarded: true } });
-});
-
-test.afterEach(async ({ request }) => {
-  await clearFocus();
-  await clearQuests(request);
-  await clearReviews();
-  await sql('delete from weekly_goals');
+test.beforeEach(async () => {
+  await resetDb();
 });
 
 test('criar uma categoria a põe nas opções da quest; o mesmo nome ativo é recusado', async ({
@@ -221,6 +199,12 @@ test('meta de 1h para AWS: foco de 1h mostra 100% e rende +50 XP uma vez só', a
     data: { title: 'Praticar S3', date: day, categoryId: aws },
   });
   const { id: questId } = (await quest.json()) as { id: number };
+  // Estado explícito: Primeiro Cultivo (30 min de foco, permanente) já foi obtida, então as horas
+  // desta meta rendem só o XP da meta. Num banco novo, a primeira sessão a pagaria (+25) junto.
+  await sql(
+    `insert into achievements ("index", "unlockedOn", "unlockedAt", "updatedAt") values (6, $1, now(), now())`,
+    [day],
+  );
 
   await enter(page);
   await openTab(page, 'Metas');

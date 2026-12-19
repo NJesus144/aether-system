@@ -1,34 +1,24 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import {
-  clearFocus,
-  clearPlans,
-  clearQuests,
-  clearReviews,
   completeQuest,
   controlClock,
   createQuest,
   enter,
+  resetDb,
+  today as apiToday,
   resetServerClock,
   sessionsOf,
   shift,
   sql,
-  today as apiToday,
 } from './support/aether';
 
 test.beforeEach(async ({ request }) => {
   await resetServerClock(request);
-  await clearQuests(request);
-  await clearPlans();
-  await clearFocus();
-  await clearReviews();
-  await request.patch('/api/player', { data: { onboarded: true } });
+  await resetDb();
 });
 
 test.afterEach(async ({ request }) => {
   await resetServerClock(request);
-  await clearFocus();
-  await clearQuests(request);
-  await clearReviews();
 });
 
 const dialog = (page: Page) => page.getByRole('dialog');

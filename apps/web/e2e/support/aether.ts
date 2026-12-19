@@ -1,3 +1,9 @@
+import {
+  INITIAL_ACTIVITY_TYPES,
+  INITIAL_CATEGORIES,
+  INITIAL_REASONS,
+  todayIn,
+} from '@aether/domain';
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 export interface QuestBody {
@@ -210,5 +216,47 @@ export async function settleProgress(request: APIRequestContext): Promise<void> 
       data: { ids: events.map((e) => e.id) },
     });
     expect(seen.ok()).toBe(true);
+  }
+}
+
+/**
+ * Devolve o banco ao estado de um app recém-criado: apaga todas as tabelas do schema `public`
+ * (a lista vem do próprio banco, menos `_prisma_migrations`), reinicia os ids e recria o mínimo do
+ * seed: o jogador (id 1), categorias, tipos de atividade e motivos iniciais. Roda no `beforeEach`
+ * de todo spec, para nenhum teste depender do que outro deixou.
+ *
+ * `onboarded` vale `true` por padrão (sem o "Primeiro acesso" na frente das telas); o teste que
+ * precisa do primeiro acesso passa `false`. O relógio da API (`resetServerClock`) é à parte.
+ */
+export async function resetDb({ onboarded = true }: { onboarded?: boolean } = {}): Promise<void> {
+  const tables = (
+    await sql(
+      `select tablename from pg_tables where schemaname = 'public' and tablename <> '_prisma_migrations'`,
+    )
+  ).map((row) => `"${String(row.tablename)}"`);
+  await sql(`truncate table ${tables.join(', ')} restart identity cascade`);
+
+  const since = todayIn(process.env.APP_TIMEZONE ?? 'America/Sao_Paulo', new Date());
+  await sql('insert into players (id, since, onboarded, "updatedAt") values (1, $1, $2, now())', [
+    since,
+    onboarded,
+  ]);
+  for (const [position, c] of INITIAL_CATEGORIES.entries()) {
+    await sql(
+      'insert into categories (name, color, icon, position, "updatedAt") values ($1, $2, $3, $4, now())',
+      [c.name, c.color, c.icon, position],
+    );
+  }
+  for (const [position, name] of INITIAL_ACTIVITY_TYPES.entries()) {
+    await sql('insert into activity_types (name, position, "updatedAt") values ($1, $2, now())', [
+      name,
+      position,
+    ]);
+  }
+  for (const [position, name] of INITIAL_REASONS.entries()) {
+    await sql(
+      'insert into impediment_reasons (name, position, "updatedAt") values ($1, $2, now())',
+      [name, position],
+    );
   }
 }
