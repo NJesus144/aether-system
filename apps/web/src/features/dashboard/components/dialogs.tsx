@@ -27,7 +27,7 @@ import type { FocusSession } from '@/features/focus/api';
 import { hoursLabel } from '@/features/goals/schema';
 import { getErrorMessage } from '@/lib/errors';
 import type { DashboardQuery } from '../api';
-import { useCategoryDetail, useDayDetail, useEvidence } from '../hooks';
+import { useCategoryDetail, useDayDetail, useEvidence, useTypeDetail } from '../hooks';
 import { customProblem, PERIODS, type DashboardParams, type PeriodKey } from '../params';
 import { EvidenceBlocks, QuestList } from './evidence';
 
@@ -280,6 +280,29 @@ export function CategoryBody({
               value={`${dur(d.goal.seconds)} / ${hoursLabel(d.goal.minutes)}h`}
             />
           )}
+          <QuestList items={d.items} onOpenQuest={onOpenQuest} />
+        </>
+      )}
+    </Loading>
+  );
+}
+
+export function TypeBody({
+  id,
+  query,
+  onOpenQuest,
+}: {
+  id: string;
+  query: DashboardQuery;
+  onOpenQuest: (id: number) => void;
+}) {
+  const detail = useTypeDetail(id, query);
+  return (
+    <Loading query={detail}>
+      {(d) => (
+        <>
+          <Line label="Tempo anterior" value={dur(d.previousSeconds)} />
+          <Line label="Concluídas · sessões" value={`${d.completed} · ${d.sessions}`} />
           <QuestList items={d.items} onOpenQuest={onOpenQuest} />
         </>
       )}

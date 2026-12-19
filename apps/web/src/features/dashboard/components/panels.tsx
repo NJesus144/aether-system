@@ -1,6 +1,6 @@
 'use client';
 
-/** Painéis da Visão geral (aba 0 de `dashboard()` da V8). */
+/** Painéis da Visão geral (aba 0 de `dashboard()` da V8) e os que as outras abas reaproveitam. */
 import { dur, fmt, pct, rate, WEEKDAYS } from '@aether/domain';
 import { Icon } from '@/components/aether/icons';
 import { Btn, Empty, Fold, Line, Minor, Mut, Panel, Track } from '@/components/aether/primitives';
@@ -32,12 +32,7 @@ export function CalendarPanel({
     );
   };
   return (
-    <Panel
-      title="Consistência"
-      icon="calendar"
-      tools={<Mut>{c.metDays} dias cumpridos</Mut>}
-      className="calendar"
-    >
+    <Panel title="Consistência" icon="calendar" tools={<Mut>{c.metDays} dias cumpridos</Mut>}>
       <div className="heat">
         {calendar.weekdays.map((w) => (
           <Mut key={w}>{WEEKDAYS[w]}</Mut>
@@ -78,26 +73,26 @@ export function CalendarPanel({
   );
 }
 
-export function CategoriesPanel({
-  categories,
-  onOpen,
-}: {
-  categories: Overview['categories'];
-  onOpen: (id: number | null) => void;
-}) {
-  const total = categories.reduce((n, c) => n + c.seconds, 0) || 1;
+interface Share {
+  key: string;
+  name: string;
+  color: string;
+  seconds: number;
+  share: number | null;
+}
+
+/** `distribution`: barra proporcional e uma linha por fatia, que abre o detalhe. */
+function Shares({ items, onOpen }: { items: Share[]; onOpen: (key: string) => void }) {
+  const total = items.reduce((n, c) => n + c.seconds, 0) || 1;
   return (
-    <Panel title="Tempo por categoria" icon="skill">
+    <>
       <div className="split">
-        {categories.map((c) => (
-          <i
-            key={c.categoryId ?? 'none'}
-            style={{ width: `${(100 * c.seconds) / total}%`, background: c.color }}
-          />
+        {items.map((c) => (
+          <i key={c.key} style={{ width: `${(100 * c.seconds) / total}%`, background: c.color }} />
         ))}
       </div>
-      {categories.map((c) => (
-        <Btn key={c.categoryId ?? 'none'} className="list" onClick={() => onOpen(c.categoryId)}>
+      {items.map((c) => (
+        <Btn key={c.key} className="list" onClick={() => onOpen(c.key)}>
           <span>
             <i className="dot" style={{ background: c.color }} />
             {c.name}
@@ -107,6 +102,46 @@ export function CategoriesPanel({
           </span>
         </Btn>
       ))}
+    </>
+  );
+}
+
+export function TypesPanel({
+  types,
+  onOpen,
+}: {
+  types: Array<{
+    typeId: number | null;
+    name: string;
+    color: string;
+    seconds: number;
+    share: number | null;
+  }>;
+  onOpen: (id: number | null) => void;
+}) {
+  return (
+    <Panel title="Tipos de atividade" icon="skill">
+      <Shares
+        items={types.map((t) => ({ ...t, key: String(t.typeId ?? 'none') }))}
+        onOpen={(key) => onOpen(key === 'none' ? null : Number(key))}
+      />
+    </Panel>
+  );
+}
+
+export function CategoriesPanel({
+  categories,
+  onOpen,
+}: {
+  categories: Overview['categories'];
+  onOpen: (id: number | null) => void;
+}) {
+  return (
+    <Panel title="Tempo por categoria" icon="skill">
+      <Shares
+        items={categories.map((c) => ({ ...c, key: String(c.categoryId ?? 'none') }))}
+        onOpen={(key) => onOpen(key === 'none' ? null : Number(key))}
+      />
     </Panel>
   );
 }
@@ -114,9 +149,11 @@ export function CategoriesPanel({
 export function InsightsPanel({
   insights,
   onOpen,
+  title = 'Insights',
 }: {
   insights: Overview['insights'];
   onOpen: (key: string) => void;
+  title?: string;
 }) {
   const section = (title: string, list: Overview['insights']['positive']) =>
     list.length > 0 && (
@@ -132,7 +169,7 @@ export function InsightsPanel({
     );
   const none = insights.positive.length === 0 && insights.attention.length === 0;
   return (
-    <Panel title="Insights" icon="gem">
+    <Panel title={title} icon="gem">
       {section('Pontos positivos', insights.positive)}
       {section('Pontos de atenção', insights.attention)}
       {insights.suggestion && (
