@@ -1,3 +1,8 @@
+export class RecurrenceResponse {
+  frequency: string;
+  weekdays: number[];
+}
+
 export class QuestResponse {
   id: number;
   title: string;
@@ -29,6 +34,11 @@ export class QuestResponse {
   position: number;
   createdOn: string;
   recurring: boolean;
+  /** Série da ocorrência; nulo = quest avulsa. */
+  seriesId: number | null;
+  /** Dia original da ocorrência na série. */
+  occasion: string | null;
+  recurrence: RecurrenceResponse | null;
   /** Adiamentos de verdade (reagendamentos para data posterior). */
   deferrals: number;
   /** Tempo de foco registrado, em segundos (a etapa de foco preenche). */

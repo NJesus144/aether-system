@@ -81,6 +81,11 @@ export function toResponse(row: QuestRow, priorityDropped = false): QuestRespons
     position: row.position,
     createdOn: row.createdOn,
     recurring: row.seriesId !== null,
+    seriesId: row.seriesId,
+    occasion: row.occasion,
+    recurrence: row.series
+      ? { frequency: row.series.frequency, weekdays: row.series.weekdays }
+      : null,
     deferrals: deferrals(fact).length,
     focusSeconds: 0,
     priorityDropped,

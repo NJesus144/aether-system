@@ -92,6 +92,18 @@ export class QuestsController {
     return this.quests.reorder(id, dto);
   }
 
+  @Post(':id/skip')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  skip(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.quests.skip(id);
+  }
+
+  @Post(':id/end-series')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  endSeries(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.quests.endSeries(id);
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', ParseIntPipe) id: number): Promise<void> {

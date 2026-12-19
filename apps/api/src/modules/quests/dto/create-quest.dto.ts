@@ -1,5 +1,7 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsIn,
   IsInt,
@@ -10,8 +12,30 @@ import {
   MaxLength,
   Min,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
-import { QUEST_ATTRIBUTES, QUEST_DATE_PATTERN, type QuestAttribute } from './quest-fields.js';
+import {
+  QUEST_ATTRIBUTES,
+  QUEST_DATE_PATTERN,
+  RECURRENCE_FREQUENCIES,
+  type QuestAttribute,
+  type RecurrenceFrequency,
+} from './quest-fields.js';
+
+export class RecurrenceDto {
+  /** daily, workdays (segunda a sexta), weekly ou days (dias da semana escolhidos). */
+  @IsIn(RECURRENCE_FREQUENCIES)
+  frequency: RecurrenceFrequency;
+
+  /** Dias da semana (0 = domingo); obrigatório em `days`. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(7)
+  @IsInt({ each: true })
+  @Min(0, { each: true })
+  @Max(6, { each: true })
+  weekdays?: number[];
+}
 
 export class CreateQuestDto {
   /** Título (1 a 200 caracteres). */
@@ -64,4 +88,13 @@ export class CreateQuestDto {
   @IsOptional()
   @IsIn(QUEST_ATTRIBUTES)
   attribute?: QuestAttribute;
+
+  /**
+   * Repetição. Na criação, cria a série e a primeira ocorrência. Na edição de `scope: future`,
+   * é a repetição da nova série (ausente = mantém a regra da série antiga; nula = deixa de repetir).
+   */
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @ValidateNested()
+  @Type(() => RecurrenceDto)
+  recurrence?: RecurrenceDto | null;
 }

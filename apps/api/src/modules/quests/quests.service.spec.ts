@@ -1,7 +1,9 @@
 import type { Mocked } from 'vitest';
+import { ValidationError } from '../../common/errors/index.js';
 import type { ClockService } from '../../common/clock/clock.service.js';
 import type { TransactionService } from '../../database/transaction.service.js';
 import type { CatalogService } from '../catalog/catalog.service.js';
+import type { SeriesService } from '../series/series.service.js';
 import type { DayPlansService } from '../days/day-plans.service.js';
 import type { CreateQuestDto } from './dto/create-quest.dto.js';
 import { QuestsService } from './quests.service.js';
@@ -31,6 +33,8 @@ function row(partial: Partial<QuestRow> = {}): QuestRow {
     position: 1,
     createdOn: TODAY,
     seriesId: null,
+    occasion: null,
+    series: null,
     category: null,
     type: null,
     moves: [],
@@ -43,6 +47,7 @@ describe('QuestsService', () => {
   let repo: Mocked<QuestsRepository>;
   let catalog: Mocked<CatalogService>;
   let plans: Mocked<DayPlansService>;
+  let series: Mocked<SeriesService>;
 
   beforeEach(() => {
     repo = {
@@ -69,7 +74,15 @@ describe('QuestsService', () => {
       today: () => TODAY,
       now: () => new Date('2026-12-18T15:00:00Z'),
     } as ClockService;
-    service = new QuestsService(repo, catalog, plans, transactions, clock);
+    series = {
+      validate: vi.fn((r) => (r.frequency === 'days' ? (r.weekdays ?? []) : [])),
+      create: vi.fn().mockResolvedValue(70),
+      generate: vi.fn(),
+      materializeDay: vi.fn(),
+      skipDay: vi.fn(),
+      endAt: vi.fn(),
+    } as unknown as Mocked<SeriesService>;
+    service = new QuestsService(repo, catalog, plans, transactions, clock, series);
   });
 
   describe('create', () => {
@@ -471,6 +484,151 @@ describe('QuestsService', () => {
       expect(detail.hasHistory).toBe(true);
       expect(detail.moves[0]).toMatchObject({ reasonName: 'Imprevisto', kind: 'reschedule' });
       expect(detail.deferrals).toBe(1);
+    });
+  });
+
+  describe('recurrence', () => {
+    const daily = { frequency: 'daily' as const };
+
+    it('creates the series and its first occurrence together', async () => {
+      await service.create({ title: 'Devocional', date: TODAY, recurrence: daily });
+      expect(series.validate).toHaveBeenCalledWith(daily, TODAY);
+      expect(series.create).toHaveBeenCalledWith(
+        daily,
+        [],
+        TODAY,
+        expect.objectContaining({ title: 'Devocional' }),
+        expect.anything(),
+      );
+      expect(repo.create).toHaveBeenCalledWith(
+        expect.objectContaining({ seriesId: 70, occasion: TODAY }),
+        expect.anything(),
+      );
+      expect(series.generate).not.toHaveBeenCalled();
+    });
+
+    it('B15: a series that starts in the past generates the days up to today in the same transaction', async () => {
+      await service.create({ title: 'Devocional', date: '2026-12-15', recurrence: daily });
+      expect(series.generate).toHaveBeenCalledWith(70, '2026-12-16', TODAY, expect.anything());
+    });
+
+    it('does not create anything when the recurrence is invalid', async () => {
+      series.validate.mockImplementation(() => {
+        throw new ValidationError('SERIES_FIRST_MISMATCH');
+      });
+      await expect(
+        service.create({
+          title: 'X',
+          date: TODAY,
+          recurrence: { frequency: 'days', weekdays: [1] },
+        }),
+      ).rejects.toMatchObject({ code: 'SERIES_FIRST_MISMATCH' });
+      expect(repo.create).not.toHaveBeenCalled();
+      expect(series.create).not.toHaveBeenCalled();
+    });
+
+    it('edit single changes only the occurrence and keeps it in the series', async () => {
+      repo.findById.mockResolvedValue(row({ seriesId: 5, occasion: TODAY }));
+      await service.update(1, { title: 'Só hoje', scope: 'single', recurrence: daily });
+      expect(series.endAt).not.toHaveBeenCalled();
+      expect(series.create).not.toHaveBeenCalled();
+      expect(repo.update.mock.calls[0][1]).not.toHaveProperty('seriesId');
+    });
+
+    it('edit future ends the old series at the new date and starts another from it', async () => {
+      repo.findById.mockResolvedValue(row({ seriesId: 5, occasion: TODAY, date: TODAY }));
+      await service.update(1, {
+        title: 'Novo',
+        date: TOMORROW,
+        scope: 'future',
+        recurrence: daily,
+      });
+      expect(series.endAt).toHaveBeenCalledWith(
+        5,
+        TODAY,
+        { inclusive: true, exceptQuestId: 1 },
+        expect.anything(),
+      );
+      expect(series.create).toHaveBeenCalledWith(
+        daily,
+        [],
+        TOMORROW,
+        expect.objectContaining({ title: 'Novo' }),
+        expect.anything(),
+      );
+      expect(repo.update).toHaveBeenCalledWith(
+        1,
+        { seriesId: 70, occasion: TOMORROW },
+        expect.anything(),
+      );
+    });
+
+    it('B9: moving "this and future" to an earlier date cuts the old series at that date', async () => {
+      repo.findById.mockResolvedValue(row({ seriesId: 5, occasion: TOMORROW, date: TOMORROW }));
+      await service.update(1, { date: TODAY, scope: 'future', recurrence: daily });
+      expect(series.endAt).toHaveBeenCalledWith(
+        5,
+        TODAY,
+        { inclusive: true, exceptQuestId: 1 },
+        expect.anything(),
+      );
+    });
+
+    it('edit future without recurrence keeps the old series rule', async () => {
+      repo.findById.mockResolvedValue(
+        row({ seriesId: 5, occasion: TODAY, series: { frequency: 'workdays', weekdays: [] } }),
+      );
+      await service.update(1, { scope: 'future', title: 'Novo' });
+      expect(series.create).toHaveBeenCalledWith(
+        { frequency: 'workdays' },
+        [],
+        TODAY,
+        expect.anything(),
+        expect.anything(),
+      );
+    });
+
+    it('edit future with null recurrence leaves the quest standalone', async () => {
+      repo.findById.mockResolvedValue(row({ seriesId: 5, occasion: TODAY }));
+      await service.update(1, { scope: 'future', recurrence: null });
+      expect(series.endAt).toHaveBeenCalled();
+      expect(series.create).not.toHaveBeenCalled();
+      expect(repo.update.mock.calls[0][1]).toMatchObject({ seriesId: null, occasion: null });
+    });
+
+    it('skip records the day and removes the occurrence', async () => {
+      repo.findById.mockResolvedValue(row({ seriesId: 5, occasion: TOMORROW }));
+      await service.skip(1);
+      expect(series.skipDay).toHaveBeenCalledWith(5, TOMORROW, expect.anything());
+      expect(repo.update).toHaveBeenCalledWith(
+        1,
+        { removedAt: expect.any(Date) },
+        expect.anything(),
+      );
+    });
+
+    it('skip and end-series reject a quest that does not repeat', async () => {
+      repo.findById.mockResolvedValue(row());
+      await expect(service.skip(1)).rejects.toMatchObject({ code: 'QUEST_NOT_RECURRING' });
+      await expect(service.endSeries(1)).rejects.toMatchObject({ code: 'QUEST_NOT_RECURRING' });
+    });
+
+    it('skip rejects a completed occurrence', async () => {
+      repo.findById.mockResolvedValue(row({ seriesId: 5, occasion: TODAY, doneOn: TODAY }));
+      await expect(service.skip(1)).rejects.toMatchObject({ code: 'QUEST_DONE_LOCKED' });
+      expect(series.skipDay).not.toHaveBeenCalled();
+    });
+
+    it('end-series ends at the occasion and keeps the occurrence itself', async () => {
+      repo.findById.mockResolvedValue(row({ seriesId: 5, occasion: TODAY }));
+      await service.endSeries(1);
+      expect(series.endAt).toHaveBeenCalledWith(5, TODAY, { inclusive: false }, expect.anything());
+    });
+
+    it('listing a day materializes its occurrences first', async () => {
+      repo.listByDay = vi.fn().mockResolvedValue([]);
+      await service.list({ day: TOMORROW });
+      expect(series.materializeDay).toHaveBeenCalledWith(TOMORROW);
     });
   });
 });

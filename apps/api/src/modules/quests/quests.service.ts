@@ -1,4 +1,4 @@
-import { isValidDate, recommendAttribute, xpBase, type QuestFact } from '@aether/domain';
+import { add, isValidDate, recommendAttribute, xpBase, type QuestFact } from '@aether/domain';
 import { Injectable } from '@nestjs/common';
 import { ClockService } from '../../common/clock/clock.service.js';
 import {
@@ -11,6 +11,7 @@ import { TransactionService } from '../../database/transaction.service.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import { DayPlansService } from '../days/day-plans.service.js';
+import { SeriesService, type SeriesModel } from '../series/series.service.js';
 import type { CreateQuestDto } from './dto/create-quest.dto.js';
 import type { ListQuestsQuery } from './dto/list-quests.query.js';
 import type { MoveQuestDto } from './dto/move-quest.dto.js';
@@ -19,13 +20,28 @@ import type {
   QuestMoveResponse,
   QuestResponse,
 } from './dto/quest.response.js';
+import { MAX_PRIORITIES, type RecurrenceFrequency } from './dto/quest-fields.js';
 import type { ReorderQuestDto } from './dto/reorder-quest.dto.js';
 import type { UpdateQuestDto } from './dto/update-quest.dto.js';
 import { toDetail, toFact, toResponse } from './quest.mapper.js';
 import { QuestsRepository, type QuestRow } from './quests.repository.js';
 
-/** Máximo de prioridades por dia. */
-export const MAX_PRIORITIES = 3;
+export { MAX_PRIORITIES };
+
+/** Modelo da série a partir do estado final da quest. */
+function modelOf(row: QuestRow): SeriesModel {
+  return {
+    title: row.title,
+    description: row.description,
+    reference: row.reference,
+    estimateMin: row.estimateMin,
+    categoryId: row.categoryId,
+    typeId: row.typeId,
+    priority: row.priority,
+    delivery: row.delivery,
+    attribute: row.attribute,
+  };
+}
 
 @Injectable()
 export class QuestsService {
@@ -35,12 +51,14 @@ export class QuestsService {
     private readonly plans: DayPlansService,
     private readonly transactions: TransactionService,
     private readonly clock: ClockService,
+    private readonly series: SeriesService,
   ) {}
 
   async list(query: ListQuestsQuery): Promise<QuestResponse[]> {
     if (query.day && query.undated) throw new ValidationError('QUEST_DAY_REQUIRED');
     if (query.day) {
       this.ensureValidDate(query.day);
+      await this.series.materializeDay(query.day);
       return (await this.quests.listByDay(query.day)).map((row) => toResponse(row));
     }
     if (query.undated) return (await this.quests.listUndated()).map((row) => toResponse(row));
@@ -73,7 +91,9 @@ export class QuestsService {
     await this.ensureCatalog(dto.categoryId, dto.typeId);
     if (dto.priority) await this.ensurePriorityAllowed(date);
     const today = this.clock.today();
-    const row = await this.quests.create({
+    const recurrence = dto.recurrence ?? null;
+    const weekdays = recurrence ? this.series.validate(recurrence, date) : [];
+    const data = {
       title,
       description: dto.description ?? '',
       reference: dto.reference ?? '',
@@ -86,6 +106,31 @@ export class QuestsService {
       attribute: dto.attribute ?? 'auto',
       position: (await this.quests.maxPosition()) + 1,
       createdOn: date && date < today ? date : today,
+    };
+    if (!recurrence || !date) return toResponse(await this.quests.create(data));
+
+    // B15: série e primeira ocorrência nascem juntas; se a data é passada, os dias até hoje também.
+    const row = await this.transactions.run(async (tx) => {
+      const seriesId = await this.series.create(
+        recurrence,
+        weekdays,
+        date,
+        {
+          title: data.title,
+          description: data.description,
+          reference: data.reference,
+          estimateMin: data.estimateMin,
+          categoryId: data.categoryId,
+          typeId: data.typeId,
+          priority: data.priority,
+          delivery: data.delivery,
+          attribute: data.attribute,
+        },
+        tx,
+      );
+      const first = await this.quests.create({ ...data, seriesId, occasion: date }, tx);
+      if (date < today) await this.series.generate(seriesId, add(date, 1), today, tx);
+      return first;
     });
     return toResponse(row);
   }
@@ -114,6 +159,26 @@ export class QuestsService {
     }
     if (deliveryChanges) data.delivery = dto.delivery;
     if (newDate) this.ensureValidDate(newDate);
+
+    // Recorrência: numa ocorrência só vale "esta e as futuras" (ou tornar avulsa em recorrente).
+    const scope = dto.scope ?? 'single';
+    const endsSeries = quest.seriesId !== null && scope === 'future';
+    // Em "esta e as futuras", `recurrence` ausente mantém a regra da série antiga; só `null` a encerra.
+    const kept =
+      quest.series && dto.recurrence === undefined
+        ? {
+            frequency: quest.series.frequency as RecurrenceFrequency,
+            ...(quest.series.frequency === 'days' && { weekdays: quest.series.weekdays }),
+          }
+        : null;
+    const recurrence = endsSeries
+      ? dto.recurrence === undefined
+        ? kept
+        : dto.recurrence
+      : quest.seriesId === null
+        ? (dto.recurrence ?? null)
+        : null;
+    const weekdays = recurrence ? this.series.validate(recurrence, newDate) : [];
 
     let priority = quest.priority;
     let priorityDropped = false;
@@ -147,6 +212,20 @@ export class QuestsService {
         }
       }
       data.priority = priority;
+      if (endsSeries && quest.seriesId !== null) {
+        // B9: a série antiga termina em min(nova data, ocorrência) e as pendentes dali em diante saem,
+        // para a série nova gerar as suas sem duplicar. Esta quest deixa a série antiga.
+        const occasion = quest.occasion ?? quest.date ?? today;
+        const cutoff = newDate && newDate < occasion ? newDate : occasion;
+        await this.series.endAt(
+          quest.seriesId,
+          cutoff,
+          { inclusive: true, exceptQuestId: quest.id },
+          tx,
+        );
+        data.seriesId = null;
+        data.occasion = null;
+      }
       let saved = await this.quests.update(id, data, tx);
       // Concluída: o atributo congelado acompanha título, categoria e tipo novos.
       if (saved.doneOn) {
@@ -154,6 +233,17 @@ export class QuestsService {
         if (earned !== saved.earnedAttribute) {
           saved = await this.quests.update(id, { earnedAttribute: earned }, tx);
         }
+      }
+      if (recurrence && newDate) {
+        const seriesId = await this.series.create(
+          recurrence,
+          weekdays,
+          newDate,
+          modelOf(saved),
+          tx,
+        );
+        saved = await this.quests.update(id, { seriesId, occasion: newDate }, tx);
+        if (newDate < today) await this.series.generate(seriesId, add(newDate, 1), today, tx);
       }
       return saved;
     });
@@ -312,6 +402,30 @@ export class QuestsService {
     return toResponse(await this.findExisting(id));
   }
 
+  /** B16: grava o dia em `skip` da série e remove a ocorrência, que não volta a ser gerada. */
+  async skip(id: number): Promise<void> {
+    const quest = await this.findExisting(id);
+    if (quest.seriesId === null || !quest.occasion)
+      throw new BusinessRuleError('QUEST_NOT_RECURRING');
+    if (quest.doneOn) throw new BusinessRuleError('QUEST_DONE_LOCKED');
+    const { seriesId, occasion } = { seriesId: quest.seriesId, occasion: quest.occasion };
+    await this.transactions.run(async (tx) => {
+      await this.series.skipDay(seriesId, occasion, tx);
+      await this.quests.update(id, { removedAt: this.clock.now() }, tx);
+    });
+  }
+
+  /** Encerra a série nesta ocorrência: as futuras pendentes e sem tempo saem; o resto fica. */
+  async endSeries(id: number): Promise<void> {
+    const quest = await this.findExisting(id);
+    if (quest.seriesId === null || !quest.occasion)
+      throw new BusinessRuleError('QUEST_NOT_RECURRING');
+    const { seriesId, occasion } = { seriesId: quest.seriesId, occasion: quest.occasion };
+    await this.transactions.run((tx) =>
+      this.series.endAt(seriesId, occasion, { inclusive: false }, tx),
+    );
+  }
+
   /** Exclusão lógica: a quest some das listas, mas continua no banco. */
   async remove(id: number): Promise<void> {
     await this.findExisting(id);
@@ -324,6 +438,7 @@ export class QuestsService {
   }
 
   async listForDay(day: string | null): Promise<QuestResponse[]> {
+    if (day) await this.series.materializeDay(day);
     const rows = day ? await this.quests.listByDay(day) : await this.quests.listUndated();
     return rows.map((row) => toResponse(row));
   }

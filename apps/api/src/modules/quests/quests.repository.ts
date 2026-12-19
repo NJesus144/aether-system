@@ -22,6 +22,8 @@ const questSelect = {
   position: true,
   createdOn: true,
   seriesId: true,
+  occasion: true,
+  series: { select: { frequency: true, weekdays: true } },
   category: { select: { name: true, color: true } },
   type: { select: { name: true, position: true } },
   moves: { select: { from: true, to: true, kind: true } },
@@ -54,6 +56,8 @@ export interface NewQuest {
   attribute: string;
   position: number;
   createdOn: string;
+  seriesId?: number;
+  occasion?: string;
 }
 
 export interface NewMove {
@@ -136,8 +140,8 @@ export class QuestsRepository {
     return rows.map((r) => r.id);
   }
 
-  create(data: NewQuest) {
-    return this.prisma.quest.create({ data, select: questSelect });
+  create(data: NewQuest, tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).quest.create({ data, select: questSelect });
   }
 
   update(id: number, data: Prisma.QuestUncheckedUpdateInput, tx?: Prisma.TransactionClient) {
