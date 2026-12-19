@@ -1,4 +1,4 @@
-import { isValidDate } from '@aether/domain';
+import { dow, isValidDate } from '@aether/domain';
 import { z } from 'zod';
 
 /** Mesmos limites do DTO da API (título 200, descrição 2.000, referência 500, estimativa 1–1.440). */
@@ -30,6 +30,11 @@ export const questFormSchema = z
     reference: z
       .string()
       .max(QUEST_LIMITS.reference, `Use até ${QUEST_LIMITS.reference} caracteres.`),
+    // Só vale numa ocorrência de série; "future" também é o valor de uma quest avulsa (campo de repetição visível).
+    scope: z.enum(['single', 'future']),
+    frequency: z.enum(['', 'daily', 'workdays', 'weekly', 'days']),
+    // Dias marcados em "Dias da semana" (0 = domingo), como texto dos checkboxes.
+    weekdays: z.array(z.string()),
   })
   .superRefine((values, ctx) => {
     if (values.date && !isValidDate(values.date)) {
@@ -47,6 +52,35 @@ export const questFormSchema = z
           path: ['estimate'],
           message: `A estimativa vai de 1 a ${QUEST_LIMITS.estimate} minutos.`,
         });
+      }
+    }
+    if (values.scope === 'future' && values.frequency) {
+      if (!values.date) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['date'],
+          message: 'Selecione a primeira data da série.',
+        });
+      } else if (isValidDate(values.date)) {
+        if (values.frequency === 'days' && values.weekdays.length === 0) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['weekdays'],
+            message: 'Selecione ao menos um dia da semana.',
+          });
+        } else {
+          const weekday = dow(values.date);
+          const mismatch =
+            (values.frequency === 'days' && !values.weekdays.includes(String(weekday))) ||
+            (values.frequency === 'workdays' && (weekday === 0 || weekday === 6));
+          if (mismatch) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['date'],
+              message: 'A primeira data precisa coincidir com a frequência.',
+            });
+          }
+        }
       }
     }
     if (values.priority && !values.date) {

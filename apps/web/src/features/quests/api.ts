@@ -32,5 +32,7 @@ export const questsApi = {
   duplicate: (id: number) => unwrap(api.POST('/api/quests/{id}/duplicate', path(id))),
   reorder: (id: number, direction: 'up' | 'down') =>
     unwrap(api.POST('/api/quests/{id}/reorder', { ...path(id), body: { direction } })),
+  skip: (id: number) => unwrap(api.POST('/api/quests/{id}/skip', path(id))),
+  endSeries: (id: number) => unwrap(api.POST('/api/quests/{id}/end-series', path(id))),
   remove: (id: number) => unwrap(api.DELETE('/api/quests/{id}', path(id))),
 };

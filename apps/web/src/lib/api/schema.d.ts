@@ -196,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quests/{id}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_skip"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/quests/{id}/end-series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_endSeries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/player/progress": {
         parameters: {
             query?: never;
@@ -300,6 +332,10 @@ export interface components {
             types: components["schemas"]["ActivityTypeResponse"][];
             reasons: components["schemas"]["ImpedimentReasonResponse"][];
         };
+        RecurrenceResponse: {
+            frequency: string;
+            weekdays: number[];
+        };
         QuestResponse: {
             id: number;
             title: string;
@@ -332,12 +368,26 @@ export interface components {
             position: number;
             createdOn: string;
             recurring: boolean;
+            /** @description Série da ocorrência; nulo = quest avulsa. */
+            seriesId: number | null;
+            /** @description Dia original da ocorrência na série. */
+            occasion: string | null;
+            recurrence: components["schemas"]["RecurrenceResponse"] | null;
             /** @description Adiamentos de verdade (reagendamentos para data posterior). */
             deferrals: number;
             /** @description Tempo de foco registrado, em segundos (a etapa de foco preenche). */
             focusSeconds: number;
             /** @description Verdadeiro quando a prioridade foi retirada por esta operação (dia cheio ou sem data). */
             priorityDropped: boolean;
+        };
+        RecurrenceDto: {
+            /**
+             * @description daily, workdays (segunda a sexta), weekly ou days (dias da semana escolhidos).
+             * @enum {string}
+             */
+            frequency: "daily" | "workdays" | "weekly" | "days";
+            /** @description Dias da semana (0 = domingo); obrigatório em `days`. */
+            weekdays?: number[];
         };
         CreateQuestDto: {
             /** @description Título (1 a 200 caracteres). */
@@ -355,6 +405,11 @@ export interface components {
             delivery?: boolean;
             /** @enum {string} */
             attribute?: "auto" | "STR" | "INT" | "FE" | "none";
+            /**
+             * @description Repetição. Na criação, cria a série e a primeira ocorrência. Na edição de `scope: future`,
+             *     é a repetição da nova série (ausente = mantém a regra da série antiga; nula = deixa de repetir).
+             */
+            recurrence?: components["schemas"]["RecurrenceDto"] | null;
         };
         QuestMoveResponse: {
             id: number;
@@ -401,6 +456,11 @@ export interface components {
             position: number;
             createdOn: string;
             recurring: boolean;
+            /** @description Série da ocorrência; nulo = quest avulsa. */
+            seriesId: number | null;
+            /** @description Dia original da ocorrência na série. */
+            occasion: string | null;
+            recurrence: components["schemas"]["RecurrenceResponse"] | null;
             /** @description Adiamentos de verdade (reagendamentos para data posterior). */
             deferrals: number;
             /** @description Tempo de foco registrado, em segundos (a etapa de foco preenche). */
@@ -427,6 +487,16 @@ export interface components {
             delivery?: boolean;
             /** @enum {string} */
             attribute?: "auto" | "STR" | "INT" | "FE" | "none";
+            /**
+             * @description Repetição. Na criação, cria a série e a primeira ocorrência. Na edição de `scope: future`,
+             *     é a repetição da nova série (ausente = mantém a regra da série antiga; nula = deixa de repetir).
+             */
+            recurrence?: components["schemas"]["RecurrenceDto"] | null;
+            /**
+             * @description Ocorrência de série: `single` (padrão) altera só esta; `future` encerra a série e cria outra daqui.
+             * @enum {string}
+             */
+            scope?: "single" | "future";
         };
         MoveQuestDto: {
             /** @description Novo dia (`YYYY-MM-DD`) ou nulo para "sem data". */
@@ -844,6 +914,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["QuestResponse"];
                 };
+            };
+        };
+    };
+    QuestsController_skip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QuestsController_endSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

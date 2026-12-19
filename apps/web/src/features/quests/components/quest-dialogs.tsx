@@ -26,12 +26,14 @@ import {
   useCancelQuest,
   useCompleteQuest,
   useDuplicateQuest,
+  useEndSeries,
   useMoveQuest,
   useQuest,
   useQuests,
   useReopenQuest,
   useRemoveQuest,
   useReorderQuest,
+  useSkipQuest,
   useUndoQuest,
   useUpdateQuest,
 } from '../hooks';
@@ -189,6 +191,8 @@ function QuestDetailBody({ id, actions }: { id: number; actions: QuestActions })
   const cancel = useCancelQuest();
   const reorder = useReorderQuest();
   const remove = useRemoveQuest();
+  const skip = useSkipQuest();
+  const endSeries = useEndSeries();
 
   if (query.isError) return <p>{getErrorMessage(query.error)}</p>;
   if (!quest) return <p>Carregando…</p>;
@@ -312,6 +316,32 @@ function QuestDetailBody({ id, actions }: { id: number; actions: QuestActions })
               }
             >
               Cancelar quest
+            </Minor>
+          )}
+          {quest.recurring && !done && (
+            <Minor
+              onClick={() =>
+                void actions.attempt(async () => {
+                  await skip.mutateAsync(quest.id);
+                  ui.closeDialog();
+                  ui.toast('Data pulada · a série segue nas próximas');
+                })
+              }
+            >
+              Pular esta data
+            </Minor>
+          )}
+          {quest.recurring && (
+            <Minor
+              onClick={() =>
+                void actions.attempt(async () => {
+                  await endSeries.mutateAsync(quest.id);
+                  ui.closeDialog();
+                  ui.toast('As próximas ocorrências foram removidas');
+                })
+              }
+            >
+              Encerrar série
             </Minor>
           )}
           <Btn className="minor danger" onClick={() => (deletable ? askRemove() : void doRemove())}>

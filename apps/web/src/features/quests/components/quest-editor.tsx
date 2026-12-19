@@ -2,14 +2,14 @@
 
 /**
  * Editor de quest (diálogo): mesma marcação de `editQuest` da V8. Título obrigatório e o resto sob demanda.
- * A recorrência ("Repetição") entra na etapa 3.
+ * Recorrência: campo "Repetição", dias da semana (`dayChecks`) e, numa ocorrência, o escopo da edição.
  */
 import { zodResolver } from '@hookform/resolvers/zod';
-import { INITIAL_ACTIVITY_TYPES, recommendAttribute, xpQuest } from '@aether/domain';
+import { dow, INITIAL_ACTIVITY_TYPES, recommendAttribute, WEEKDAYS, xpQuest } from '@aether/domain';
 import { useForm, useWatch } from 'react-hook-form';
 import { Buttons, Field, Fields, Fold, Minor, Row } from '@/components/aether/primitives';
 import { useAetherUi } from '@/components/aether/ui-provider';
-import { useCatalog } from '@/features/player/hooks';
+import { useCatalog, usePlayer } from '@/features/player/hooks';
 import { getErrorMessage } from '@/lib/errors';
 import type { CreateQuestInput, Quest } from '../api';
 import { attributeLabel, attributeName } from '../format';
@@ -17,6 +17,13 @@ import { useCreateQuest, useUpdateQuest } from '../hooks';
 import { QUEST_LIMITS, questFormSchema, type QuestFormValues } from '../schema';
 
 const ATTRIBUTE_KEYS = ['STR', 'INT', 'FE'] as const;
+const FREQUENCIES = [
+  ['', 'Não repetir'],
+  ['daily', 'Diariamente'],
+  ['workdays', 'Segunda a sexta'],
+  ['weekly', 'Semanalmente'],
+  ['days', 'Dias específicos'],
+] as const;
 const OTHERS_POSITION = INITIAL_ACTIVITY_TYPES.length - 1;
 
 interface QuestEditorProps {
@@ -45,6 +52,8 @@ function QuestForm({
   const create = useCreateQuest();
   const update = useUpdateQuest();
   const done = quest?.status === 'done';
+  const player = usePlayer();
+  const inSeries = !!quest?.seriesId;
 
   const othersType =
     catalog.types.find((t) => t.position === OTHERS_POSITION) ?? catalog.types.at(-1);
@@ -61,6 +70,12 @@ function QuestForm({
       typeId: String(quest ? (quest.typeId ?? '') : (othersType?.id ?? '')),
       description: quest?.description ?? '',
       reference: quest?.reference ?? '',
+      scope: inSeries ? 'single' : 'future',
+      frequency: (quest?.recurrence?.frequency as QuestFormValues['frequency']) ?? '',
+      weekdays: (quest?.recurrence?.weekdays.length
+        ? quest.recurrence.weekdays
+        : [dow(quest?.date || defaultDate || player.data?.today || '2026-01-01')]
+      ).map(String),
     },
   });
   const values = useWatch({ control });
@@ -88,7 +103,17 @@ function QuestForm({
     : 'Esta quest rende apenas XP.';
   const xpHint = xp === null ? '' : ` · ${xp} XP ${done ? 'recebidos' : 'previstos'}`;
 
+  // Ocorrência de série: o campo de repetição só aparece ao editar "esta e as futuras".
+  const showRepeat = !inSeries || values.scope === 'future';
+
   async function save(form: QuestFormValues) {
+    const recurrence =
+      showRepeat && form.frequency
+        ? {
+            frequency: form.frequency,
+            ...(form.frequency === 'days' && { weekdays: form.weekdays.map(Number) }),
+          }
+        : null;
     const body: CreateQuestInput = {
       title: form.title,
       description: form.description,
@@ -98,6 +123,8 @@ function QuestForm({
       categoryId: form.categoryId ? Number(form.categoryId) : null,
       typeId: form.typeId ? Number(form.typeId) : null,
       attribute: form.attribute,
+      ...(inSeries ? { scope: form.scope } : {}),
+      ...(recurrence || (inSeries && form.scope === 'future') ? { recurrence } : {}),
       // B4: concluída, Prioridade e Entrega não mudam.
       ...(done ? {} : { priority: !!form.priority, delivery: !!form.delivery }),
     };
@@ -212,7 +239,37 @@ function QuestForm({
             {...register('reference')}
           />
         </Field>
-        {/* Etapa 3: campo "Repetição" e os dias da semana. */}
+        {inSeries && (
+          <Field name="Aplicar a">
+            <select id="scope" {...register('scope')}>
+              <option value="single">Somente esta</option>
+              <option value="future">Esta e as futuras</option>
+            </select>
+          </Field>
+        )}
+        {showRepeat && (
+          <>
+            <Field name="Repetição">
+              <select id="freq" {...register('frequency')}>
+                {FREQUENCIES.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <div id="weekday" hidden={values.frequency !== 'days'}>
+              <div className="dayChecks">
+                {WEEKDAYS.map((label, i) => (
+                  <label key={label} className="tick">
+                    <input id={`dow${i}`} type="checkbox" value={i} {...register('weekdays')} />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
         <small>Apague a data para enviar às pendências sem data.</small>
       </Fold>
       <Buttons>

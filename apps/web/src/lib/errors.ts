@@ -56,6 +56,10 @@ export const errorMessages: Record<string, string> = {
   QUEST_SAME_DATE: 'Escolha uma data diferente.',
   QUEST_CATEGORY_NOT_FOUND: 'A categoria escolhida não existe mais.',
   QUEST_TYPE_NOT_FOUND: 'O tipo de atividade escolhido não existe mais.',
+  QUEST_NOT_RECURRING: 'Esta quest não faz parte de uma série.',
+  SERIES_FIRST_DATE_REQUIRED: 'Selecione a primeira data da série.',
+  SERIES_DAYS_REQUIRED: 'Selecione ao menos um dia da semana.',
+  SERIES_FIRST_MISMATCH: 'A primeira data precisa coincidir com a frequência.',
   QUEST_REASON_NOT_FOUND: 'O motivo escolhido não existe mais.',
 };
 

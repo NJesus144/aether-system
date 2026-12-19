@@ -108,3 +108,13 @@ export function useRemoveQuest() {
   const after = useAfterQuestChange();
   return useMutation({ mutationFn: questsApi.remove, onSuccess: after });
 }
+
+export function useSkipQuest() {
+  const after = useAfterQuestChange();
+  return useMutation({ mutationFn: questsApi.skip, onSuccess: after });
+}
+
+export function useEndSeries() {
+  const after = useAfterQuestChange();
+  return useMutation({ mutationFn: questsApi.endSeries, onSuccess: after });
+}
