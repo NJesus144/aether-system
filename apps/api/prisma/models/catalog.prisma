@@ -38,7 +38,8 @@ model ImpedimentReason {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  moves QuestMove[]
+  moves       QuestMove[]
+  reviewItems ReviewItem[]
 
   @@index([position])
   @@map("impediment_reasons")

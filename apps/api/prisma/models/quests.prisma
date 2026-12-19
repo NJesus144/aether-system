@@ -28,12 +28,13 @@ model Quest {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  category Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  type     ActivityType?  @relation(fields: [typeId], references: [id], onDelete: SetNull)
-  series   Series?        @relation(fields: [seriesId], references: [id], onDelete: SetNull)
-  moves    QuestMove[]
-  sessions FocusSession[]
-  runs     ActiveRun[]
+  category    Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  type        ActivityType?  @relation(fields: [typeId], references: [id], onDelete: SetNull)
+  series      Series?        @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  moves       QuestMove[]
+  sessions    FocusSession[]
+  runs        ActiveRun[]
+  reviewItems ReviewItem[]
 
   // identidade da ocorrência: a mesma série não gera o mesmo dia duas vezes
   @@unique([seriesId, occasion])
