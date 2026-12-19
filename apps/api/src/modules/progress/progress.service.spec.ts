@@ -3,6 +3,7 @@ import type { Mocked } from 'vitest';
 import type { ClockService } from '../../common/clock/clock.service.js';
 import type { DayPlansService } from '../days/day-plans.service.js';
 import type { FocusSessionsService } from '../focus/focus-sessions.service.js';
+import type { GoalsService } from '../goals/goals.service.js';
 import type { PlayerService } from '../player/player.service.js';
 import type { QuestResponse } from '../quests/dto/quest.response.js';
 import type { QuestsService } from '../quests/quests.service.js';
@@ -45,6 +46,7 @@ describe('ProgressService', () => {
   let player: Mocked<PlayerService>;
   let sessions: Mocked<FocusSessionsService>;
   let reviews: Mocked<ReviewsService>;
+  let goals: Mocked<GoalsService>;
 
   beforeEach(() => {
     quests = {
@@ -75,6 +77,7 @@ describe('ProgressService', () => {
       days: vi.fn().mockResolvedValue([]),
       find: vi.fn().mockResolvedValue(null),
     } as unknown as Mocked<ReviewsService>;
+    goals = { facts: vi.fn().mockResolvedValue([]) } as unknown as Mocked<GoalsService>;
     service = new ProgressService(
       quests,
       plans,
@@ -82,6 +85,7 @@ describe('ProgressService', () => {
       { today: () => TODAY } as ClockService,
       sessions,
       reviews,
+      goals,
     );
   });
 
@@ -127,6 +131,20 @@ describe('ProgressService', () => {
       const stats = await service.stats();
       expect(stats.counts.focusSeconds).toBe(3600);
       expect(stats.activeDays).toContain(TODAY);
+    });
+
+    it('regra 5: a weekly goal reached pays +50 XP on the day it was reached, once', async () => {
+      goals.facts.mockResolvedValue([
+        { category: 3, minutes: 60, startWeek: '2026-12-14', repeat: true, endWeek: null },
+      ]);
+      sessions.facts.mockResolvedValue([
+        { day: TODAY, seconds: 1800, category: 3 },
+        { day: TODAY, seconds: 1800, category: 3 },
+        { day: TODAY, seconds: 1800, category: 3 },
+      ]);
+      const stats = await service.stats();
+      expect(stats.xpByDay[TODAY]).toBe(50);
+      expect(stats.goalsMet).toEqual(['2026-12-14|3']);
     });
 
     it('a removed quest stops counting (it is not part of the facts)', async () => {

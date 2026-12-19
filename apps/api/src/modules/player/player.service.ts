@@ -5,6 +5,7 @@ import { ValidationError } from '../../common/errors/index.js';
 import type { PlayerResponse } from './dto/player.response.js';
 import type { UpdatePlayerDto } from './dto/update-player.dto.js';
 import { TransactionService } from '../../database/transaction.service.js';
+import { GoalsRealignService } from '../goals/goals-realign.service.js';
 import { SeriesService } from '../series/series.service.js';
 import { PlayerRepository } from './player.repository.js';
 
@@ -15,6 +16,7 @@ export class PlayerService {
     private readonly clock: ClockService,
     private readonly series: SeriesService,
     private readonly transactions: TransactionService,
+    private readonly goalsRealign: GoalsRealignService,
   ) {}
 
   async get(): Promise<PlayerResponse> {
@@ -32,10 +34,10 @@ export class PlayerService {
 
   async update(dto: UpdatePlayerDto): Promise<PlayerResponse> {
     const today = this.clock.today();
-    await this.players.getOrCreate(today);
     const name = dto.name?.trim();
     if (dto.name !== undefined && !name) throw new ValidationError('PLAYER_NAME_REQUIRED');
-    const player = await this.players.update({
+    const current = await this.players.getOrCreate(today);
+    const data = {
       ...(name !== undefined && { name }),
       ...(dto.onboarded !== undefined && { onboarded: dto.onboarded }),
       ...(dto.focusMode !== undefined && { focusMode: dto.focusMode }),
@@ -47,7 +49,18 @@ export class PlayerService {
       ...(dto.dailyGoalMin !== undefined && { dailyGoalMin: dto.dailyGoalMin }),
       ...(dto.restDays !== undefined && { restDays: [...dto.restDays].sort((a, b) => a - b) }),
       ...(dto.weekStart !== undefined && { weekStart: dto.weekStart }),
-    });
+    };
+    // Regra 6 das metas: mudar o primeiro dia da semana realinha as metas na mesma transação.
+    if (dto.weekStart !== undefined && dto.weekStart !== current.weekStart) {
+      const weekStart = dto.weekStart;
+      const player = await this.transactions.run(async (tx) => {
+        const saved = await this.players.update(data, tx);
+        await this.goalsRealign.realign(weekStart, tx);
+        return saved;
+      });
+      return { ...player, today };
+    }
+    const player = await this.players.update(data);
     return { ...player, today };
   }
 

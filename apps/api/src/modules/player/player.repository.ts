@@ -44,8 +44,12 @@ export class PlayerRepository {
     });
   }
 
-  update(data: Prisma.PlayerUpdateInput) {
-    return this.prisma.player.update({ where: { id: PLAYER_ID }, data, select: playerSelect });
+  update(data: Prisma.PlayerUpdateInput, tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).player.update({
+      where: { id: PLAYER_ID },
+      data,
+      select: playerSelect,
+    });
   }
 
   async setLastDay(day: string, tx?: Prisma.TransactionClient): Promise<void> {

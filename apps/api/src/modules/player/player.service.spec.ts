@@ -1,6 +1,7 @@
 import type { Mocked } from 'vitest';
 import type { ClockService } from '../../common/clock/clock.service.js';
 import type { TransactionService } from '../../database/transaction.service.js';
+import type { GoalsRealignService } from '../goals/goals-realign.service.js';
 import type { SeriesService } from '../series/series.service.js';
 import { PlayerService } from './player.service.js';
 import type { PlayerRepository } from './player.repository.js';
@@ -9,21 +10,30 @@ describe('PlayerService', () => {
   let service: PlayerService;
   let repo: Mocked<PlayerRepository>;
   let series: Mocked<SeriesService>;
+  let realign: Mocked<GoalsRealignService>;
 
   beforeEach(() => {
     repo = {
-      getOrCreate: vi
-        .fn()
-        .mockResolvedValue({ name: 'Jogador', onboarded: false, lastDay: '2026-12-18' }),
+      getOrCreate: vi.fn().mockResolvedValue({
+        name: 'Jogador',
+        onboarded: false,
+        lastDay: '2026-12-18',
+        weekStart: 0,
+      }),
       setLastDay: vi.fn(),
       update: vi.fn().mockResolvedValue({ name: 'Ana', onboarded: true }),
       raiseHighest: vi.fn(),
       getCycle: vi.fn(),
     } as unknown as Mocked<PlayerRepository>;
     series = { materializeRange: vi.fn() } as unknown as Mocked<SeriesService>;
-    service = new PlayerService(repo, { today: () => '2026-12-18' } as ClockService, series, {
-      run: vi.fn((fn) => fn({})),
-    } as unknown as TransactionService);
+    realign = { realign: vi.fn() } as unknown as Mocked<GoalsRealignService>;
+    service = new PlayerService(
+      repo,
+      { today: () => '2026-12-18' } as ClockService,
+      series,
+      { run: vi.fn((fn) => fn({})) } as unknown as TransactionService,
+      realign,
+    );
   });
 
   it('returns the player with the app today', async () => {
@@ -70,6 +80,17 @@ describe('PlayerService', () => {
       restDays: [0, 6],
       weekStart: 0,
     });
+  });
+
+  it('regra 6: changing the first weekday realigns the goals in the same transaction', async () => {
+    await service.update({ weekStart: 1 });
+    expect(repo.update).toHaveBeenCalledWith({ weekStart: 1 }, {});
+    expect(realign.realign).toHaveBeenCalledWith(1, {});
+  });
+
+  it('regra 6: keeping the first weekday leaves the goals alone', async () => {
+    await service.update({ weekStart: 0, focusMin: 30 });
+    expect(realign.realign).not.toHaveBeenCalled();
   });
 
   it('B11: the focus cycle resets on a new day', async () => {

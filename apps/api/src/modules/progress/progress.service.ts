@@ -15,6 +15,7 @@ import { ClockService } from '../../common/clock/clock.service.js';
 import { ValidationError } from '../../common/errors/index.js';
 import { DayPlansService } from '../days/day-plans.service.js';
 import { FocusSessionsService } from '../focus/focus-sessions.service.js';
+import { GoalsService } from '../goals/goals.service.js';
 import { PlayerService } from '../player/player.service.js';
 import type { ProgressResponse } from '../player/dto/progress.response.js';
 import { QuestsService } from '../quests/quests.service.js';
@@ -32,16 +33,18 @@ export class ProgressService {
     private readonly clock: ClockService,
     private readonly sessions: FocusSessionsService,
     private readonly reviews: ReviewsService,
+    private readonly goals: GoalsService,
   ) {}
 
   /** Calcula XP, nível e Rank a partir dos fatos (o progresso é derivado, nunca gravado). */
   async stats(): Promise<LedgerStats> {
-    const [facts, plans, player, sessions, reviewDays] = await Promise.all([
+    const [facts, plans, player, sessions, reviewDays, goals] = await Promise.all([
       this.quests.facts(),
       this.plans.list(),
       this.player.get(),
       this.sessions.facts(),
       this.reviews.days(),
+      this.goals.facts(),
     ]);
     const dayPlans: DayPlanFact[] = plans.map((p) => ({
       day: p.day,
@@ -50,7 +53,7 @@ export class ProgressService {
       dailyGoalMin: p.dailyGoalMin,
     }));
     return ledger(
-      { quests: facts, sessions, dayPlans, reviews: reviewDays, goals: [], achievements: [] },
+      { quests: facts, sessions, dayPlans, reviews: reviewDays, goals, achievements: [] },
       { today: this.clock.today(), weekStart: player.weekStart },
     );
   }
