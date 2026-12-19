@@ -53,6 +53,14 @@ export function revokedText(events: readonly ProgressEvent[]): string {
   return `${names.length === 1 ? 'Conquista revogada' : 'Conquistas revogadas'}: ${names.join(', ')}`;
 }
 
+/** Avisos de uma ação: conquistas revogadas e, se o nível caiu, "Voltou ao nível N". */
+export function noticesText(events: readonly ProgressEvent[]): string {
+  const drop = events.findLast((e) => e.kind === 'level_down');
+  return [revokedText(events), drop ? `Voltou ao nível ${drop.level}` : '']
+    .filter(Boolean)
+    .join(' · ');
+}
+
 interface ProgressEventsValue {
   /** Tira os avisos (revogação, nível) ainda não tratados, para a ação que os causou citá-los. */
   claimNotices: () => ProgressEvent[];
@@ -183,10 +191,7 @@ export function ProgressEventsProvider({ children }: { children: ReactNode }) {
     if (!pendingNotices().length) return;
     const timer = setTimeout(() => {
       const list = claimNotices();
-      const drop = list.findLast((e) => e.kind === 'level_down');
-      const text = [revokedText(list), drop ? `Voltou ao nível ${drop.level}` : '']
-        .filter(Boolean)
-        .join(' · ');
+      const text = noticesText(list);
       if (text) ui.toast(text);
     }, NOTICE_DELAY_MS);
     return () => clearTimeout(timer);

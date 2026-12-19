@@ -23,7 +23,7 @@ import { useCatalog, usePlayer } from '@/features/player/hooks';
 import type { FocusSession } from '@/features/focus/api';
 import { QuestSessions } from '@/features/focus/components/sessions';
 import type { SyncResult } from '@/features/progress/api';
-import { revokedText, useProgressEvents } from '@/features/progress/components/progress-events';
+import { noticesText, useProgressEvents } from '@/features/progress/components/progress-events';
 import { progressKeys } from '@/features/progress/hooks';
 import { getErrorMessage } from '@/lib/errors';
 import type { Quest } from '../api';
@@ -160,7 +160,7 @@ export function useQuestActions(options: QuestDialogsOptions = {}): QuestActions
       await attempt(async () => {
         const undone = await undo.mutateAsync(quest.id);
         // A reconciliação já rodou com a invalidação: as revogações entram neste aviso (regra 4).
-        const revoked = revokedText(progress.claimNotices());
+        const revoked = noticesText(progress.claimNotices());
         ui.closeDialog();
         ui.toast(
           `Conclusão desfeita · XP revertido${quest.attributeKey ? ` · −1 ${attributeLabel(quest.attributeKey)}` : ''}` +
