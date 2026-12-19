@@ -1,37 +1,39 @@
 model Quest {
-  id             Int       @id @default(autoincrement())
-  title          String    @db.VarChar(200)
-  description    String    @default("") @db.VarChar(2000)
-  reference      String    @default("") @db.VarChar(500)
+  id              Int       @id @default(autoincrement())
+  title           String    @db.VarChar(200)
+  description     String    @default("") @db.VarChar(2000)
+  reference       String    @default("") @db.VarChar(500)
   // dia (YYYY-MM-DD); nulo = sem data
-  date           String?   @db.VarChar(10)
-  estimateMin    Int?
-  categoryId     Int?
-  typeId         Int?
-  priority       Boolean   @default(false)
-  delivery       Boolean   @default(false)
+  date            String?   @db.VarChar(10)
+  estimateMin     Int?
+  categoryId      Int?
+  typeId          Int?
+  priority        Boolean   @default(false)
+  delivery        Boolean   @default(false)
   // auto | STR | INT | FE | none
-  attribute      String    @default("auto") @db.VarChar(4)
+  attribute       String    @default("auto") @db.VarChar(4)
   // atributo congelado na conclusão (STR | INT | FE | none)
-  earnedAttribute String?  @db.VarChar(4)
-  doneOn         String?   @db.VarChar(10)
-  doneAt         DateTime?
-  cancelled      Boolean   @default(false)
+  earnedAttribute String?   @db.VarChar(4)
+  doneOn          String?   @db.VarChar(10)
+  doneAt          DateTime?
+  cancelled       Boolean   @default(false)
   // exclusão lógica
-  removedAt      DateTime?
+  removedAt       DateTime?
   // XP base congelada na primeira atividade
-  xpBase         Int?
-  position       Int
-  createdOn      String    @db.VarChar(10)
-  seriesId       Int?
-  occasion       String?   @db.VarChar(10)
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  xpBase          Int?
+  position        Int
+  createdOn       String    @db.VarChar(10)
+  seriesId        Int?
+  occasion        String?   @db.VarChar(10)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  category Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  type     ActivityType? @relation(fields: [typeId], references: [id], onDelete: SetNull)
-  series   Series?       @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  category Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  type     ActivityType?  @relation(fields: [typeId], references: [id], onDelete: SetNull)
+  series   Series?        @relation(fields: [seriesId], references: [id], onDelete: SetNull)
   moves    QuestMove[]
+  sessions FocusSession[]
+  runs     ActiveRun[]
 
   // identidade da ocorrência: a mesma série não gera o mesmo dia duas vezes
   @@unique([seriesId, occasion])

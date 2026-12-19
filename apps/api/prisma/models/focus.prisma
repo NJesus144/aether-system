@@ -1,0 +1,63 @@
+// Sessão de foco registrada (cronômetro ou tempo manual). Tempos em segundos.
+model FocusSession {
+  id           Int      @id @default(autoincrement())
+  // nulo = a quest não existe mais (B19: aparece como "Quest removida"); o tempo continua valendo
+  questId      Int?
+  // dia (YYYY-MM-DD) em que o tempo conta
+  day          String   @db.VarChar(10)
+  startedAt    DateTime
+  // início + tempo efetivo + tempo pausado
+  endedAt      DateTime
+  // limite planejado do cronômetro; 0 = livre ou manual
+  plannedSec   Int      @default(0)
+  effectiveSec Int
+  pausedSec    Int      @default(0)
+  pauses       Int      @default(0)
+  manual       Boolean  @default(false)
+  // encerrada pelo jogador antes do limite
+  interrupted  Boolean  @default(false)
+  note         String   @default("") @db.VarChar(2000)
+  // cópia da categoria e do tipo da quest no momento do registro
+  categoryId   Int?
+  typeId       Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  quest Quest? @relation(fields: [questId], references: [id], onDelete: SetNull)
+
+  @@index([day, startedAt])
+  @@index([questId])
+  @@map("focus_sessions")
+}
+
+// Cronômetro em curso: linha única (id = 1). Uma sessão ativa por vez.
+model ActiveRun {
+  id           Int       @id @default(1)
+  questId      Int
+  // dia da parte atual (a virada da meia-noite divide a sessão: D7)
+  day          String    @db.VarChar(10)
+  // 0 Clássico, 1 Deep Work, 2 Imersão, 3 Personalizado, 4 Cronômetro livre
+  mode         Int
+  isBreak      Boolean   @default(false)
+  // 0 = sem limite
+  limitSec     Int
+  // início da parte atual
+  startedAt    DateTime
+  // nulo = pausada
+  resumedAt    DateTime?
+  // tempo contado até `resumedAt`, em milissegundos (precisão nas pausas)
+  spentMs      Int       @default(0)
+  pausedMs     Int       @default(0)
+  pauses       Int       @default(0)
+  pausedAt     DateTime?
+  // tempo já gravado em partes anteriores (troca de quest, virada do dia), em segundos
+  offsetSec    Int       @default(0)
+  // último checkpoint confirmado: a recuperação conta só até aqui
+  checkpointAt DateTime
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  quest Quest @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  @@map("active_runs")
+}
