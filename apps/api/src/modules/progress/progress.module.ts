@@ -15,6 +15,7 @@ import { SyncProgressUseCase } from './use-cases/sync-progress.use-case.js';
 @Module({
   imports: [QuestsModule, DaysModule, PlayerModule, FocusModule, ReviewsModule, GoalsModule],
   controllers: [ProgressController, DayReviewController],
+  exports: [ProgressService],
   providers: [ProgressService, ProgressFactsService, ProgressRepository, SyncProgressUseCase],
 })
 export class ProgressModule {}

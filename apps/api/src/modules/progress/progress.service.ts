@@ -59,6 +59,11 @@ export class ProgressService {
     return this.facts.stats();
   }
 
+  /** Reconcilia (regra 1) e devolve os contadores e as conquistas obtidas (com o dia). */
+  snapshot(): Promise<{ stats: LedgerStats; achievements: AchievementRow[] }> {
+    return this.syncer.execute();
+  }
+
   /** Reconcilia (regra 1) e devolve XP, nível, Rank, atributos e conquistas. */
   async progress(): Promise<ProgressResponse> {
     const { stats, achievements } = await this.syncer.execute();

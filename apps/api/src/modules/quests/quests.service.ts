@@ -530,6 +530,18 @@ export class QuestsService {
     return totals;
   }
 
+  /** Quests concluídas (não canceladas), da conclusão mais recente à mais antiga. */
+  async completed(): Promise<QuestResponse[]> {
+    const rows = (await this.quests.listAll()).filter((row) => row.doneOn && !row.cancelled);
+    rows.sort(
+      (a, b) =>
+        b.doneOn!.localeCompare(a.doneOn!) ||
+        (b.doneAt?.getTime() ?? 0) - (a.doneAt?.getTime() ?? 0) ||
+        b.id - a.id,
+    );
+    return rows.map((row) => toResponse(row));
+  }
+
   async listForDay(day: string | null): Promise<QuestResponse[]> {
     if (day) await this.series.materializeDay(day);
     const rows = day ? await this.quests.listByDay(day) : await this.quests.listUndated();

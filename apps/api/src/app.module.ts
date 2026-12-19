@@ -11,6 +11,7 @@ import { FocusModule } from './modules/focus/focus.module.js';
 import { GoalsModule } from './modules/goals/goals.module.js';
 import { PlayerModule } from './modules/player/player.module.js';
 import { ReviewsModule } from './modules/reviews/reviews.module.js';
+import { ProfileModule } from './modules/profile/profile.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
 import { SeriesModule } from './modules/series/series.module.js';
 import { QuestsModule } from './modules/quests/quests.module.js';
@@ -30,6 +31,7 @@ import { QuestsModule } from './modules/quests/quests.module.js';
     ReviewsModule,
     GoalsModule,
     ProgressModule,
+    ProfileModule,
     // Relógio controlado dos testes de tela: nunca fora de NODE_ENV=test.
     ...(process.env.NODE_ENV === 'test' ? [TestClockModule] : []),
     // features: cada nova feature entra aqui (a skill nb:new-feature faz isso)
