@@ -9,7 +9,12 @@ test('a casca abre com o aviso de boas-vindas, que fecha com Esc', async ({ page
   await expect(welcome).toBeHidden();
 });
 
-test('o aviso aparece só na abertura da página, não na troca de tela', async ({ page }) => {
+test('o aviso aparece só na abertura da página, não na troca de tela', async ({
+  page,
+  request,
+}) => {
+  // O "Primeiro acesso" abriria depois das boas-vindas; aqui o foco é só o aviso.
+  await request.patch('/api/player', { data: { onboarded: true } });
   await page.goto('/');
   await page.getByRole('button', { name: 'Acessar painel' }).click();
   await page.getByRole('button', { name: 'Perfil' }).click();

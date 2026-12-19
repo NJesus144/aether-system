@@ -1,0 +1,71 @@
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
+
+export interface QuestBody {
+  title: string;
+  date?: string | null;
+  priority?: boolean;
+  delivery?: boolean;
+  estimateMin?: number;
+}
+
+/** Soma dias a um `YYYY-MM-DD` sem depender do fuso da máquina. */
+export function shift(day: string, days: number): string {
+  const date = new Date(`${day}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/** `dd/mm`, como a tela mostra. */
+export function short(day: string): string {
+  return day.slice(5).split('-').reverse().join('/');
+}
+
+export async function today(request: APIRequestContext): Promise<string> {
+  const response = await request.get('/api/player');
+  return ((await response.json()) as { today: string }).today;
+}
+
+/** Cria uma quest pela API (para montar o cenário sem passar pela tela). */
+export async function createQuest(
+  request: APIRequestContext,
+  body: QuestBody,
+): Promise<{ id: number; title: string }> {
+  const response = await request.post('/api/quests', { data: body });
+  expect(response.ok()).toBe(true);
+  return (await response.json()) as { id: number; title: string };
+}
+
+export async function completeQuest(request: APIRequestContext, id: number): Promise<void> {
+  expect((await request.post(`/api/quests/${id}/complete`)).ok()).toBe(true);
+}
+
+/** Remove as quests dos dias usados nos testes e das pendências sem data. */
+export async function clearQuests(request: APIRequestContext): Promise<void> {
+  const base = await today(request);
+  const queries = [-2, -1, 0, 1, 2].map((n) => `day=${shift(base, n)}`).concat('undated=true');
+  for (const query of queries) {
+    const list = (await (await request.get(`/api/quests?${query}`)).json()) as Array<{
+      id: number;
+    }>;
+    for (const quest of list) await request.delete(`/api/quests/${quest.id}`);
+  }
+}
+
+/** Abre o app e fecha as boas-vindas ("Acessar painel"). */
+export async function enter(page: Page, path = '/'): Promise<void> {
+  await page.goto(path);
+  await page.getByRole('button', { name: 'Acessar painel' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+}
+
+/** Apaga os planos fixados dos dias (o plano persiste mesmo sem quests e muda a faixa de prioridades). */
+export async function clearPlans(): Promise<void> {
+  const { default: pg } = await import('pg');
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query('delete from day_plans');
+  } finally {
+    await client.end();
+  }
+}
