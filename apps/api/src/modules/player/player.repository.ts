@@ -48,6 +48,10 @@ export class PlayerRepository {
     return this.prisma.player.update({ where: { id: PLAYER_ID }, data, select: playerSelect });
   }
 
+  async setLastDay(day: string, tx?: Prisma.TransactionClient): Promise<void> {
+    await (tx ?? this.prisma).player.update({ where: { id: PLAYER_ID }, data: { lastDay: day } });
+  }
+
   /** Sobe o maior nível e o maior Rank já vistos (nunca desce). */
   async raiseHighest(level: number, rank: number): Promise<void> {
     await this.prisma.player.updateMany({

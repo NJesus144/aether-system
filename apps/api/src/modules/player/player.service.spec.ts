@@ -1,19 +1,28 @@
 import type { Mocked } from 'vitest';
 import type { ClockService } from '../../common/clock/clock.service.js';
+import type { TransactionService } from '../../database/transaction.service.js';
+import type { SeriesService } from '../series/series.service.js';
 import { PlayerService } from './player.service.js';
 import type { PlayerRepository } from './player.repository.js';
 
 describe('PlayerService', () => {
   let service: PlayerService;
   let repo: Mocked<PlayerRepository>;
+  let series: Mocked<SeriesService>;
 
   beforeEach(() => {
     repo = {
-      getOrCreate: vi.fn().mockResolvedValue({ name: 'Jogador', onboarded: false }),
+      getOrCreate: vi
+        .fn()
+        .mockResolvedValue({ name: 'Jogador', onboarded: false, lastDay: '2026-12-18' }),
+      setLastDay: vi.fn(),
       update: vi.fn().mockResolvedValue({ name: 'Ana', onboarded: true }),
       raiseHighest: vi.fn(),
     } as unknown as Mocked<PlayerRepository>;
-    service = new PlayerService(repo, { today: () => '2026-12-18' } as ClockService);
+    series = { materializeRange: vi.fn() } as unknown as Mocked<SeriesService>;
+    service = new PlayerService(repo, { today: () => '2026-12-18' } as ClockService, series, {
+      run: vi.fn((fn) => fn({})),
+    } as unknown as TransactionService);
   });
 
   it('returns the player with the app today', async () => {
@@ -36,5 +45,19 @@ describe('PlayerService', () => {
   it('updates only onboarded when the name is absent', async () => {
     await service.update({ onboarded: true });
     expect(repo.update).toHaveBeenCalledWith({ onboarded: true });
+  });
+
+  it('recovers the days since the last opening and moves lastDay to today', async () => {
+    repo.getOrCreate.mockResolvedValue({ name: 'J', lastDay: '2026-12-15' } as never);
+    const player = await service.get();
+    expect(series.materializeRange).toHaveBeenCalledWith('2026-12-15', '2026-12-18', {});
+    expect(repo.setLastDay).toHaveBeenCalledWith('2026-12-18', {});
+    expect(player.lastDay).toBe('2026-12-18');
+  });
+
+  it('does not generate anything when the app was already opened today', async () => {
+    await service.get();
+    expect(series.materializeRange).not.toHaveBeenCalled();
+    expect(repo.setLastDay).not.toHaveBeenCalled();
   });
 });

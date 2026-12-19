@@ -8,6 +8,7 @@ import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { DaysModule } from './modules/days/days.module.js';
 import { PlayerModule } from './modules/player/player.module.js';
 import { ProgressModule } from './modules/progress/progress.module.js';
+import { SeriesModule } from './modules/series/series.module.js';
 import { QuestsModule } from './modules/quests/quests.module.js';
 
 @Module({
@@ -19,6 +20,7 @@ import { QuestsModule } from './modules/quests/quests.module.js';
     PlayerModule,
     CatalogModule,
     DaysModule,
+    SeriesModule,
     QuestsModule,
     ProgressModule,
     // features: cada nova feature entra aqui (a skill nb:new-feature faz isso)
