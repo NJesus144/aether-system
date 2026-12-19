@@ -53,11 +53,30 @@ export async function clearQuests(request: APIRequestContext): Promise<void> {
   }
 }
 
-/** Abre o app e fecha as boas-vindas ("Acessar painel"). */
-export async function enter(page: Page, path = '/'): Promise<void> {
+/** Títulos dos diálogos da fila de eventos de progresso (conquista, segredo e promoção de Rank). */
+export const PROGRESS_DIALOGS = /^(Conquista desbloqueada|Alerta do sistema|Promoção de Rank)$/;
+
+/**
+ * Abre o app e fecha as boas-vindas ("Acessar painel").
+ *
+ * Desde a etapa 7, concluir quests e registrar tempo libera conquistas, e os diálogos delas entram
+ * sozinhos na tela. Nos testes que não tratam disso, eles são fechados com "Continuar" antes de
+ * cada ação (`progressDialogs: 'dismiss'`, o padrão). Os testes de conquistas usam `'keep'`.
+ */
+export async function enter(
+  page: Page,
+  path = '/',
+  { progressDialogs = 'dismiss' }: { progressDialogs?: 'dismiss' | 'keep' } = {},
+): Promise<void> {
+  if (progressDialogs === 'dismiss') {
+    const dialog = page.getByRole('dialog', { name: PROGRESS_DIALOGS });
+    await page.addLocatorHandler(dialog, async () => {
+      await dialog.getByRole('button', { name: 'Continuar' }).click();
+    });
+  }
   await page.goto(path);
   await page.getByRole('button', { name: 'Acessar painel' }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('dialog', { name: 'Aviso' })).toBeHidden();
 }
 
 /** Apaga os planos fixados dos dias (o plano persiste mesmo sem quests e muda a faixa de prioridades). */
@@ -158,4 +177,38 @@ export async function sessionsOf(
 export async function clearReviews(): Promise<void> {
   await sql('delete from review_items');
   await sql('delete from daily_reviews');
+}
+
+/**
+ * Zera o progresso: tira das contas todas as quests, sessões, planos, revisões e metas e apaga as
+ * conquistas (inclusive as permanentes) e os eventos. O jogador volta ao nível 1, Rank E.
+ */
+export async function resetProgress(): Promise<void> {
+  await sql('update quests set "removedAt" = now() where "removedAt" is null');
+  await sql('delete from active_runs');
+  await sql('delete from focus_sessions');
+  await sql('delete from day_plans');
+  await sql('delete from review_items');
+  await sql('delete from daily_reviews');
+  await sql('delete from weekly_goals');
+  await sql('delete from achievements');
+  await sql('delete from progress_events');
+  await sql(
+    `update players set "highestLevel" = 1, "highestRank" = 0, "syncedLevel" = 1, "syncedRank" = 0,
+     "equippedTitle" = null, frame = 0, "nameEffect" = false, "focusCycle" = 0, "focusMode" = 0,
+     "focusMin" = 25, onboarded = true`,
+  );
+}
+
+/** Reconcilia e marca como vistos os eventos pendentes (cenário montado pela API, sem diálogos). */
+export async function settleProgress(request: APIRequestContext): Promise<void> {
+  const response = await request.post('/api/progress/sync');
+  expect(response.ok()).toBe(true);
+  const { events } = (await response.json()) as { events: Array<{ id: number }> };
+  if (events.length) {
+    const seen = await request.post('/api/progress/events/seen', {
+      data: { ids: events.map((e) => e.id) },
+    });
+    expect(seen.ok()).toBe(true);
+  }
 }

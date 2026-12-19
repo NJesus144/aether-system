@@ -5,6 +5,7 @@ import {
   completeQuest,
   createQuest,
   enter,
+  resetProgress,
   short,
   shift,
   today as apiToday,
@@ -48,7 +49,11 @@ test('primeiro acesso: boas-vindas sem missões, depois o nome escolhido aparece
   await expect(page.getByRole('heading', { level: 1, name: 'Aurora' })).toBeVisible();
 });
 
-test('concluir a única prioridade rende +60 XP e desfazer devolve tudo', async ({ page }) => {
+test('concluir a única prioridade rende +60 XP (+50 das conquistas) e desfazer devolve tudo', async ({
+  page,
+}) => {
+  // Etapa 7: a primeira conclusão libera O Despertar e Precisão Absoluta (+25 cada), revogadas ao desfazer.
+  await resetProgress();
   await enter(page);
   await page.getByRole('button', { name: 'Nova quest' }).click();
   const dialog = page.getByRole('dialog', { name: 'Nova quest' });
@@ -59,8 +64,8 @@ test('concluir a única prioridade rende +60 XP e desfazer devolve tudo', async 
 
   await page.getByRole('button', { name: 'Concluir Escrever o relatório' }).click();
   await expect(metric(page, 'Prioridades')).toContainText('1 / 1');
-  await expect(metric(page, 'XP do dia')).toContainText('+60');
-  await expect(page.getByText('60 / 400 XP')).toBeVisible();
+  await expect(metric(page, 'XP do dia')).toContainText('+110');
+  await expect(page.getByText('110 / 400 XP')).toBeVisible();
 
   await page.getByRole('button', { name: 'Desfazer Escrever o relatório' }).click();
   await expect(metric(page, 'XP do dia')).toContainText('+0');
