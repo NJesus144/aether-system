@@ -4,21 +4,20 @@ import {
   controlClock,
   createQuest,
   enter,
-  resetProgress,
+  resetDb,
+  today as apiToday,
   resetServerClock,
   settleProgress,
   sql,
-  today as apiToday,
 } from './support/aether';
 
 test.beforeEach(async ({ request }) => {
   await resetServerClock(request);
-  await resetProgress();
+  await resetDb();
 });
 
 test.afterEach(async ({ request }) => {
   await resetServerClock(request);
-  await resetProgress();
 });
 
 function eventDialog(page: Page, title: string) {
@@ -177,6 +176,9 @@ test('o XP cruza 400: nível 2 com realce; desfazer volta ao nível 1 sem diálo
   await expect(page.getByRole('status')).toContainText('Entrega 3 · +130 XP');
 
   await page.getByRole('button', { name: 'Desfazer Entrega 3' }).click();
+  // O aviso da própria ação cita a queda de nível (e não um segundo aviso depois).
+  await expect(page.getByRole('status')).toContainText('Conclusão desfeita · XP revertido');
+  await expect(page.getByRole('status')).toContainText('Voltou ao nível 1');
   await expect(identity(page)).toContainText('RANK E · NÍVEL 1');
   await expect(identity(page)).not.toHaveClass(/flash/);
   await expect(page.getByRole('dialog')).toBeHidden();
@@ -294,6 +296,8 @@ test('o segredo Rompedor de Correntes não obtido não aparece na tela nem nas r
     delivery: true,
   });
   await completeQuest(request, quest.id);
+  // As conquistas desta quest já foram tratadas: nenhum diálogo da fila disputa a página com o teste.
+  await settleProgress(request);
 
   const responses = await Promise.all([
     request.get('/api/player/progress'),
