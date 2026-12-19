@@ -12,6 +12,11 @@ import { useAetherUi } from './ui-provider';
 /** Vale para a carga da página inteira (o módulo é recriado só no reload). */
 let shownThisLoad = false;
 
+/** O aviso desta carga já abriu (a fila de eventos espera por ele para não ser trocada por ele). */
+export function welcomeOpened(): boolean {
+  return shownThisLoad;
+}
+
 export function welcomeMessage(pending: number): string {
   if (pending === 0) return 'Nenhuma missão pendente hoje.';
   if (pending === 1) return 'Você tem 1 missão pendente hoje.';
@@ -23,7 +28,13 @@ export function welcomeMessage(pending: number): string {
  * `onDismiss` roda quando o jogador fecha o aviso (Acessar painel, X ou Esc), para quem
  * precisar encadear o próximo passo (primeiro acesso, sessão recuperada...).
  */
-export function Welcome({ pending, onDismiss }: { pending: number | undefined; onDismiss?: () => void }) {
+export function Welcome({
+  pending,
+  onDismiss,
+}: {
+  pending: number | undefined;
+  onDismiss?: () => void;
+}) {
   const { openDialog, closeDialog } = useAetherUi();
 
   useEffect(() => {

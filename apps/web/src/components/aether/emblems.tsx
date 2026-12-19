@@ -1,8 +1,9 @@
 /**
- * Emblema do Rank em SVG: porte de `emblem()` de `profile.js` da V8, com a mesma marcação
- * (`svg.emblem.e<rank>.frame<moldura>`), para o CSS original valer sem ajustes.
+ * Emblemas em SVG: porte de `emblem()` (Rank) e `medal()` (conquista) de `profile.js` da V8, com a
+ * mesma marcação (`svg.emblem.e<rank>.frame<moldura>`, `svg.medal`), para o CSS original valer.
  */
-import { RANKS, RANK_COLORS } from '@aether/domain';
+import { GROUP_CUTS, RANKS, RANK_COLORS } from '@aether/domain';
+import { Icon, iconPaths, type IconName } from './icons';
 
 const SHIELD = 'M50 10L82 22V48Q81 72 50 92Q19 72 18 48V22Z';
 const GEM = 'M50 5 78 42 50 95 22 42Z';
@@ -62,6 +63,60 @@ export function Emblem({ rank, frame = 0 }: { rank: number; frame?: number }) {
           {name}
         </text>
       </g>
+    </svg>
+  );
+}
+
+/** Cor de cada raridade (Comum → Mítica), tirada das cores de Rank como na V8 (`tone`). */
+const RARITY_TONES = [0, 1, 2, 3, 5, 4].map((r) => RANK_COLORS[r]);
+const RARITY_SYMBOLS = ['◇', '✧', '◈', '✦', '✴', '✹'];
+/** Ícone de cada grupo do catálogo (Caçador, Cultivo, Vontade, Criação, Estrategista, secretas, feitos). */
+const GROUP_ICONS: IconName[] = ['quest', 'gem', 'heart', 'code', 'flag', 'star', 'cup'];
+
+export function rarityTone(rarityIndex: number): string {
+  return RARITY_TONES[rarityIndex] ?? RARITY_TONES[0];
+}
+
+/** `tag` da V8: símbolo e nome da raridade, na cor dela. */
+export function RarityTag({ rarity, rarityIndex }: { rarity: string; rarityIndex: number }) {
+  return (
+    <span style={{ color: rarityTone(rarityIndex) }}>
+      {RARITY_SYMBOLS[rarityIndex]} {rarity}
+    </span>
+  );
+}
+
+/**
+ * Medalha da conquista (`medal` da V8): hexágono na cor da raridade, anel pontilhado e pontos pela
+ * posição no grupo. `hidden` = segredo não obtido (cadeado, sem nada que o identifique).
+ */
+export function Medal(
+  props: { hidden: true } | { hidden?: false; index: number; group: number; rarityIndex: number },
+) {
+  if (props.hidden) {
+    return (
+      <span className="medal secret">
+        <Icon name="lock" />
+      </span>
+    );
+  }
+  const { index, group, rarityIndex } = props;
+  const k = index - GROUP_CUTS[group] + 1;
+  return (
+    <svg className="medal" style={{ color: rarityTone(rarityIndex) }} viewBox="0 0 56 56">
+      <path d="M28 2 51 15V41L28 54 5 41V15Z" fill="currentColor" fillOpacity=".1" />
+      <circle cx="28" cy="28" r="19" opacity=".65" strokeDasharray={`${k * 3} 3`} />
+      <path transform="translate(16 14)" d={iconPaths[GROUP_ICONS[group]]} />
+      {Array.from({ length: k }, (_, n) => (
+        <circle
+          key={n}
+          fill="currentColor"
+          stroke="none"
+          cx={28 + (n - (k - 1) / 2) * 3.8}
+          cy="42"
+          r="1.3"
+        />
+      ))}
     </svg>
   );
 }
