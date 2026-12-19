@@ -141,8 +141,8 @@ export class FocusRepository {
   }
 
   /** Fatos das sessões para o `ledger` (dia, segundos e categoria). */
-  listFacts() {
-    return this.prisma.focusSession.findMany({
+  listFacts(tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).focusSession.findMany({
       select: { day: true, effectiveSec: true, categoryId: true },
     });
   }

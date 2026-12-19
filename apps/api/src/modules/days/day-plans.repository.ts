@@ -19,8 +19,8 @@ export class DayPlansRepository {
     return this.prisma.dayPlan.findUnique({ where: { day }, select: planSelect });
   }
 
-  list() {
-    return this.prisma.dayPlan.findMany({ select: planSelect, orderBy: { day: 'asc' } });
+  list(tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).dayPlan.findMany({ select: planSelect, orderBy: { day: 'asc' } });
   }
 
   /** Cria o plano só se o dia ainda não tem um (o plano fixado nunca é sobrescrito). */

@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { ClockService } from '../../common/clock/clock.service.js';
 import { BusinessRuleError, NotFoundError, ValidationError } from '../../common/errors/index.js';
 import { TransactionService } from '../../database/transaction.service.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import { QuestsService } from '../quests/quests.service.js';
 import type { ReviewResponse } from './dto/review.response.js';
@@ -47,8 +48,8 @@ export class ReviewsService {
   ) {}
 
   /** Dias com revisão registrada (fatos do `ledger`). */
-  days(): Promise<string[]> {
-    return this.reviews.days();
+  days(tx?: Prisma.TransactionClient): Promise<string[]> {
+    return this.reviews.days(tx);
   }
 
   async find(day: string): Promise<ReviewResponse | null> {

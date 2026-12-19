@@ -19,6 +19,7 @@ import {
   ValidationError,
 } from '../../common/errors/index.js';
 import { TransactionService } from '../../database/transaction.service.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import { FocusSessionsService } from '../focus/focus-sessions.service.js';
 import { PlayerService } from '../player/player.service.js';
@@ -48,8 +49,8 @@ export class GoalsService {
   ) {}
 
   /** Fatos das metas para o `ledger` (todas as versões). */
-  async facts(): Promise<GoalFact[]> {
-    return (await this.goals.list()).map((g) => ({
+  async facts(tx?: Prisma.TransactionClient): Promise<GoalFact[]> {
+    return (await this.goals.list(tx)).map((g) => ({
       category: g.categoryId,
       minutes: g.minutes,
       startWeek: g.startWeek,

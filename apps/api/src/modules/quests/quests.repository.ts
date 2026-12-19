@@ -138,8 +138,8 @@ export class QuestsRepository {
   }
 
   /** Todas as quests não removidas (para calcular o progresso). */
-  listAll() {
-    return this.prisma.quest.findMany({ where: live, select: questSelect });
+  listAll(tx?: Prisma.TransactionClient) {
+    return (tx ?? this.prisma).quest.findMany({ where: live, select: questSelect });
   }
 
   /** Quests do mesmo grupo de ordenação (mesmo dia e mesma condição de prioridade). */

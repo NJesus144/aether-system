@@ -485,6 +485,19 @@ describe('QuestsService', () => {
     });
   });
 
+  describe('attribute totals (progresso, regra 10)', () => {
+    it('counts one point per done quest in its effective attribute; open quests do not count', async () => {
+      (repo as unknown as { listAll: unknown }).listAll = vi.fn().mockResolvedValue([
+        row({ id: 1, doneOn: TODAY, earnedAttribute: 'INT' }),
+        row({ id: 2, doneOn: TODAY, attribute: 'STR' }),
+        row({ id: 3, doneOn: TODAY, attribute: 'none' }),
+        row({ id: 4, doneOn: TODAY, earnedAttribute: 'none' }),
+        row({ id: 5, attribute: 'FE' }),
+      ]);
+      expect(await service.attributeTotals()).toEqual({ STR: 1, INT: 1, FE: 0 });
+    });
+  });
+
   describe('list', () => {
     it('lists the open quests until today (manual time)', async () => {
       (repo as unknown as { listOpenUntil: ReturnType<typeof vi.fn> }).listOpenUntil = vi

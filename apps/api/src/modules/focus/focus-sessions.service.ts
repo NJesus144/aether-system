@@ -206,8 +206,8 @@ export class FocusSessionsService {
   }
 
   /** Fatos das sessões para o `ledger`. */
-  async facts(): Promise<SessionFact[]> {
-    return (await this.focus.listFacts()).map((s) => ({
+  async facts(tx?: Prisma.TransactionClient): Promise<SessionFact[]> {
+    return (await this.focus.listFacts(tx)).map((s) => ({
       day: s.day,
       seconds: s.effectiveSec,
       category: s.categoryId,

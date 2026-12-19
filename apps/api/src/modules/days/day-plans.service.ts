@@ -27,8 +27,8 @@ export class DayPlansService {
     return this.plans.find(day);
   }
 
-  list(): Promise<DayPlan[]> {
-    return this.plans.list();
+  list(tx?: Prisma.TransactionClient): Promise<DayPlan[]> {
+    return this.plans.list(tx);
   }
 
   /** Fixa o plano do dia se ele ainda não existe. `priorityIds` são as prioridades vigentes agora. */

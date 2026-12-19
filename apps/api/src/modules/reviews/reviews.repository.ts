@@ -59,8 +59,8 @@ export class ReviewsRepository {
     return (tx ?? this.prisma).dailyReview.findUnique({ where: { day }, select: reviewSelect });
   }
 
-  async days(): Promise<string[]> {
-    const rows = await this.prisma.dailyReview.findMany({
+  async days(tx?: Prisma.TransactionClient): Promise<string[]> {
+    const rows = await (tx ?? this.prisma).dailyReview.findMany({
       select: { day: true },
       orderBy: { day: 'asc' },
     });

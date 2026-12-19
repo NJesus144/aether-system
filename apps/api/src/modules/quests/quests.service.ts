@@ -1,4 +1,11 @@
-import { add, isValidDate, recommendAttribute, xpBase, type QuestFact } from '@aether/domain';
+import {
+  add,
+  isValidDate,
+  recommendAttribute,
+  xpBase,
+  type AttributeKey,
+  type QuestFact,
+} from '@aether/domain';
 import { Injectable } from '@nestjs/common';
 import { ClockService } from '../../common/clock/clock.service.js';
 import {
@@ -23,7 +30,7 @@ import type {
 import { MAX_PRIORITIES, type RecurrenceFrequency } from './dto/quest-fields.js';
 import type { ReorderQuestDto } from './dto/reorder-quest.dto.js';
 import type { UpdateQuestDto } from './dto/update-quest.dto.js';
-import { toDetail, toFact, toResponse } from './quest.mapper.js';
+import { attributeOf, toDetail, toFact, toResponse } from './quest.mapper.js';
 import { QuestsRepository, type QuestRow } from './quests.repository.js';
 
 export { MAX_PRIORITIES };
@@ -508,8 +515,19 @@ export class QuestsService {
   }
 
   /** Fatos de todas as quests, para o `ledger` do `@aether/domain`. */
-  async facts(): Promise<QuestFact[]> {
-    return (await this.quests.listAll()).map(toFact);
+  async facts(tx?: Prisma.TransactionClient): Promise<QuestFact[]> {
+    return (await this.quests.listAll(tx)).map(toFact);
+  }
+
+  /** Pontos de atributo: um por quest concluída, no atributo efetivo (congelado na conclusão). */
+  async attributeTotals(tx?: Prisma.TransactionClient): Promise<Record<AttributeKey, number>> {
+    const totals: Record<AttributeKey, number> = { STR: 0, INT: 0, FE: 0 };
+    for (const row of await this.quests.listAll(tx)) {
+      if (!row.doneOn || row.cancelled) continue;
+      const key = attributeOf(row);
+      if (key) totals[key] += 1;
+    }
+    return totals;
   }
 
   async listForDay(day: string | null): Promise<QuestResponse[]> {
