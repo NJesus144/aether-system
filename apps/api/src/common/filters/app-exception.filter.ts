@@ -66,6 +66,15 @@ export class AppExceptionFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       const statusCode = exception.getStatus();
+      // Corpo acima do limite (JSON_BODY_LIMIT em configure-app.ts): o maior é o arquivo de backup.
+      if (statusCode === HttpStatus.PAYLOAD_TOO_LARGE) {
+        return {
+          statusCode,
+          code: 'PAYLOAD_TOO_LARGE',
+          message: 'O arquivo passa de 16 MB.',
+          ...base,
+        };
+      }
       const payload = exception.getResponse();
       const message =
         typeof payload === 'object' && payload !== null && 'message' in payload
